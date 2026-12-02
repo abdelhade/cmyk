@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وثيقة مواصفات متطلبات البرمجيات (SRS) | نظام إدارة المطبعة وبوابة العملاء — prntr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #f4f6f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            --cmyk-c: #0284c7;
+            --cmyk-c-soft: #e0f2fe;
+            --cmyk-m: #db2777;
+            --cmyk-m-soft: #fce7f3;
+            --cmyk-y: #d97706;
+            --cmyk-y-soft: #fef3c7;
+            --cmyk-k: #1e293b;
+            --emerald: #059669;
+            --emerald-soft: #d1fae5;
+            --violet: #7c3aed;
+            --violet-soft: #ede9fe;
+            --rose: #e11d48;
+            --rose-soft: #ffe4e6;
+
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.75;
+            font-size: 15px;
+        }
+
+        .cmyk-bar {
+            height: 5px;
+            width: 100%;
+            background: linear-gradient(
+                to left,
+                var(--cmyk-c) 0% 25%,
+                var(--cmyk-m) 25% 50%,
+                var(--cmyk-y) 50% 75%,
+                var(--cmyk-k) 75% 100%
+            );
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 5px;
+            z-index: 90;
+        }
+
+        .topbar-inner {
+            max-width: 1340px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--cmyk-k);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-mark::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to left, var(--cmyk-c), var(--cmyk-m), var(--cmyk-y));
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .brand-text span {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .nav-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover { background: var(--bg-subtle); }
+
+        .btn.active-doc {
+            background: var(--cmyk-c-soft);
+            color: var(--cmyk-c);
+            border-color: var(--cmyk-c);
+        }
+
+        .btn-primary {
+            background: var(--cmyk-k);
+            color: #fff;
+            border-color: var(--cmyk-k);
+        }
+
+        .btn-primary:hover { background: #334155; }
+
+        .layout {
+            max-width: 1340px;
+            margin: 24px auto 56px;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 280px minmax(0, 1fr);
+            gap: 28px;
+            align-items: start;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 84px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin: 0 0 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .toc-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .toc-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: all 0.15s ease;
+        }
+
+        .toc-link:hover,
+        .toc-link.active {
+            background: var(--cmyk-c-soft);
+            color: var(--cmyk-c);
+        }
+
+        .toc-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .toc-link.active .toc-num {
+            background: var(--cmyk-c);
+            color: #fff;
+            border-color: var(--cmyk-c);
+        }
+
+        .toc-sub {
+            list-style: none;
+            margin: 2px 28px 6px 0;
+            padding: 0 10px 0 0;
+            border-right: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .toc-sub a {
+            display: block;
+            padding: 4px 8px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .toc-sub a:hover {
+            color: var(--text-primary);
+            background: var(--bg-subtle);
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #701a75 100%);
+            color: #fff;
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.14);
+            color: #f1f5f9;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .hero h2 {
+            margin: 0 0 8px;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .hero p {
+            margin: 0;
+            color: #cbd5e1;
+            max-width: 82ch;
+        }
+
+        .doc-meta-grid {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .meta-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 10px 14px;
+        }
+
+        .meta-box small {
+            display: block;
+            color: #cbd5e1;
+            font-size: 11.5px;
+        }
+
+        .meta-box strong {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .section-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+            scroll-margin-top: 84px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--cmyk-m-soft);
+            color: var(--cmyk-m);
+            font-weight: 800;
+            font-size: 16px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .section-header small {
+            display: block;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+            font-size: 13.8px;
+        }
+
+        th, td {
+            padding: 11px 13px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        thead th {
+            background: var(--bg-subtle);
+            font-weight: 800;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+
+        .perm-yes {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        .perm-cond {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--cmyk-y-soft);
+            color: #92400e;
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        .perm-no {
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        /* Requirement Cards */
+        .filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border-strong);
+            font-family: inherit;
+            font-size: 13.5px;
+            min-width: 260px;
+            background: var(--bg-subtle);
+        }
+
+        .chip-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: var(--cmyk-k);
+            color: #fff;
+            border-color: var(--cmyk-k);
+        }
+
+        .req-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .req-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            background: var(--bg-subtle);
+            scroll-margin-top: 84px;
+        }
+
+        .req-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .req-id-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .req-id {
+            font-family: monospace;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 3px 10px;
+            border-radius: 7px;
+            background: var(--cmyk-k);
+            color: #fff;
+        }
+
+        .req-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .prio {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .prio-mvp { background: var(--emerald-soft); color: var(--emerald); }
+        .prio-rule { background: var(--cmyk-m-soft); color: var(--cmyk-m); }
+
+        .req-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .req-box {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .req-box h5 {
+            margin: 0 0 6px;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--cmyk-c);
+        }
+
+        .clean-list {
+            margin: 0;
+            padding-right: 18px;
+            color: var(--text-secondary);
+            font-size: 13.5px;
+        }
+
+        .clean-list li { margin-bottom: 4px; }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .nfr-card {
+            border: 1px solid var(--border-color);
+            border-right: 4px solid var(--cmyk-c);
+            border-radius: 10px;
+            padding: 16px;
+            background: var(--bg-subtle);
+        }
+
+        .nfr-card.nfr-m { border-right-color: var(--cmyk-m); }
+        .nfr-card.nfr-y { border-right-color: var(--cmyk-y); }
+        .nfr-card.nfr-g { border-right-color: var(--emerald); }
+
+        .nfr-card h4 {
+            margin: 0 0 6px;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .nfr-card p {
+            margin: 0;
+            font-size: 13.8px;
+            color: var(--text-secondary);
+        }
+
+        .signoff-box {
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            background: var(--bg-subtle);
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .signoff-item {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .signoff-item span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .signoff-line {
+            border-top: 1px solid var(--border-strong);
+            padding-top: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            padding: 16px 0 32px;
+        }
+
+        @media (max-width: 1080px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+        }
+
+        @media (max-width: 768px) {
+            .doc-meta-grid, .req-grid, .two-col, .signoff-box {
+                grid-template-columns: 1fr;
+            }
+            .section-card, .hero { padding: 20px; }
+        }
+
+        @media print {
+            body { background: #fff; font-size: 12px; }
+            .cmyk-bar, .topbar, .sidebar, .filter-row { display: none !important; }
+            .layout { display: block; margin: 0; padding: 0; }
+            .section-card, .hero, .req-card { box-shadow: none; break-inside: avoid; }
+            .hero { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cmyk-bar" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-mark">SRS</div>
+                <div class="brand-text">
+                    <h1>مواصفات متطلبات البرمجيات (SRS)</h1>
+                    <span>نظام إدارة المطبعة وبوابة العملاء — prntr</span>
+                </div>
+            </div>
+            <div class="nav-pills">
+                <a href="prd.html" class="btn">وثيقة PRD</a>
+                <a href="srs.html" class="btn active-doc">وثيقة SRS</a>
+                <a href="workflow.html" class="btn">رحلة المستخدم (عرض العميل)</a>
+                <button type="button" class="btn btn-primary" onclick="window.print()">طباعة / تصدير PDF</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar" aria-label="فهرس SRS">
+            <h2 class="sidebar-title">محتويات وثيقة SRS</h2>
+            <ul class="toc-list">
+                <li>
+                    <a href="#sec-intro" class="toc-link active">
+                        <span class="toc-num">1</span>
+                        <span>المقدمة ونطاق النظام</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#sec-rbac" class="toc-link">
+                        <span class="toc-num">2</span>
+                        <span>الأدوار ومصفوفة الصلاحيات</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#sec-fr" class="toc-link">
+                        <span class="toc-num">3</span>
+                        <span>المتطلبات الوظيفية (FR)</span>
+                    </a>
+                    <ul class="toc-sub">
+                        <li><a href="#FR-01">FR-01 الأصناف والتسعير</a></li>
+                        <li><a href="#FR-02">FR-02 العملاء وكشف الحساب</a></li>
+                        <li><a href="#FR-03">FR-03 الموردين والمشتريات</a></li>
+                        <li><a href="#FR-04">FR-04 بوابة العملاء</a></li>
+                        <li><a href="#FR-05">FR-05 محرك المراحل الـ 9</a></li>
+                        <li><a href="#FR-06">FR-06 قواعد العمل والتحكم</a></li>
+                        <li><a href="#FR-07">FR-07 الإشعارات التلقائية</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#sec-nfr" class="toc-link">
+                        <span class="toc-num">4</span>
+                        <span>المتطلبات غير الوظيفية (NFR)</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#sec-mvp" class="toc-link">
+                        <span class="toc-num">5</span>
+                        <span>نطاق MVP واعتماد العميل</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="content">
+            <section id="sec-intro" class="hero">
+                <div class="hero-badges">
+                    <span class="badge">Software Requirements Specification (SRS)</span>
+                    <span class="badge">مرجع تنفيذي للمطبعة والعميل</span>
+                    <span class="badge">MVP + Core ERP</span>
+                </div>
+                <h2>نظام إدارة المطبعة وبوابة العملاء (prntr)</h2>
+                <p>
+                    تحدد هذه الوثيقة المواصفات الوظيفية وغير الوظيفية الدقيقة للنظام المتكامل لإدارة دورة العمل داخل مطبعة متعددة الأنشطة (أوفست، سلك سكرين، يفط ولافتات، وطباعة ديجيتال) وربطها ببوابة العملاء، الحسابات، المخازن، والمشتريات.
+                </p>
+
+                <div class="doc-meta-grid">
+                    <div class="meta-box">
+                        <small>نطاق الأنشطة</small>
+                        <strong>أوفست / سكرين / يفط / ديجيتال</strong>
+                    </div>
+                    <div class="meta-box">
+                        <small>الأدوار التشغيلية</small>
+                        <strong>6 أدوار بصلاحيات محكومة</strong>
+                    </div>
+                    <div class="meta-box">
+                        <small>حزمة المتطلبات</small>
+                        <strong>7 مجموعات وظيفية (FR-01 → FR-07)</strong>
+                    </div>
+                    <div class="meta-box">
+                        <small>حجم الملفات المدعوم</small>
+                        <strong>حتى 500MB+ مع Thumbnails</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. Definitions -->
+            <section class="section-card">
+                <div class="section-header">
+                    <span class="section-num">1</span>
+                    <div>
+                        <h3>المقدمة والمصطلحات القياسية</h3>
+                        <small>توحيد المفاهيم التشغيلية والمالية بين فريق التطوير والعميل</small>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 190px;">المصطلح</th>
+                                <th>التعريف داخل النظام</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>بوابة العملاء (Portal)</strong></td>
+                                <td>واجهة ذاتية الخدمة للعميل لمتابعة كشف حسابه، تقديم الطلبات، رفع ملفات التصميم، تتبع الحالة، واعتماد البروفات.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>المواصفات الديناميكية</strong></td>
+                                <td>حقول فنية تتغير تلقائياً حسب نشاط الصنف (أوفست، سلك سكرين، يفط ولافتات) لحساب السعر والكميات بدقة.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>البروفة الرقمية (Proof)</strong></td>
+                                <td>ملف المعاينة النهائي المرفوع من قسم التصميم في المرحلة 3 لاعتماده أو طلب تعديله من العميل في المرحلة 4.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>أمر الشغل (Job Order)</strong></td>
+                                <td>وثيقة التشغيل الداخلية الصادرة عند المرحلة 5 بعد اجتياز البوابة المالية، وتشمل صرف الخامات ونسبة الهالك.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>أمر التغيير (Change Request)</strong></td>
+                                <td>طلب تعديل يُفتح بتكلفة إضافية إذا طلب العميل تغييراً بعد اعتماد البروفة ودخول الأوردر مرحلة التشغيل.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>التشغيل الخارجي (Outsource)</strong></td>
+                                <td>إسناد مرحلة فرعية (تكسير، سلوفان، زنكات، قص ليزر، تركيب) لمورد خارجي وربط تكلفتها بأمر الشغل وحساب المورد.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 2. RBAC Matrix -->
+            <section id="sec-rbac" class="section-card">
+                <div class="section-header">
+                    <span class="section-num">2</span>
+                    <div>
+                        <h3>الأدوار ومصفوفة الصلاحيات (RBAC Matrix)</h3>
+                        <small>توزيع الصلاحيات عبر الأدوار الستة المعتمدة في النظام</small>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الوظيفة / الصلاحية</th>
+                                <th>العميل</th>
+                                <th>المبيعات / CS</th>
+                                <th>التصميم وما قبل الطباعة</th>
+                                <th>مدير الإنتاج</th>
+                                <th>المخازن والمشتريات</th>
+                                <th>الحسابات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>إنشاء طلب جديد (مرحلة 1)</strong></td>
+                                <td><span class="perm-yes">نعم (البوابة)</span></td>
+                                <td><span class="perm-yes">نعم</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>مراجعة المواصفات وتسعير البنود الخاصة (مرحلة 2)</strong></td>
+                                <td><span class="perm-cond">موافقة على السعر</span></td>
+                                <td><span class="perm-yes">نعم</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>المونتاج وتجهيز الزنكات/الشبلونات ورفع البروفة (مرحلة 3)</strong></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-yes">نعم</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>اعتماد البروفة أو طلب تعديل (مرحلة 4)</strong></td>
+                                <td><span class="perm-yes">نعم</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-cond">استلام التعديل</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>الجدولة، أمر الشغل، وصرف الخامات ومراقبة الهالك (5-6)</strong></td>
+                                <td><span class="perm-cond">متابعة الحالة</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-yes">نعم</span></td>
+                                <td><span class="perm-cond">صرف مخزني</span></td>
+                                <td><span class="perm-no">—</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>إدارة المخزون، الموردين، PO، والتشغيل الخارجي</strong></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-cond">تحويل مرحلة</span></td>
+                                <td><span class="perm-yes">نعم</span></td>
+                                <td><span class="perm-cond">اعتماد فواتير</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>تسليم البضاعة / التركيب وإذن الصرف (مرحلة 8)</strong></td>
+                                <td><span class="perm-cond">توقيع الاستلام</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-yes">نعم</span></td>
+                                <td><span class="perm-no">—</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>الفواتير، التحصيل، القيود، والحد الائتماني (مرحلة 9)</strong></td>
+                                <td><span class="perm-cond">عرض وتصدير PDF</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-no">—</span></td>
+                                <td><span class="perm-yes">نعم</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 3. Functional Requirements -->
+            <section id="sec-fr" class="section-card">
+                <div class="section-header">
+                    <span class="section-num">3</span>
+                    <div>
+                        <h3>المتطلبات الوظيفية التفصيلية (Functional Requirements)</h3>
+                        <small>تحديد المدخلات، المعالجة، والمخرجات لكل وحدة في النظام</small>
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <input type="search" id="reqSearch" class="search-input" placeholder="ابحث في المتطلبات (مثل: أوفست، ائتمان، بروفة، هالك)...">
+                    <div class="chip-group">
+                        <button type="button" class="chip active" data-cat="all">الكل</button>
+                        <button type="button" class="chip" data-cat="catalog">الأصناف والتسعير</button>
+                        <button type="button" class="chip" data-cat="finance">المالية والموردين</button>
+                        <button type="button" class="chip" data-cat="portal">البوابة والإنتاج</button>
+                    </div>
+                </div>
+
+                <div class="req-list" id="reqList">
+                    <!-- FR-01 -->
+                    <article id="FR-01" class="req-card" data-cat="catalog">
+                        <div class="req-head">
+                            <div class="req-id-wrap">
+                                <span class="req-id">FR-01</span>
+                                <h4 class="req-title">إدارة الأصناف والمجموعات الشجرية والمواصفات الديناميكية</h4>
+                            </div>
+                            <span class="prio prio-mvp">نطاق MVP</span>
+                        </div>
+                        <div class="req-grid">
+                            <div class="req-box">
+                                <h5>الهيكلة والمواصفات حسب النشاط</h5>
+                                <ul class="clean-list">
+                                    <li>تصنيف شجري رئيسي/فرعي (مطبوعات ورقية، سلك سكرين وهدايا، يفط ولافتات، خامات تشغيل).</li>
+                                    <li><strong>الأوفست:</strong> المقاس، نوع الورق، الجراماج، عدد الألوان (CMYK / Pantone)، التجليد أو السلوفان.</li>
+                                    <li><strong>السلك سكرين:</strong> نوع السطح (قماش، بلاستيك، معدن، زجاج)، أبعاد الطباعة، عدد ألوان الشبلونة.</li>
+                                    <li><strong>اليفط واللافتات:</strong> الطول × العرض، الخامة (فليكس، بانر، فينيل، أكريليك، كلادينج)، إضاءة LED، الشاسيه، وتكلفة التركيب.</li>
+                                </ul>
+                            </div>
+                            <div class="req-box">
+                                <h5>قواعد التسعير والحساب</h5>
+                                <ul class="clean-list">
+                                    <li>التسعير الثابت للبنود النمطية.</li>
+                                    <li>التسعير بالمتر المربع مع حساب المساحة تلقائياً من (الطول × العرض).</li>
+                                    <li>التسعير بالشرائح الكمية (Tiered Pricing) لتغير سعر الوحدة حسب الكمية.</li>
+                                    <li>دعم التسعير المخصص للبنود غير القياسية عبر المبيعات في المرحلة 2.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- FR-02 -->
+                    <article id="FR-02" class="req-card" data-cat="finance">
+                        <div class="req-head">
+                            <div class="req-id-wrap">
+                                <span class="req-id">FR-02</span>
+                                <h4 class="req-title">إدارة العملاء وكشف الحساب المالي والحد الائتماني</h4>
+                            </div>
+                            <span class="prio prio-mvp">نطاق MVP</span>
+                        </div>
+                        <div class="req-grid">
+                            <div class="req-box">
+                                <h5>ملف العميل</h5>
+                                <ul class="clean-list">
+                                    <li>البيانات الضريبية وشروط الدفع.</li>
+                                    <li>ربط العميل بقائمة أسعار مخصصة.</li>
+                                    <li>تحديد حد ائتماني (Credit Limit) يُفحص تلقائياً قبل بدء التشغيل.</li>
+                                </ul>
+                            </div>
+                            <div class="req-box">
+                                <h5>دفتر الأستاذ وكشف الحساب</h5>
+                                <ul class="clean-list">
+                                    <li>تسجيل الرصيد الافتتاحي.</li>
+                                    <li>ترحيل فواتير المبيعات (عند المرحلة 9)، سندات القبض، وإشعارات الخصم/المرتجع.</li>
+                                    <li>حساب وعرض الرصيد الحالي بدقة لحظية.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- FR-03 -->
+                    <article id="FR-03" class="req-card" data-cat="finance">
+                        <div class="req-head">
+                            <div class="req-id-wrap">
+                                <span class="req-id">FR-03</span>
+                                <h4 class="req-title">إدارة الموردين والمشتريات والتشغيل الخارجي (Outsource)</h4>
+                            </div>
+                            <span class="prio prio-mvp">نطاق MVP</span>
+                        </div>
+                        <div class="req-grid">
+                            <div class="req-box">
+                                <h5>تصنيف الموردين ودورة الشراء</h5>
+                                <ul class="clean-list">
+                                    <li><strong>موردو الخامات:</strong> ورق، أحبار، خامات يفط.</li>
+                                    <li><strong>موردو الخدمات الخارجية:</strong> تكسير، سلوفان، زنكات، قص ليزر، تركيب.</li>
+                                    <li>سلسلة المشتريات الكاملة: طلب شراء (PO) ← إذن استلام مخزني ← فاتورة مورد ← كشف حساب وسداد.</li>
+                                </ul>
+                            </div>
+                            <div class="req-box">
+                                <h5>التكامل مع أوامر الشغل</h5>
+                                <ul class="clean-list">
+                                    <li>تحويل مرحلة فرعية من أمر الشغل إلى مورد خارجي.</li>
+                                    <li>ربط تكلفة التشغيل الخارجي مباشرة بتكلفة أمر الشغل وبكشف حساب المورد.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- FR-04 -->
+                    <article id="FR-04" class="req-card" data-cat="portal">
+                        <div class="req-head">
+                            <div class="req-id-wrap">
+                                <span class="req-id">FR-04</span>
+                                <h4 class="req-title">بوابة العملاء ذاتية الخدمة (Customer Portal)</h4>
+                            </div>
+                            <span class="prio prio-mvp">نطاق MVP</span>
+                        </div>
+                        <div class="req-grid">
+                            <div class="req-box">
+                                <h5>الطلبات والمالية</h5>
+                                <ul class="clean-list">
+                                    <li>عرض الرصيد المستحق، كشف الحساب التفصيلي، الفواتير، وسجل المدفوعات مع تصدير PDF.</li>
+                                    <li>إنشاء أوردر ذاتي باختيار صنف من الكتالوج أو طلب مواصفات خاصة، إدخال الأبعاد والكمية، رفع المرفقات (مسودات/شعارات/تصميم)، وإضافة ملاحظات.</li>
+                                </ul>
+                            </div>
+                            <div class="req-box">
+                                <h5>مركز البروفات والتتبع</h5>
+                                <ul class="clean-list">
+                                    <li>شريط حالة لحظي يوضح المرحلة الحالية من أصل 9 مراحل.</li>
+                                    <li>معاينة البروفة الرقمية عبر البوابة مع إجرائين صريحين: <strong>"اعتماد للتنفيذ"</strong> أو <strong>"طلب تعديل"</strong>.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- FR-05 -->
+                    <article id="FR-05" class="req-card" data-cat="portal">
+                        <div class="req-head">
+                            <div class="req-id-wrap">
+                                <span class="req-id">FR-05</span>
+                                <h4 class="req-title">محرك مراحل التشغيل الـ 9 ولوحة Kanban للإنتاج</h4>
+                            </div>
+                            <span class="prio prio-mvp">نطاق MVP</span>
+                        </div>
+                        <div class="req-grid">
+                            <div class="req-box">
+                                <h5>ضبط الانتقال التسلسلي</h5>
+                                <ul class="clean-list">
+                                    <li>ينتقل الأوردر عبر المراحل (1 إلى 9) بصلاحيات القسم المسؤول وبشرط تحقق مخرج كل مرحلة.</li>
+                                    <li>دعم حلقة الرجوع من المرحلة 4 (اعتماد البروفة) إلى المرحلة 3 (التصميم والتجهيز) عند طلب تعديل.</li>
+                                </ul>
+                            </div>
+                            <div class="req-box">
+                                <h5>لوحة متابعة الإنتاج (Kanban Board)</h5>
+                                <ul class="clean-list">
+                                    <li>عرض أوامر الشغل مصنفة حسب المرحلة وخط الإنتاج (أوفست / سلك سكرين / يفط).</li>
+                                    <li>متابعة التشطيب، فحص الجودة (QC)، التسليم/التركيب، والتحويل إلى فاتورة مبيعات في المرحلة 9.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- FR-06 -->
+                    <article id="FR-06" class="req-card" data-cat="finance">
+                        <div class="req-head">
+                            <div class="req-id-wrap">
+                                <span class="req-id">FR-06</span>
+                                <h4 class="req-title">قواعد العمل الإلزامية (Business Rules Enforcement)</h4>
+                            </div>
+                            <span class="prio prio-rule">قاعدة حاكمة</span>
+                        </div>
+                        <div class="req-grid">
+                            <div class="req-box">
+                                <h5>الحماية المالية وقفل التعديلات</h5>
+                                <ul class="clean-list">
+                                    <li><strong>بوابة المرحلة 4 → 5:</strong> منع بدء التشغيل عند تجاوز الحد الائتماني أو عدم سداد الدفعة المقدمة (إلا باستثناء معتمد من الإدارة).</li>
+                                    <li><strong>قفل المواصفات:</strong> قفل تعديل مواصفات الأوردر على العميل فور اعتماد البروفة؛ أي تعديل لاحق يُسجل كأمر تغيير (Change Request) بتكلفة إضافية.</li>
+                                </ul>
+                            </div>
+                            <div class="req-box">
+                                <h5>الهالك والتشغيل الخارجي</h5>
+                                <ul class="clean-list">
+                                    <li><strong>حساب الهالك (Wastage):</strong> إضافة نسبة هالك معيارية تلقائياً داخل أمر الشغل (خاصة في تجهيز الأوفست وضبط ألوان السلك سكرين).</li>
+                                    <li><strong>التشغيل الخارجي:</strong> إسناد مراحل فرعية لمورد خارجي مع احتساب التكلفة في أمر الشغل وحساب المورد.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- FR-07 -->
+                    <article id="FR-07" class="req-card" data-cat="portal">
+                        <div class="req-head">
+                            <div class="req-id-wrap">
+                                <span class="req-id">FR-07</span>
+                                <h4 class="req-title">محرك الإشعارات التلقائية</h4>
+                            </div>
+                            <span class="prio prio-mvp">إلزامي</span>
+                        </div>
+                        <div class="req-grid">
+                            <div class="req-box">
+                                <h5>أحداث التشغيل (Triggers)</h5>
+                                <ul class="clean-list">
+                                    <li>انتقال الأوردر لمرحلة اعتماد البروفة (المرحلة 4).</li>
+                                    <li>جاهزية الأوردر للتسليم أو التركيب (المرحلة 8).</li>
+                                    <li>إصدار فاتورة المبيعات (المرحلة 9).</li>
+                                </ul>
+                            </div>
+                            <div class="req-box">
+                                <h5>قنوات الإرسال</h5>
+                                <ul class="clean-list">
+                                    <li>إشعار فوري داخل بوابة العميل.</li>
+                                    <li>رسائل البريد الإلكتروني.</li>
+                                    <li>رسائل واتساب تلقائية للعميل.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 4. NFRs -->
+            <section id="sec-nfr" class="section-card">
+                <div class="section-header">
+                    <span class="section-num">4</span>
+                    <div>
+                        <h3>المتطلبات غير الوظيفية (Non-Functional Requirements)</h3>
+                        <small>جودة الأداء، التعامل مع الملفات الثقيلة، والأمان التشغيلي</small>
+                    </div>
+                </div>
+                <div class="two-col">
+                    <article class="nfr-card">
+                        <h4>NFR-01: رفع ومعالجة ملفات التصميم الكبيرة</h4>
+                        <p>دعم رفع ملفات التصميم بأحجام كبيرة حتى <strong>500MB+</strong> بصيغ <strong>PDF, AI, PSD, CDR</strong> مع توليد صور معاينة مصغرة (Thumbnails) للبروفات على بوابة العميل.</p>
+                    </article>
+                    <article class="nfr-card nfr-m">
+                        <h4>NFR-02: التحكم بالصلاحيات وتدقيق الانتقال</h4>
+                        <p>عدم السماح بتجاوز أي مرحلة أو تنفيذ استثناء ائتماني إلا وفق صلاحيات الدور المحددة مع توثيق من قام بالإجراء.</p>
+                    </article>
+                    <article class="nfr-card nfr-y">
+                        <h4>NFR-03: الموثوقية في الإشعارات والتنبيهات</h4>
+                        <p>ضمان وصول إشعارات البروفة والتسليم والفوترة عبر البريد الإلكتروني والواتساب والبوابة بمجرد تغير حالة الأوردر.</p>
+                    </article>
+                    <article class="nfr-card nfr-g">
+                        <h4>NFR-04: التقارير وتصدير PDF</h4>
+                        <p>تمكين العميل من استعراض وتصدير كشف الحساب التفصيلي والفواتير بصيغة PDF مباشرة من بوابة العملاء.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 5. MVP Scope & Acceptance -->
+            <section id="sec-mvp" class="section-card">
+                <div class="section-header">
+                    <span class="section-num">5</span>
+                    <div>
+                        <h3>نطاق المرحلة الأولى (MVP) واعتماد العميل</h3>
+                        <small>المخرجات المتفق على تسليمها في الإطلاق الأول ومعايير قبولها</small>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">#</th>
+                                <th style="width: 260px;">حزمة التسليم (MVP Deliverable)</th>
+                                <th>معيار القبول (Acceptance Criteria)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1</strong></td>
+                                <td>إدارة الأصناف والمجموعات بالمواصفات الديناميكية</td>
+                                <td>إنشاء شجرة أصناف، إدخال مواصفات أوفست/سلك سكرين/يفط، وتطبيق التسعير الثابت وبالمتر المربع وبالشرائح الكمية بنجاح.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2</strong></td>
+                                <td>إدارة العملاء والموردين وكشوف الحسابات</td>
+                                <td>تسجيل عملاء بحد ائتماني وكشف حساب تفصيلي، وإتمام دورة مورد (PO ← استلام ← فاتورة ← سداد).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3</strong></td>
+                                <td>بوابة العميل (كشف الحساب + طلب أوردر + اعتماد البروفة)</td>
+                                <td>رفع ملف تصميم كبير، استعراض البروفة المصغرة، اعتماد أو طلب تعديل، وتصدير كشف الحساب PDF.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4</strong></td>
+                                <td>محرك مراحل التشغيل الـ 9 مع لوحة متابعة (Kanban Board)</td>
+                                <td>مرور الأوردر من الطلب حتى الفوترة مع تفعيل البوابة المالية عند المرحلة 4 ← 5 وقفل التعديلات وحساب الهالك.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="signoff-box">
+                    <div class="signoff-item">
+                        <span>اعتماد العميل / مالك المشروع</span>
+                        <div class="signoff-line">الاسم والتوقيع والتاريخ</div>
+                    </div>
+                    <div class="signoff-item">
+                        <span>محلل الأعمال / مدير المشروع</span>
+                        <div class="signoff-line">الاسم والتوقيع والتاريخ</div>
+                    </div>
+                    <div class="signoff-item">
+                        <span>قائد الفريق التقني</span>
+                        <div class="signoff-line">الاسم والتوقيع والتاريخ</div>
+                    </div>
+                </div>
+            </section>
+
+            <footer>
+                وثيقة مواصفات متطلبات البرمجيات (SRS) — نظام إدارة المطبعة وبوابة العملاء (prntr)
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Filter functional requirements
+        const reqCards = Array.from(document.querySelectorAll('.req-card'));
+        const chips = Array.from(document.querySelectorAll('.chip'));
+        const reqSearch = document.getElementById('reqSearch');
+        let activeCat = 'all';
+
+        function filterReqs() {
+            const q = reqSearch.value.trim().toLowerCase();
+            reqCards.forEach(card => {
+                const catOk = activeCat === 'all' || card.dataset.cat === activeCat;
+                const textOk = !q || card.textContent.toLowerCase().includes(q);
+                card.style.display = (catOk && textOk) ? '' : 'none';
+            });
+        }
+
+        chips.forEach(ch => {
+            ch.addEventListener('click', () => {
+                chips.forEach(c => c.classList.remove('active'));
+                ch.classList.add('active');
+                activeCat = ch.dataset.cat;
+                filterReqs();
+            });
+        });
+
+        reqSearch.addEventListener('input', filterReqs);
+
+        // Active TOC Highlight
+        const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+        const sections = tocLinks
+            .map(l => document.querySelector(l.getAttribute('href')))
+            .filter(Boolean);
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    tocLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+                }
+            });
+        }, { rootMargin: '-25% 0px -65% 0px' });
+
+        sections.forEach(s => observer.observe(s));
+    </script>
+</body>
+</html>

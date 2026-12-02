@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خريطة الشاشات ورحلة المستخدم (الأدمن والعميل) | نظام ERP لمطبعة صغيرة — prntr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            --cmyk-c: #0284c7;
+            --cmyk-c-soft: #e0f2fe;
+            --cmyk-m: #db2777;
+            --cmyk-m-soft: #fce7f3;
+            --cmyk-y: #d97706;
+            --cmyk-y-soft: #fef3c7;
+            --cmyk-k: #1e293b;
+            --emerald: #059669;
+            --emerald-soft: #d1fae5;
+            --violet: #7c3aed;
+            --violet-soft: #ede9fe;
+            --rose: #e11d48;
+            --rose-soft: #ffe4e6;
+
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.65;
+            font-size: 14.5px;
+        }
+
+        .cmyk-bar {
+            height: 5px;
+            width: 100%;
+            background: linear-gradient(
+                to left,
+                var(--cmyk-c) 0% 25%,
+                var(--cmyk-m) 25% 50%,
+                var(--cmyk-y) 50% 75%,
+                var(--cmyk-k) 75% 100%
+            );
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 5px;
+            z-index: 90;
+        }
+
+        .topbar-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--cmyk-k);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 13px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-mark::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to left, var(--cmyk-c), var(--cmyk-m), var(--cmyk-y));
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .brand-text span {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .nav-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover { background: var(--bg-subtle); }
+
+        .btn.active-doc {
+            background: var(--cmyk-c-soft);
+            color: var(--cmyk-c);
+            border-color: var(--cmyk-c);
+        }
+
+        .btn-primary {
+            background: var(--cmyk-k);
+            color: #fff;
+            border-color: var(--cmyk-k);
+        }
+
+        .btn-primary:hover { background: #334155; }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 20px auto 56px;
+            padding: 0 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Intro + Role Switcher */
+        .switcher-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .switcher-info h2 {
+            margin: 0 0 4px;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .switcher-info p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+        }
+
+        .role-switch {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: var(--bg-subtle);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .role-btn {
+            border: none;
+            background: transparent;
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .role-btn.active[data-mode="customer"] {
+            background: var(--cmyk-c);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .role-btn.active[data-mode="admin"] {
+            background: var(--cmyk-k);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .role-btn.active[data-mode="connected"] {
+            background: var(--cmyk-m);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Workspace Explorer: Sidebar Screen List + Browser Mockup */
+        .explorer {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .screen-rail {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 82px;
+        }
+
+        .rail-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .rail-head h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .rail-count {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .screen-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .screen-item {
+            width: 100%;
+            text-align: right;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            border-radius: 11px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transition: all 0.15s ease;
+        }
+
+        .screen-item:hover {
+            border-color: var(--cmyk-c);
+            background: #fff;
+        }
+
+        .screen-item.active {
+            border-color: var(--cmyk-c);
+            background: var(--cmyk-c-soft);
+        }
+
+        .screen-item.active.admin-active {
+            border-color: var(--cmyk-k);
+            background: #e2e8f0;
+        }
+
+        .scr-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .screen-item.active .scr-num {
+            background: var(--cmyk-c);
+            color: #fff;
+            border-color: var(--cmyk-c);
+        }
+
+        .screen-item.active.admin-active .scr-num {
+            background: var(--cmyk-k);
+            color: #fff;
+            border-color: var(--cmyk-k);
+        }
+
+        .scr-title {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+
+        .scr-sub {
+            display: block;
+            font-size: 11.8px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Mockup Browser Window */
+        .preview-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .screen-brief {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .screen-brief h3 {
+            margin: 0 0 2px;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .screen-brief p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+        }
+
+        .brief-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .browser-frame {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .browser-chrome {
+            background: #e2e8f0;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-strong);
+        }
+
+        .chrome-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chrome-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #94a3b8;
+        }
+
+        .chrome-dot.d1 { background: #ef4444; }
+        .chrome-dot.d2 { background: #f59e0b; }
+        .chrome-dot.d3 { background: #10b981; }
+
+        .chrome-url {
+            flex: 1;
+            max-width: 520px;
+            background: #fff;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 4px 12px;
+            font-family: monospace;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            direction: ltr;
+            text-align: left;
+        }
+
+        .sample-tag {
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #fff;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+        }
+
+        /* Mockup App Shell Inside Browser */
+        .app-shell {
+            display: grid;
+            grid-template-columns: 210px minmax(0, 1fr);
+            min-height: 500px;
+            background: #f8fafc;
+        }
+
+        .app-shell.customer-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .app-nav-top {
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .app-nav-links {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .app-nav-link {
+            padding: 5px 11px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.06);
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .app-nav-link.current {
+            background: var(--cmyk-c);
+            color: #fff;
+        }
+
+        .app-sidebar {
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .app-sidebar-logo {
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 4px 10px 12px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .side-item {
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            text-align: right;
+            font-family: inherit;
+        }
+
+        .side-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+        .side-item.current { background: var(--cmyk-c); color: #fff; }
+
+        .app-body {
+            padding: 20px;
+        }
+
+        /* Mockup UI Components */
+        .ui-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .ui-title-row h4 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .kpi-card small {
+            display: block;
+            font-size: 11.8px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .kpi-card strong {
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .ui-panel {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 11px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .ui-panel h5 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .ui-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.8px;
+        }
+
+        .ui-table th, .ui-table td {
+            padding: 9px 10px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ui-table th {
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            font-weight: 800;
+        }
+
+        .ui-table tr:last-child td { border-bottom: none; }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+
+        .t-c { background: var(--cmyk-c-soft); color: var(--cmyk-c); }
+        .t-m { background: var(--cmyk-m-soft); color: var(--cmyk-m); }
+        .t-y { background: var(--cmyk-y-soft); color: #92400e; }
+        .t-g { background: var(--emerald-soft); color: var(--emerald); }
+        .t-r { background: var(--rose-soft); color: var(--rose); }
+        .t-k { background: #e2e8f0; color: var(--cmyk-k); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .fake-input {
+            width: 100%;
+            padding: 8px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-subtle);
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .dropzone {
+            border: 2px dashed var(--cmyk-c);
+            background: #f0f9ff;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            color: #0369a1;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Proof Mockup */
+        .proof-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 16px;
+        }
+
+        .proof-canvas {
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #f1f5f9 10px, #f1f5f9 20px);
+            padding: 20px;
+            display: grid;
+            place-items: center;
+            min-height: 240px;
+        }
+
+        .proof-card-mock {
+            width: 100%;
+            max-width: 300px;
+            background: linear-gradient(135deg, #0f172a, #0369a1);
+            color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+        }
+
+        /* Kanban Mockup */
+        .kanban-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .kanban-col {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .kanban-col h6 {
+            margin: 0 0 8px;
+            font-size: 12.5px;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .k-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 9px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .k-card strong { display: block; margin-bottom: 3px; }
+
+        /* Status Stepper inside Customer Tracking */
+        .mini-stages {
+            display: grid;
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+            gap: 4px;
+            margin: 12px 0;
+        }
+
+        .mini-st {
+            padding: 7px 4px;
+            border-radius: 7px;
+            text-align: center;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: var(--text-secondary);
+        }
+
+        .mini-st.done { background: var(--emerald-soft); color: #065f46; }
+        .mini-st.now { background: var(--cmyk-c); color: #fff; }
+
+        /* Connected Flow View */
+        .connected-view {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .connected-view.active {
+            display: flex;
+        }
+
+        .conn-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .conn-row {
+            display: grid;
+            grid-template-columns: 1fr 70px 1fr;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .conn-row:last-child { border-bottom: none; }
+
+        .conn-box {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            background: var(--bg-subtle);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .conn-box:hover {
+            border-color: var(--cmyk-c);
+            background: #fff;
+        }
+
+        .conn-box.cust { border-right: 4px solid var(--cmyk-c); }
+        .conn-box.adm { border-right: 4px solid var(--cmyk-k); }
+
+        .conn-box small {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .conn-box strong {
+            display: block;
+            font-size: 14px;
+            margin: 2px 0;
+        }
+
+        .conn-arrow {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--cmyk-m);
+        }
+
+        .alert-strip {
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 12.8px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .alert-warn { background: var(--cmyk-y-soft); color: #78350f; border: 1px solid #fcd34d; }
+        .alert-ok { background: var(--emerald-soft); color: #064e3b; border: 1px solid #a7f3d0; }
+        .alert-danger { background: var(--rose-soft); color: #881337; border: 1px solid #fecdd3; }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 7px;
+            border: 1px solid var(--border-strong);
+            background: #fff;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-sm.cyan { background: var(--cmyk-c); color: #fff; border-color: var(--cmyk-c); }
+        .btn-sm.emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+        .btn-sm.amber { background: var(--cmyk-y); color: #fff; border-color: var(--cmyk-y); }
+        .btn-sm.dark { background: var(--cmyk-k); color: #fff; border-color: var(--cmyk-k); }
+
+        /* CMYK Start & Login Mockup Inside Browser Frame */
+        .cmyk-start-mock {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(0, 174, 239, 0.11), transparent 38%),
+                radial-gradient(circle at 88% 22%, rgba(236, 0, 140, 0.10), transparent 38%),
+                radial-gradient(circle at 50% 92%, rgba(250, 204, 21, 0.11), transparent 42%),
+                #f8fafc;
+            padding: 26px 20px 32px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mock-wordmark {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            direction: ltr;
+            font-weight: 900;
+            line-height: 0.9;
+            padding: 10px 2%;
+            user-select: none;
+        }
+
+        .mock-letter {
+            flex: 1;
+            text-align: center;
+            font-size: clamp(3.6rem, 11vw, 9.5rem);
+            letter-spacing: -0.04em;
+            color: #0f172a;
+            position: relative;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease, text-shadow 0.45s ease;
+        }
+
+        .mock-letter::before,
+        .mock-letter::after {
+            content: attr(data-char);
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+
+        .mock-letter::before { color: #00aeef; mix-blend-mode: multiply; }
+        .mock-letter::after { color: #ec008c; mix-blend-mode: multiply; }
+
+        .mock-wordmark:hover .mock-letter::before { opacity: 0.72; transform: translate(-8px, -5px); }
+        .mock-wordmark:hover .mock-letter::after { opacity: 0.72; transform: translate(8px, 5px); }
+        .mock-wordmark:hover .ml-c { color: #0284c7; }
+        .mock-wordmark:hover .ml-m { color: #db2777; }
+        .mock-wordmark:hover .ml-y { color: #d97706; }
+        .mock-wordmark:hover .ml-k { color: #0f172a; }
+
+        .mock-letter.ml-c:hover { color: #00aeef; transform: translateY(-12px) scale(1.06); text-shadow: 0 18px 30px rgba(0, 174, 239, 0.35); }
+        .mock-letter.ml-m:hover { color: #ec008c; transform: translateY(-12px) scale(1.06); text-shadow: 0 18px 30px rgba(236, 0, 140, 0.35); }
+        .mock-letter.ml-y:hover { color: #eab308; transform: translateY(-12px) scale(1.06); text-shadow: 0 18px 30px rgba(250, 204, 21, 0.45); }
+        .mock-letter.ml-k:hover { color: #020617; transform: translateY(-12px) scale(1.06); text-shadow: 0 18px 30px rgba(15, 23, 42, 0.35); }
+
+        .mock-ink-tag {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-top: 6px;
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+
+        .mock-wordmark:hover .mock-ink-tag { opacity: 0.95; }
+
+        .mock-login-box {
+            width: min(390px, 100%);
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+            margin-top: 14px;
+        }
+
+        .mock-login-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to left, #00aeef, #ec008c, #facc15, #0f172a);
+        }
+
+        .mock-login-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            background: #0f172a;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .mock-login-btn:hover {
+            background: #1e293b;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
+        }
+
+        @media (max-width: 1080px) {
+            .explorer { grid-template-columns: 1fr; }
+            .screen-rail { position: static; }
+            .app-shell { grid-template-columns: 1fr; }
+            .kpi-grid, .kanban-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .proof-layout, .conn-row { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 680px) {
+            .kpi-grid, .form-grid, .kanban-grid { grid-template-columns: 1fr; }
+            .mini-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media print {
+            .cmyk-bar, .topbar, .brief-actions { display: none !important; }
+            body { background: #fff; }
+            .explorer { grid-template-columns: 1fr; }
+            .screen-rail { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cmyk-bar" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-mark">UI</div>
+                <div class="brand-text">
+                    <h1>خريطة الشاشات ورحلة المستخدم — ERP لمطبعة صغيرة</h1>
+                    <span>استعراض تفاعلي لصفحات العميل وصفحات الأدمن والفريق (prntr)</span>
+                </div>
+            </div>
+            <div class="nav-pills">
+                <a href="prd.html" class="btn">وثيقة PRD</a>
+                <a href="srs.html" class="btn">وثيقة SRS</a>
+                <a href="workflow.html" class="btn active-doc">شاشات العميل والأدمن (Workflow)</a>
+                <button type="button" class="btn btn-primary" onclick="window.print()">طباعة / تصدير PDF</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Switcher -->
+        <section class="switcher-bar">
+            <div class="switcher-info">
+                <h2>اختر زاوية العرض أمام العميل</h2>
+                <p>تنقّل بين شاشات <strong>بوابة العميل</strong>، شاشات <strong>لوحة تحكم الأدمن (ERP مطبعة صغيرة)</strong>، أو <strong>الربط الكامل بينهما</strong>.</p>
+            </div>
+            <div class="role-switch" role="tablist">
+                <button type="button" class="role-btn active" data-mode="customer">1. شاشات العميل (5 صفحات)</button>
+                <button type="button" class="role-btn" data-mode="admin">2. شاشات الأدمن والمطبعة (9 صفحات)</button>
+                <button type="button" class="role-btn" data-mode="connected">3. الربط بين شاشات العميل والأدمن</button>
+            </div>
+        </section>
+
+        <!-- Explorer (Customer & Admin Screen Previews) -->
+        <section id="explorerView" class="explorer">
+            <aside class="screen-rail">
+                <div class="rail-head">
+                    <h3 id="railTitle">صفحات العميل</h3>
+                    <span class="rail-count" id="railCount">4 شاشات</span>
+                </div>
+                <div class="screen-list" id="screenList"></div>
+            </aside>
+
+            <div class="preview-column">
+                <div class="screen-brief">
+                    <div>
+                        <h3 id="briefTitle"></h3>
+                        <p id="briefDesc"></p>
+                    </div>
+                    <div class="brief-actions">
+                        <button type="button" class="btn" id="prevScreenBtn">→ الشاشة السابقة</button>
+                        <button type="button" class="btn btn-primary" id="nextScreenBtn">الشاشة التالية ←</button>
+                    </div>
+                </div>
+
+                <div class="browser-frame">
+                    <div class="browser-chrome">
+                        <div class="chrome-dots">
+                            <span class="chrome-dot d1"></span>
+                            <span class="chrome-dot d2"></span>
+                            <span class="chrome-dot d3"></span>
+                        </div>
+                        <div class="chrome-url" id="browserUrl">https://prntr.local/portal</div>
+                        <span class="sample-tag">معاينة تفاعلية للشاشة</span>
+                    </div>
+                    <div id="mockupMount"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Connected End-to-End View -->
+        <section id="connectedView" class="connected-view">
+            <div class="conn-card">
+                <div class="ui-title-row">
+                    <div>
+                        <h4>كيف تترابط شاشات العميل مع شاشات الأدمن داخل المطبعة الصغيرة؟</h4>
+                        <span style="font-size: 13px; color: var(--text-muted);">اضغط على أي شاشة لفتح معاينتها التفاعلية فوراً</span>
+                    </div>
+                </div>
+
+                <div class="conn-row">
+                    <div class="conn-box cust" onclick="jumpTo('customer', 0)">
+                        <small>شاشة البداية (مشتركة)</small>
+                        <strong>شاشة البداية CMYK + تسجيل الدخول</strong>
+                        <span>اسم السيستم CMYK بعرض الصفحة مع أنيمشن hover + دخول باليوزر والباسورد.</span>
+                    </div>
+                    <div class="conn-arrow">توجيه حسب الدور<br>◄──►</div>
+                    <div class="conn-box adm" onclick="jumpTo('admin', 0)">
+                        <small>شاشة البداية (مشتركة)</small>
+                        <strong>دخول العميل للبوابة أو الأدمن للـ ERP</strong>
+                        <span>نفس شاشة الدخول توجه كل مستخدم حسب صلاحياته تلقائياً.</span>
+                    </div>
+                </div>
+
+                <div class="conn-row">
+                    <div class="conn-box cust" onclick="jumpTo('customer', 2)">
+                        <small>شاشة العميل 2</small>
+                        <strong>إنشاء أوردر ذاتي + رفع التصميم</strong>
+                        <span>يختار الصنف أو المواصفات، يدخل المقاس والكمية، ويرفع ملف PDF/AI/PSD/CDR.</span>
+                    </div>
+                    <div class="conn-arrow">إرسال الطلب<br>◄──►</div>
+                    <div class="conn-box adm" onclick="jumpTo('admin', 2)">
+                        <small>شاشة الأدمن 2</small>
+                        <strong>الطلبات الواردة والتسعير (Pre-Design)</strong>
+                        <span>تظهر فوراً عند المبيعات/الأدمن لمراجعة الملفات وتسعير البنود الخاصة.</span>
+                    </div>
+                </div>
+
+                <div class="conn-row">
+                    <div class="conn-box cust" onclick="jumpTo('customer', 4)">
+                        <small>شاشة العميل 4</small>
+                        <strong>مركز البروفات (اعتماد / طلب تعديل)</strong>
+                        <span>يستلم العميل إشعاراً ويعاين Thumbnail البروفة ويضغط "اعتماد" أو "تعديل".</span>
+                    </div>
+                    <div class="conn-arrow">بروفة وموافقة<br>◄──►</div>
+                    <div class="conn-box adm" onclick="jumpTo('admin', 3)">
+                        <small>شاشة الأدمن 3</small>
+                        <strong>قسم التصميم وما قبل الطباعة</strong>
+                        <span>يرفع المصمم البروفة، ويستلم ملاحظات العميل لو طلب تعديل، ويجهز الزنكات/الشبلونات.</span>
+                    </div>
+                </div>
+
+                <div class="conn-row">
+                    <div class="conn-box cust" onclick="jumpTo('customer', 3)">
+                        <small>شاشة العميل 3</small>
+                        <strong>متابعة حالة الأوردر (9 مراحل لحظية)</strong>
+                        <span>يتابع العميل حالة الطباعة والتشطيب والجودة والتسليم؛ المواصفات مقفولة بعد الاعتماد.</span>
+                    </div>
+                    <div class="conn-arrow">البوابة المالية<br>◄──►</div>
+                    <div class="conn-box adm" onclick="jumpTo('admin', 4)">
+                        <small>شاشة الأدمن 4</small>
+                        <strong>لوحة إنتاج Kanban + فحص الائتمان</strong>
+                        <span>يتحقق النظام من الحد الائتماني والدفعة المقدمة، يضيف الهالك، ويدير التشغيل الخارجي.</span>
+                    </div>
+                </div>
+
+                <div class="conn-row">
+                    <div class="conn-box cust" onclick="jumpTo('customer', 1)">
+                        <small>شاشة العميل 1</small>
+                        <strong>لوحة الحساب المالي + تصدير PDF</strong>
+                        <span>يظهر الرصيد المحدّث والفاتورة الجديدة وسجل المدفوعات مع زر تصدير PDF.</span>
+                    </div>
+                    <div class="conn-arrow">تسليم وفوترة<br>◄──►</div>
+                    <div class="conn-box adm" onclick="jumpTo('admin', 8)">
+                        <small>شاشة الأدمن 8</small>
+                        <strong>إذن التسليم والفواتير والترحيل المالي</strong>
+                        <span>بعد توقيع إذن الاستلام، يُحول لفاتورة مبيعات تُرحّل لكشف حساب العميل.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function makeStartLoginScreen(roleLabel, defaultUser) {
+            return {
+                id: 'start-login',
+                title: '0. شاشة البداية والدخول (CMYK)',
+                sub: 'اسم السيستم CMYK بعرض الصفحة + أنيمشن hover + دخول باليوزر والباسورد',
+                url: 'https://prntr.local/',
+                desc: 'شاشة البداية للنظام: تعرض اسم السيستم CMYK بعرض الصفحة بالكامل مع أنيمشن تفاعلي عند مرور المؤشر (Hover)، ونموذج تسجيل الدخول باسم المستخدم وكلمة المرور.',
+                render: () => `
+                    <div class="cmyk-start-mock">
+                        <div class="mock-wordmark" title="مرّر المؤشر لتجربة أنيمشن CMYK">
+                            <div class="mock-letter ml-c" data-char="C">C<span class="mock-ink-tag">Cyan</span></div>
+                            <div class="mock-letter ml-m" data-char="M">M<span class="mock-ink-tag">Magenta</span></div>
+                            <div class="mock-letter ml-y" data-char="Y">Y<span class="mock-ink-tag">Yellow</span></div>
+                            <div class="mock-letter ml-k" data-char="K">K<span class="mock-ink-tag">Key</span></div>
+                        </div>
+                        <div style="font-size:13px; font-weight:700; color:var(--text-muted); text-align:center;">
+                            نظام إدارة المطبعة وبوابة العملاء (${roleLabel})
+                        </div>
+                        <form class="mock-login-box" onsubmit="event.preventDefault(); selectScreen(1);">
+                            <div class="field" style="margin-bottom:10px;">
+                                <label>اسم المستخدم</label>
+                                <input class="fake-input" value="${defaultUser}" placeholder="أدخل اسم المستخدم" required>
+                            </div>
+                            <div class="field" style="margin-bottom:6px;">
+                                <label>كلمة المرور</label>
+                                <input type="password" class="fake-input" value="••••••••" placeholder="••••••••" required>
+                            </div>
+                            <button type="submit" class="mock-login-btn">دخول إلى النظام ◄</button>
+                        </form>
+                    </div>`
+            };
+        }
+
+        const customerScreens = [
+            makeStartLoginScreen('دخول العميل', 'alnoor_client'),
+            {
+                id: 'c-ledger',
+                title: '1. الرئيسية وكشف الحساب المالي',
+                sub: 'الرصيد المستحق، الفواتير، وتصدير PDF',
+                url: 'https://prntr.local/portal/dashboard',
+                desc: 'أول شاشة يراها العميل بعد تسجيل الدخول: ملخص رصيده، حالة آخر الطلبات، وكشف الحساب التفصيلي مع إمكانية التصدير PDF.',
+                render: () => `
+                    <div class="app-shell customer-shell">
+                        ${customerTopNav(0)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <div>
+                                    <h4>أهلاً بك، شركة النور للتجارة</h4>
+                                    <span style="font-size:12.5px; color:var(--text-muted)">ملخص الحساب المالي والطلبات النشطة</span>
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    <button class="btn-sm" onclick="alert('تم تجهيز ملف كشف الحساب PDF للتحميل (نموذج عرض).')">تصدير كشف الحساب PDF</button>
+                                    <button class="btn-sm cyan" onclick="selectScreen(2)">+ طلب أوردر جديد</button>
+                                </div>
+                            </div>
+                            <div class="kpi-grid">
+                                <div class="kpi-card"><small>الرصيد الحالي المستحق</small><strong style="color:var(--cmyk-c)">14,500 ج.م</strong></div>
+                                <div class="kpi-card"><small>الحد الائتماني المتاح</small><strong style="color:var(--emerald)">35,500 ج.م</strong></div>
+                                <div class="kpi-card"><small>طلبات قيد التنفيذ</small><strong>2 أوردر</strong></div>
+                                <div class="kpi-card"><small>بروفات بانتظار اعتمادك</small><strong style="color:var(--cmyk-y)">1 بروفة</strong></div>
+                            </div>
+                            <div class="ui-panel">
+                                <h5>كشف الحساب التفصيلي (نموذج بيانات)</h5>
+                                <table class="ui-table">
+                                    <thead>
+                                        <tr><th>التاريخ</th><th>البيان</th><th>مرجع</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>01/12</td><td>رصيد افتتاحي</td><td>OB-01</td><td>5,000</td><td>—</td><td><strong>5,000</strong></td></tr>
+                                        <tr><td>05/12</td><td>فاتورة مبيعات (فلاير A4 + كروت)</td><td>INV-1042</td><td>12,500</td><td>—</td><td><strong>17,500</strong></td></tr>
+                                        <tr><td>09/12</td><td>سند قبض نقدي / تحويل</td><td>RCV-318</td><td>—</td><td>3,000</td><td><strong>14,500</strong></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'c-new-order',
+                title: '2. إنشاء أوردر ذاتي (طلب جديد)',
+                sub: 'كتالوج أو خاص + مواصفات + رفع 500MB+',
+                url: 'https://prntr.local/portal/orders/create',
+                desc: 'يختار العميل الصنف من الكتالوج أو يطلب مواصفات خاصة، ويدخل الأبعاد والكمية ويرفع ملفات التصميم الكبيرة مع ملاحظاته.',
+                render: () => `
+                    <div class="app-shell customer-shell">
+                        ${customerTopNav(1)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>إنشاء طلب طباعة جديد</h4>
+                                <span class="tag t-c">المرحلة 1: طلب جديد</span>
+                            </div>
+                            <div class="ui-panel">
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label>نوع النشاط / المجموعة</label>
+                                        <select class="fake-input" id="custActivitySelect" onchange="updateMockPricing()">
+                                            <option value="offset">أوفست — مطبوعات ورقية</option>
+                                            <option value="signage">يفط ولافتات — حساب بالمتر المربع</option>
+                                            <option value="screen">سلك سكرين وهدايا</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>الصنف أو طلب مواصفات خاصة</label>
+                                        <input class="fake-input" value="كتالوج: فلاير A4 / أو مواصفات خاصة">
+                                    </div>
+                                    <div class="field">
+                                        <label id="dimLabel">المقاس / نوع الورق والجراماج</label>
+                                        <input class="fake-input" id="dimInput" value="A4 - كوشيه 150 جم - 4 لون CMYK - سلوفان مط">
+                                    </div>
+                                    <div class="field">
+                                        <label id="qtyLabel">الكمية (تسعير بالشرائح)</label>
+                                        <input class="fake-input" id="qtyInput" value="2,000 نسخة">
+                                    </div>
+                                </div>
+                                <div style="margin-top:12px;">
+                                    <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">ملفات التصميم والمرفقات (PDF, AI, PSD, CDR — حتى 500MB+)</label>
+                                    <div class="dropzone">اسحب ملف التصميم أو الشعارات هنا للرفع (تم إرفاق: flyer-final-cmyk.ai — 148 MB)</div>
+                                </div>
+                                <div style="margin-top:12px;">
+                                    <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">ملاحظات إضافية للمطبعة</label>
+                                    <input class="fake-input" value="يرجى مراجعة الهوامش (Bleed 3mm) قبل طباعة الزنكات.">
+                                </div>
+                                <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                                    <span id="mockPriceHint" class="tag t-g">السعر التقديري: 3,400 ج.م (أو يُسعّر نهائياً في المرحلة 2)</span>
+                                    <button class="btn-sm cyan" onclick="selectScreen(3)">إرسال الطلب للمطبعة ◄</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'c-tracking',
+                title: '3. متابعة الطلبات (شريط الحالة اللحظي)',
+                sub: 'تتبع المراحل الـ 9 وقفل التعديلات بعد التشغيل',
+                url: 'https://prntr.local/portal/orders',
+                desc: 'يرى العميل كل طلباته وشريطاً لحظياً للمراحل الـ 9، وإذا كان الطلب دخل التشغيل تظهر رسالة قفل التعديلات وإتاحة أمر التغيير.',
+                render: () => `
+                    <div class="app-shell customer-shell">
+                        ${customerTopNav(2)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>طلباتي الحالية — التتبع اللحظي</h4>
+                                <span class="tag t-c">إشعارات تلقائية: بريد + واتساب + البوابة</span>
+                            </div>
+                            <div class="ui-panel">
+                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                                    <strong>أوردر #ORD-2084 — يفطة فليكس مضيئة LED (3×2 م)</strong>
+                                    <span class="tag t-y">بانتظار اعتماد البروفة (المرحلة 4)</span>
+                                </div>
+                                <div class="mini-stages">
+                                    <div class="mini-st done">1. جديد</div>
+                                    <div class="mini-st done">2. قبل التصميم</div>
+                                    <div class="mini-st done">3. التصميم</div>
+                                    <div class="mini-st now">4. البروفة</div>
+                                    <div class="mini-st">5. الطباعة</div>
+                                    <div class="mini-st">6. التشطيب</div>
+                                    <div class="mini-st">7. الجودة</div>
+                                    <div class="mini-st">8. التسليم</div>
+                                    <div class="mini-st">9. مفوتر</div>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="font-size:12.5px; color:var(--text-muted)">البروفة الرقمية جاهزة للمراجعة</span>
+                                    <button class="btn-sm amber" onclick="selectScreen(4)">فتح مركز البروفات للمعاينة ◄</button>
+                                </div>
+                            </div>
+                            <div class="ui-panel">
+                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                                    <strong>أوردر #ORD-2079 — كروت شخصية 1,000 كارت (أوفست)</strong>
+                                    <span class="tag t-g">قيد التشغيل والطباعة (المرحلة 5)</span>
+                                </div>
+                                <div class="mini-stages">
+                                    <div class="mini-st done">1. جديد</div>
+                                    <div class="mini-st done">2. قبل التصميم</div>
+                                    <div class="mini-st done">3. التصميم</div>
+                                    <div class="mini-st done">4. البروفة</div>
+                                    <div class="mini-st now">5. الطباعة</div>
+                                    <div class="mini-st">6. التشطيب</div>
+                                    <div class="mini-st">7. الجودة</div>
+                                    <div class="mini-st">8. التسليم</div>
+                                    <div class="mini-st">9. مفوتر</div>
+                                </div>
+                                <div class="alert-strip alert-warn" style="margin:0;">
+                                    تم قفل تعديل المواصفات بعد اعتماد البروفة. لطلب أي تعديل إضافي يتم فتح أمر تغيير (Change Request) بتكلفة إضافية.
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'c-proofs',
+                title: '4. مركز البروفات والاعتماد',
+                sub: 'معاينة Thumbnail + اعتماد للتنفيذ أو طلب تعديل',
+                url: 'https://prntr.local/portal/orders/2084/proof',
+                desc: 'يفتح العميل هذه الصفحة من إشعار البروفة لمشاهدة المعاينة المصغرة (Thumbnail) واتخاذ قرار الاعتماد أو طلب التعديل.',
+                render: () => `
+                    <div class="app-shell customer-shell">
+                        ${customerTopNav(3)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>معاينة البروفة النهائية — #ORD-2084</h4>
+                                <span class="tag t-y">المرحلة 4: اعتماد البروفة</span>
+                            </div>
+                            <div id="proofDecisionBanner" class="alert-strip alert-warn">
+                                يرجى مراجعة الأبعاد والألوان والنصوص بدقة قبل الضغط على "اعتماد للتنفيذ".
+                            </div>
+                            <div class="proof-layout">
+                                <div class="proof-canvas">
+                                    <div class="proof-card-mock">
+                                        <div style="font-size:11px; opacity:0.8; margin-bottom:6px;">Thumbnail Preview — 300 × 200 cm</div>
+                                        <div style="font-size:20px; font-weight:800;">معرض النور الحديث</div>
+                                        <div style="font-size:12px; opacity:0.9; margin-top:4px;">يفطة فليكس + إضاءة LED + شاسيه حديد</div>
+                                    </div>
+                                </div>
+                                <div class="ui-panel" style="margin:0;">
+                                    <h5>تفاصيل البروفة (إصدار #1)</h5>
+                                    <p style="font-size:13px; color:var(--text-secondary); margin:0 0 10px;">
+                                        المقاس: 3 م × 2 م (6 م²) · الخامة: فليكس مضيء · السعر المعتمد: 2,850 ج.م
+                                    </p>
+                                    <div class="field" style="margin-bottom:12px;">
+                                        <label>ملاحظات (مطلوبة في حال طلب تعديل)</label>
+                                        <input class="fake-input" placeholder="مثال: تكبير رقم الهاتف في الأسفل...">
+                                    </div>
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button class="btn-sm emerald" onclick="document.getElementById('proofDecisionBanner').className='alert-strip alert-ok'; document.getElementById('proofDecisionBanner').textContent='تم اعتماد البروفة! يتحقق النظام من الحد الائتماني والدفعة المقدمة ثم ينقل الطلب للإنتاج (مرحلة 5) ويقفل المواصفات.';">✓ اعتماد للتنفيذ</button>
+                                        <button class="btn-sm amber" onclick="document.getElementById('proofDecisionBanner').className='alert-strip alert-warn'; document.getElementById('proofDecisionBanner').textContent='تم إرسال طلب التعديل: عاد الأوردر تلقائياً لقسم التصميم (المرحلة 3) لرفع بروفة معدلة.';">↺ طلب تعديل</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+            }
+        ];
+
+        const adminScreens = [
+            makeStartLoginScreen('دخول الأدمن والمطبعة', 'admin_manager'),
+            {
+                id: 'a-dash',
+                title: '1. لوحة تحكم الأدمن (المطبعة)',
+                sub: 'ملخص اليوم، التنبيهات المالية، وخطوط الإنتاج',
+                url: 'https://prntr.local/admin/dashboard',
+                desc: 'شاشة رئيسية مبسطة لمدير المطبعة الصغيرة: تعرض طلبات اليوم، البروفات المعلقة، حالة خطوط الإنتاج، وتنبيهات الائتمان.',
+                render: () => `
+                    <div class="app-shell">
+                        ${adminSidebar(0)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>لوحة متابعة المطبعة — اليوم</h4>
+                                <span class="tag t-k">مدير المطبعة / الأدمن</span>
+                            </div>
+                            <div class="kpi-grid">
+                                <div class="kpi-card"><small>طلبات جديدة (مرحلة 1-2)</small><strong style="color:var(--cmyk-c)">5 طلبات</strong></div>
+                                <div class="kpi-card"><small>بروفات بانتظار العميل</small><strong style="color:var(--cmyk-y)">3 بروفات</strong></div>
+                                <div class="kpi-card"><small>أوامر شغل قيد الإنتاج</small><strong style="color:var(--emerald)">7 أوامر</strong></div>
+                                <div class="kpi-card"><small>محجوب ائتمانياً (4←5)</small><strong style="color:var(--rose)">1 أوردر</strong></div>
+                            </div>
+                            <div class="ui-panel">
+                                <h5>إجراءات عاجلة تحتاج تدخل الآن</h5>
+                                <table class="ui-table">
+                                    <thead><tr><th>الأوردر</th><th>العميل</th><th>النشاط</th><th>الحالة الحالية</th><th>إجراء</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>#ORD-2085</td><td>مكتب الفجر</td><td>أوفست (فلاير)</td><td><span class="tag t-c">ما قبل التصميم — يحتاج تسعير</span></td><td><button class="btn-sm cyan" onclick="selectScreen(2)">مراجعة وتسعير</button></td></tr>
+                                        <tr><td>#ORD-2082</td><td>شركة الوادي</td><td>سلك سكرين</td><td><span class="tag t-r">تجاوز الحد الائتماني عند بدء التشغيل</span></td><td><button class="btn-sm dark" onclick="selectScreen(4)">فحص في Kanban</button></td></tr>
+                                        <tr><td>#ORD-2078</td><td>مطعم الأصيل</td><td>يفط LED</td><td><span class="tag t-g">جاهز للتسليم والتركيب</span></td><td><button class="btn-sm emerald" onclick="selectScreen(8)">إذن تسليم وفاتورة</button></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'a-orders',
+                title: '2. الطلبات الواردة والتسعير (Pre-Design)',
+                sub: 'مراجعة المقاسات والخامات والمرفقات وتسعير البنود الخاصة',
+                url: 'https://prntr.local/admin/orders/pre-design',
+                desc: 'يراجع الأدمن أو مسؤول المبيعات طلب العميل، يتأكد من وضوح المرفقات، يضع السعر النهائي، ثم يحوله لقسم التصميم.',
+                render: () => `
+                    <div class="app-shell">
+                        ${adminSidebar(1)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>مراجعة وتسعير الطلب #ORD-2085</h4>
+                                <span class="tag t-c">المرحلة 2: ما قبل التصميم</span>
+                            </div>
+                            <div class="ui-panel">
+                                <div class="form-grid">
+                                    <div class="field"><label>العميل والحد الائتماني</label><input class="fake-input" value="مكتب الفجر (الرصيد: 4,000 / الحد: 25,000 ج.م)"></div>
+                                    <div class="field"><label>الصنف والمواصفات</label><input class="fake-input" value="فلاير A4 - كوشيه 150 جم - 4 لون - 2,000 نسخة"></div>
+                                    <div class="field"><label>ملفات العميل المرفقة</label><input class="fake-input" value="flyer-final-cmyk.ai (148 MB) — ملف سليم"></div>
+                                    <div class="field"><label>تحديد السعر النهائي + الدفعة المقدمة</label><input class="fake-input" value="3,400 ج.م (مقدم 50%: 1,700 ج.م)"></div>
+                                </div>
+                                <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                    <span style="font-size:12.5px; color:var(--text-muted)">شرط الانتقال: اكتمال البيانات الفنية وموافقة العميل على السعر</span>
+                                    <button class="btn-sm cyan" onclick="selectScreen(3)">تحويل لقسم التصميم (مرحلة 3) ◄</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'a-prepress',
+                title: '3. التصميم وما قبل الطباعة (Pre-Press)',
+                sub: 'المونتاج، الزنكات/الشبلونات، ورفع البروفة للعميل',
+                url: 'https://prntr.local/admin/pre-press',
+                desc: 'شاشة المصمم: تجهيز الملفات، إعداد الزنكات أو الشبلونات، ورفع ملف البروفة النهائي ليصل للعميل مع Thumbnail.',
+                render: () => `
+                    <div class="app-shell">
+                        ${adminSidebar(2)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>تجهيز ما قبل الطباعة ورفع البروفة</h4>
+                                <span class="tag t-m">المرحلة 3: التصميم والتجهيز</span>
+                            </div>
+                            <div class="ui-panel">
+                                <h5>الأوردر #ORD-2084 — يفطة فليكس مضيئة (3×2 م)</h5>
+                                <div class="form-grid" style="margin-bottom:12px;">
+                                    <div class="field"><label>تجهيزات الإنتاج</label><input class="fake-input" value="فحص الألوان CMYK + إعداد ملف الطباعة (100 DPI)"></div>
+                                    <div class="field"><label>حالة التجهيز (أوفست/سكرين/يفط)</label><input class="fake-input" value="جاهز لرفع البروفة الرقمية"></div>
+                                </div>
+                                <div class="dropzone">رفع ملف البروفة النهائي (PDF / JPG) — يتم توليد Thumbnail تلقائياً على بوابة العميل</div>
+                                <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                    <span style="font-size:12.5px; color:var(--text-muted)">عند الرفع، ينتقل الأوردر للمرحلة 4 ويُرسل إشعار تلقائي للعميل.</span>
+                                    <button class="btn-sm dark" onclick="selectScreen(4)">رفع البروفة وإرسالها للاعتماد ◄</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'a-kanban',
+                title: '4. لوحة الإنتاج Kanban + البوابة المالية',
+                sub: 'متابعة المراحل الـ 9، الهالك، قفل التعديلات، والاستثناء الإداري',
+                url: 'https://prntr.local/admin/production/kanban',
+                desc: 'أهم شاشة يومية في المطبعة الصغيرة: متابعة أوامر الشغل عبر المراحل، منع تشغيل غير المسددين، وإضافة نسبة الهالك تلقائياً.',
+                render: () => `
+                    <div class="app-shell">
+                        ${adminSidebar(3)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>لوحة متابعة الإنتاج (Kanban Board)</h4>
+                                <span class="tag t-y">صرف خامات + هالك معياري + بوابة ائتمان</span>
+                            </div>
+                            <div id="kanbanGateAlert" class="alert-strip alert-danger">
+                                تنبيه البوابة المالية: #ORD-2082 (شركة الوادي) اعتمد البروفة لكنه متجاوز للحد الائتماني — محجوب من دخول التشغيل!
+                                <button class="btn-sm dark" style="margin-right:8px;" onclick="document.getElementById('kanbanGateAlert').className='alert-strip alert-ok'; document.getElementById('kanbanGateAlert').textContent='تم منح استثناء إداري للأوردر #ORD-2082 ودخل مرحلة التشغيل (5) مع قفل المواصفات وإضافة نسبة الهالك المعيارية.';">منح استثناء إداري</button>
+                            </div>
+                            <div class="kanban-grid">
+                                <div class="kanban-col">
+                                    <h6><span>4. اعتماد البروفة</span><span>2</span></h6>
+                                    <div class="k-card"><strong>#ORD-2084</strong>يفطة فليكس 3×2<br><span class="tag t-y">بانتظار العميل</span></div>
+                                    <div class="k-card"><strong>#ORD-2082</strong>أكواب سلك سكرين<br><span class="tag t-r">تجاوز ائتماني</span></div>
+                                </div>
+                                <div class="kanban-col">
+                                    <h6><span>5. قيد التشغيل</span><span>2</span></h6>
+                                    <div class="k-card"><strong>#ORD-2079</strong>كروت شخصية (أوفست)<br><small>هالك معياري: +5% ورق</small></div>
+                                    <div class="k-card"><strong>#ORD-2080</strong>فولدر شركة<br><span class="tag t-g">مواصفات مقفولة</span></div>
+                                </div>
+                                <div class="kanban-col">
+                                    <h6><span>6. التشطيب وOutsource</span><span>1</span></h6>
+                                    <div class="k-card"><strong>#ORD-2077</strong>علب كرتون<br><span class="tag t-m">تكسير خارجي: مطبعة السلام</span></div>
+                                </div>
+                                <div class="kanban-col">
+                                    <h6><span>7-8. جودة وتسليم</span><span>2</span></h6>
+                                    <div class="k-card"><strong>#ORD-2078</strong>يفطة LED<br><span class="tag t-c">موعد تركيب غداً</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'a-items',
+                title: '5. الأصناف والمجموعات والتسعير',
+                sub: 'شجرة الأصناف والمواصفات الديناميكية للأنشطة',
+                url: 'https://prntr.local/admin/items',
+                desc: 'إدارة كتالوج المطبعة (أوفست، سلك سكرين، يفط ولافتات، خامات تشغيل) مع آليات التسعير الثابت وبالمتر المربع وبالشرائح.',
+                render: () => `
+                    <div class="app-shell">
+                        ${adminSidebar(4)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>الأصناف والمجموعات والمواصفات الديناميكية</h4>
+                                <button class="btn-sm cyan">+ إضافة صنف جديد</button>
+                            </div>
+                            <div class="ui-panel">
+                                <table class="ui-table">
+                                    <thead><tr><th>المجموعة الشجرية</th><th>الصنف</th><th>المواصفات الديناميكية</th><th>آلية التسعير</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>مطبوعات ورقية</td><td>فلاير / بروشور</td><td>المقاس، نوع الورق، الجراماج، CMYK/Pantone، سلوفان</td><td><span class="tag t-c">شرائح كمية</span></td></tr>
+                                        <tr><td>سلك سكرين وهدايا</td><td>تيشيرت / مج</td><td>نوع السطح (قماش/بلاستيك/معدن/زجاج)، أبعاد، ألوان شبلونة</td><td><span class="tag t-k">سعر ثابت / شرائح</span></td></tr>
+                                        <tr><td>يفط ولافتات</td><td>يفطة فليكس / كلادينج</td><td>طول × عرض (م² تلقائي)، خامة، إضاءة LED، شاسيه، تركيب</td><td><span class="tag t-m">بالمتر المربع</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'a-customers',
+                title: '6. العملاء والحدود الائتمانية',
+                sub: 'البيانات الضريبية، قائمة الأسعار، وكشوف الحسابات',
+                url: 'https://prntr.local/admin/customers',
+                desc: 'إدارة ملفات العملاء، تحديد الحد الائتماني وشروط الدفع وقائمة الأسعار الخاصة، ومراجعة كشف الحساب وسندات القبض.',
+                render: () => `
+                    <div class="app-shell">
+                        ${adminSidebar(5)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>إدارة العملاء وكشوف الحسابات</h4>
+                                <button class="btn-sm dark">+ عميل جديد / سند قبض</button>
+                            </div>
+                            <div class="ui-panel">
+                                <table class="ui-table">
+                                    <thead><tr><th>العميل</th><th>شروط الدفع</th><th>قائمة الأسعار</th><th>الحد الائتماني</th><th>الرصيد الحالي</th><th>الحالة</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>شركة النور للتجارة</td><td>آجل 15 يوم</td><td>أسعار VIP</td><td>50,000 ج.م</td><td>14,500 ج.م</td><td><span class="tag t-g">ضمن الحد</span></td></tr>
+                                        <tr><td>مكتب الفجر</td><td>50% مقدم</td><td>أسعار قياسية</td><td>25,000 ج.م</td><td>4,000 ج.م</td><td><span class="tag t-g">ضمن الحد</span></td></tr>
+                                        <tr><td>شركة الوادي</td><td>كاش / مقدم</td><td>أسعار جملة</td><td>10,000 ج.م</td><td>11,200 ج.م</td><td><span class="tag t-r">متجاوز للحد</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'a-inventory',
+                title: '7. المخازن والموردين والتشغيل الخارجي',
+                sub: 'دورة PO ← استلام ← فاتورة مورد + خدمات Outsource',
+                url: 'https://prntr.local/admin/inventory-suppliers',
+                desc: 'متابعة أرصدة الخامات (ورق، أحبار، بانر)، دورة المشتريات، وإسناد عمليات التكسير والسلوفان والزنكات والقص لموردين خارجيين.',
+                render: () => `
+                    <div class="app-shell">
+                        ${adminSidebar(6)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>المخازن والموردين والتشغيل الخارجي (Outsource)</h4>
+                                <button class="btn-sm cyan">+ طلب شراء (PO)</button>
+                            </div>
+                            <div class="ui-panel">
+                                <h5>دورة المشتريات النشطة (PO ← إذن استلام ← فاتورة مورد ← سداد)</h5>
+                                <table class="ui-table">
+                                    <thead><tr><th>المورد</th><th>النوع</th><th>المرجع</th><th>التفاصيل</th><th>المرحلة</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>شركة الورق المتحدة</td><td>خامات (ورق)</td><td>PO-509</td><td>50 رزمة كوشيه 150 جم</td><td><span class="tag t-c">تم إذن الاستلام المخزني</span></td></tr>
+                                        <tr><td>مطبعة السلام (Outsource)</td><td>تشغيل خارجي</td><td>OUT-114</td><td>تكسير وسلوفان لأمر شغل #ORD-2077</td><td><span class="tag t-m">مربوط بأمر الشغل وحساب المورد</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`
+            },
+            {
+                id: 'a-accounting',
+                title: '8. التسليم والفواتير وإغلاق أمر الشغل',
+                sub: 'تحويل إذن التسليم إلى فاتورة مبيعات وترحيلها (المرحلة 9)',
+                url: 'https://prntr.local/admin/accounting/invoices',
+                desc: 'بعد توقيع العميل على إذن الاستلام في المرحلة 8، تصدر الحسابات فاتورة المبيعات وترحلها لكشف الحساب وتغلق أمر الشغل مالياً.',
+                render: () => `
+                    <div class="app-shell">
+                        ${adminSidebar(7)}
+                        <div class="app-body">
+                            <div class="ui-title-row">
+                                <h4>أذون التسليم والفوترة (المرحلة 8 ← 9)</h4>
+                                <span class="tag t-g">إغلاق أمر الشغل مالياً</span>
+                            </div>
+                            <div id="invoiceBanner" class="alert-strip alert-warn">
+                                أوردر #ORD-2078 (مطعم الأصيل): تم توقيع إذن الاستلام في الموقع — جاهز لتحويله إلى فاتورة مبيعات.
+                            </div>
+                            <div class="ui-panel">
+                                <table class="ui-table">
+                                    <thead><tr><th>الأوردر</th><th>العميل</th><th>تكلفة الخامات + الهالك + Outsource</th><th>قيمة البيع</th><th>إجراء الحسابات</th></tr></thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>#ORD-2078</td>
+                                            <td>مطعم الأصيل</td>
+                                            <td>2,900 ج.م</td>
+                                            <td><strong>4,600 ج.م</strong></td>
+                                            <td><button class="btn-sm emerald" onclick="document.getElementById('invoiceBanner').className='alert-strip alert-ok'; document.getElementById('invoiceBanner').textContent='تم إصدار فاتورة #INV-1049، ترحيلها لكشف حساب العميل، وإرسال إشعار تلقائي للعميل عبر البوابة والواتساب والبريد.';">تحويل لفاتورة وترحيل</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`
+            }
+        ];
+
+        function customerTopNav(activeIdx) {
+            const labels = ['كشف الحساب', 'طلب جديد', 'متابعة الطلبات', 'مركز البروفات'];
+            return `
+                <div class="app-nav-top">
+                    <strong style="font-size:14px;">CMYK — بوابة عملاء المطبعة</strong>
+                    <div class="app-nav-links">
+                        ${labels.map((lbl, i) => `<button type="button" class="app-nav-link ${i === activeIdx ? 'current' : ''}" onclick="selectScreen(${i + 1})">${lbl}</button>`).join('')}
+                        <button type="button" class="app-nav-link" onclick="selectScreen(0)">خروج</button>
+                    </div>
+                </div>`;
+        }
+
+        function adminSidebar(activeIdx) {
+            const labels = [
+                'لوحة التحكم',
+                'الطلبات والتسعير',
+                'التصميم والـ Pre-press',
+                'لوحة الإنتاج Kanban',
+                'الأصناف والتسعير',
+                'العملاء والائتمان',
+                'المخازن وOutsource',
+                'التسليم والفواتير'
+            ];
+            return `
+                <aside class="app-sidebar">
+                    <div class="app-sidebar-logo">CMYK ERP — المطبعة</div>
+                    ${labels.map((lbl, i) => `<button type="button" class="side-item ${i === activeIdx ? 'current' : ''}" onclick="selectScreen(${i + 1})">${lbl}</button>`).join('')}
+                    <button type="button" class="side-item" style="margin-top:auto; opacity:0.8;" onclick="selectScreen(0)">تسجيل خروج</button>
+                </aside>`;
+        }
+
+        function updateMockPricing() {
+            const val = document.getElementById('custActivitySelect').value;
+            const dimLabel = document.getElementById('dimLabel');
+            const dimInput = document.getElementById('dimInput');
+            const qtyLabel = document.getElementById('qtyLabel');
+            const qtyInput = document.getElementById('qtyInput');
+            const priceHint = document.getElementById('mockPriceHint');
+
+            if (val === 'signage') {
+                dimLabel.textContent = 'الطول × العرض (حساب تلقائي بالمتر المربع)';
+                dimInput.value = '3 م × 2 م = 6 م² — فليكس مضيء LED + شاسيه + تركيب';
+                qtyLabel.textContent = 'العدد';
+                qtyInput.value = '1 يفطة';
+                priceHint.textContent = 'السعر التقديري: 2,850 ج.م (بالمتر المربع + التركيب)';
+            } else if (val === 'screen') {
+                dimLabel.textContent = 'نوع السطح وأبعاد الطباعة وعدد ألوان الشبلونة';
+                dimInput.value = 'قماش قطن — 25×30 سم — 2 لون شبلونة';
+                qtyLabel.textContent = 'الكمية';
+                qtyInput.value = '250 قطعة';
+                priceHint.textContent = 'السعر التقديري: 4,200 ج.م (شرائح كمية)';
+            } else {
+                dimLabel.textContent = 'المقاس / نوع الورق والجراماج';
+                dimInput.value = 'A4 - كوشيه 150 جم - 4 لون CMYK - سلوفان مط';
+                qtyLabel.textContent = 'الكمية (تسعير بالشرائح)';
+                qtyInput.value = '2,000 نسخة';
+                priceHint.textContent = 'السعر التقديري: 3,400 ج.م (أو يُسعّر نهائياً في المرحلة 2)';
+            }
+        }
+
+        let currentMode = 'customer';
+        let currentIndex = 0;
+
+        const explorerView = document.getElementById('explorerView');
+        const connectedView = document.getElementById('connectedView');
+        const railTitle = document.getElementById('railTitle');
+        const railCount = document.getElementById('railCount');
+        const screenList = document.getElementById('screenList');
+        const briefTitle = document.getElementById('briefTitle');
+        const briefDesc = document.getElementById('briefDesc');
+        const browserUrl = document.getElementById('browserUrl');
+        const mockupMount = document.getElementById('mockupMount');
+        const prevScreenBtn = document.getElementById('prevScreenBtn');
+        const nextScreenBtn = document.getElementById('nextScreenBtn');
+
+        function getScreens() {
+            return currentMode === 'admin' ? adminScreens : customerScreens;
+        }
+
+        function renderAll() {
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === currentMode);
+            });
+
+            if (currentMode === 'connected') {
+                explorerView.style.display = 'none';
+                connectedView.classList.add('active');
+                return;
+            }
+
+            explorerView.style.display = 'grid';
+            connectedView.classList.remove('active');
+
+            const list = getScreens();
+            railTitle.textContent = currentMode === 'admin' ? 'صفحات الأدمن والمطبعة' : 'صفحات العميل (البوابة)';
+            railCount.textContent = `${list.length} شاشات`;
+
+            screenList.innerHTML = '';
+            list.forEach((scr, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'screen-item' +
+                    (idx === currentIndex ? ' active' + (currentMode === 'admin' ? ' admin-active' : '') : '');
+                btn.innerHTML = `
+                    <span class="scr-num">${idx}</span>
+                    <span>
+                        <span class="scr-title">${scr.title.replace(/^\d+\.\s*/, '')}</span>
+                        <span class="scr-sub">${scr.sub}</span>
+                    </span>`;
+                btn.addEventListener('click', () => selectScreen(idx));
+                screenList.appendChild(btn);
+            });
+
+            const active = list[currentIndex];
+            briefTitle.textContent = active.title;
+            briefDesc.textContent = active.desc;
+            browserUrl.textContent = active.url;
+            mockupMount.innerHTML = active.render();
+
+            prevScreenBtn.disabled = currentIndex === 0;
+            nextScreenBtn.disabled = currentIndex === list.length - 1;
+        }
+
+        function selectScreen(idx) {
+            const list = getScreens();
+            if (idx >= 0 && idx < list.length) {
+                currentIndex = idx;
+                renderAll();
+            }
+        }
+
+        function jumpTo(mode, idx) {
+            currentMode = mode;
+            currentIndex = idx;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentMode = btn.dataset.mode;
+                currentIndex = 0;
+                renderAll();
+            });
+        });
+
+        prevScreenBtn.addEventListener('click', () => selectScreen(currentIndex - 1));
+        nextScreenBtn.addEventListener('click', () => selectScreen(currentIndex + 1));
+
+        renderAll();
+    </script>
+</body>
+</html>
