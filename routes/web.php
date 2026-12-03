@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PortalController;
@@ -67,4 +68,6 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
     Route::get('/accounts', [AccountingController::class, 'index'])->name('accounts.index');
     Route::post('/accounts', [AccountingController::class, 'storeAccount'])->name('accounts.store');
     Route::post('/vouchers', [AccountingController::class, 'storeVoucher'])->name('vouchers.store');
+
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 });

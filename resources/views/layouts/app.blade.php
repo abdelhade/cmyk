@@ -334,44 +334,58 @@
 
                 <nav class="top-menu" aria-label="القائمة الرئيسية">
                     <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                        لوحة التحكم
+                        الرئيسية
                     </a>
 
                     <div class="nav-dropdown">
-                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.kanban', 'admin.orders.*') ? 'active' : '' }}">
-                            <span>الإنتاج والأوردرات</span>
+                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.items.*', 'admin.suppliers.*') ? 'active' : '' }}">
+                            <span>المخزن</span>
                             <span class="nav-caret">▾</span>
                         </button>
                         <div class="dropdown-bridge">
                             <div class="dropdown-menu">
-                                <a href="{{ route('admin.kanban') }}" class="dropdown-item {{ request()->routeIs('admin.kanban') ? 'active' : '' }}">لوحة الإنتاج Kanban</a>
+                                <a href="{{ route('admin.items.index') }}" class="dropdown-item {{ request()->routeIs('admin.items.*') ? 'active' : '' }}">الأصناف والمجموعات والتسعير</a>
+                                <a href="{{ route('admin.suppliers.index') }}" class="dropdown-item {{ request()->routeIs('admin.suppliers.*') ? 'active' : '' }}">الموردين والمشتريات وOutsource</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-dropdown">
+                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.accounts.*', 'admin.customers.*') ? 'active' : '' }}">
+                            <span>الحسابات</span>
+                            <span class="nav-caret">▾</span>
+                        </button>
+                        <div class="dropdown-bridge">
+                            <div class="dropdown-menu">
+                                <a href="{{ route('admin.accounts.index') }}" class="dropdown-item {{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">شجرة الحسابات والقيود</a>
+                                <a href="{{ route('admin.customers.index') }}" class="dropdown-item {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">العملاء وكشوف الحساب</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-dropdown">
+                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.kanban', 'admin.orders.*') ? 'active' : '' }}">
+                            <span>العمليات</span>
+                            <span class="nav-caret">▾</span>
+                        </button>
+                        <div class="dropdown-bridge">
+                            <div class="dropdown-menu">
+                                <a href="{{ route('admin.kanban') }}" class="dropdown-item {{ request()->routeIs('admin.kanban') ? 'active' : '' }}">لوحة الإنتاج Kanban (9 مراحل)</a>
                                 <a href="{{ route('admin.orders.create') }}" class="dropdown-item {{ request()->routeIs('admin.orders.create') ? 'active' : '' }}">+ إنشاء أوردر جديد</a>
                             </div>
                         </div>
                     </div>
 
                     <div class="nav-dropdown">
-                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.items.*', 'admin.suppliers.*') ? 'active' : '' }}">
-                            <span>الأصناف والمخازن</span>
+                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                            <span>التقارير</span>
                             <span class="nav-caret">▾</span>
                         </button>
                         <div class="dropdown-bridge">
                             <div class="dropdown-menu">
-                                <a href="{{ route('admin.items.index') }}" class="dropdown-item {{ request()->routeIs('admin.items.*') ? 'active' : '' }}">الأصناف والتسعير</a>
-                                <a href="{{ route('admin.suppliers.index') }}" class="dropdown-item {{ request()->routeIs('admin.suppliers.*') ? 'active' : '' }}">الموردين وOutsource</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="nav-dropdown">
-                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.customers.*', 'admin.accounts.*') ? 'active' : '' }}">
-                            <span>العملاء والمحاسبة</span>
-                            <span class="nav-caret">▾</span>
-                        </button>
-                        <div class="dropdown-bridge">
-                            <div class="dropdown-menu">
-                                <a href="{{ route('admin.customers.index') }}" class="dropdown-item {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">العملاء وكشوف الحساب</a>
-                                <a href="{{ route('admin.accounts.index') }}" class="dropdown-item {{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">شجرة الحسابات والقيود</a>
+                                <a href="{{ route('admin.reports.index') }}" class="dropdown-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">ملخص الأرباح والمبيعات</a>
+                                <a href="{{ route('admin.reports.index') }}#trial-balance" class="dropdown-item">ميزان المراجعة (الشجرة)</a>
+                                <a href="{{ route('admin.reports.index') }}#orders-report" class="dropdown-item">تقرير المراحل والهالك</a>
                             </div>
                         </div>
                     </div>

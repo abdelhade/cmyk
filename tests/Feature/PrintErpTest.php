@@ -269,5 +269,7 @@ class PrintErpTest extends TestCase
 
         $this->assertEquals($cashBefore - 1200, $cashbox->fresh()->balance());
         $this->assertEquals(1200.00, $expense->fresh()->balance());
+
+        $this->actingAs($admin)->get(route('admin.reports.index'))->assertOk();
     }
 }
