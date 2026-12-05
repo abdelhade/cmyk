@@ -26,6 +26,12 @@
             --rose: #e11d48;
             --rose-soft: #ffe4e6;
             --ink: #0f172a;
+            --space-1: 8px;
+            --space-2: 12px;
+            --space-3: 16px;
+            --space-4: 22px;
+            --space-5: 28px;
+            --space-6: 36px;
         }
         * { box-sizing: border-box; }
         body {
@@ -193,24 +199,115 @@
         }
         .page-head {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-3);
             flex-wrap: wrap;
-            margin-bottom: 18px;
+            margin-bottom: var(--space-4);
         }
-        .page-head h1 { margin: 0; font-size: 21px; font-weight: 800; }
-        .page-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+        .page-head h1 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.35; }
+        .page-head p { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+        .page-head-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            flex-shrink: 0;
+        }
 
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 18px;
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
             box-shadow: 0 1px 3px rgba(15,23,42,0.05);
         }
-        .card h2, .card h3 { margin: 0 0 12px; font-size: 16.5px; font-weight: 800; }
+        .card h2, .card h3 { margin: 0 0 var(--space-3); font-size: 16.5px; font-weight: 800; }
+
+        .stack > * + * { margin-top: var(--space-3); }
+        .stack-lg > * + * { margin-top: var(--space-4); }
+
+        .btn-add {
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border: none;
+            background: var(--ink);
+            color: #fff;
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1;
+            text-decoration: none;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+        .btn-add:hover { background: #1e293b; transform: translateY(-1px); color: #fff; }
+
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            align-items: end;
+            margin-bottom: var(--space-4);
+            padding: var(--space-3);
+            background: var(--subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .filters-bar .field { margin: 0; min-width: 160px; flex: 1; }
+        .filters-bar .field-grow { flex: 2; min-width: 200px; }
+        .filters-actions {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding-bottom: 1px;
+        }
+
+        .data-table th a {
+            color: inherit;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .data-table th a:hover { color: var(--cyan); }
+        .data-table th .sort-ind { font-size: 10px; opacity: 0.55; }
+        .data-table th.is-sorted .sort-ind { opacity: 1; color: var(--cyan); }
+        .data-table tbody tr { transition: background 0.12s ease; }
+        .data-table tbody tr:hover { background: #f8fafc; }
+        .data-table td .row-link {
+            color: var(--text);
+            font-weight: 800;
+            text-decoration: none;
+        }
+        .data-table td .row-link:hover { color: var(--cyan); }
+
+        .form-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+            margin-bottom: var(--space-5);
+            padding-bottom: var(--space-3);
+            border-bottom: 1px solid var(--border);
+        }
+        .form-toolbar h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+        }
+        .form-toolbar-actions {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .form-section { margin-bottom: var(--space-5); }
+        .form-section:last-child { margin-bottom: 0; }
 
         .kpi-grid {
             display: grid;
@@ -274,16 +371,16 @@
         .alert-error { background: var(--rose-soft); color: #881337; border: 1px solid #fecdd3; }
         .alert-warn { background: var(--amber-soft); color: #78350f; border: 1px solid #fde68a; }
 
-        .table-wrap { overflow-x: auto; }
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-        th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: top; }
-        th { background: var(--subtle); font-weight: 800; color: var(--muted); font-size: 12.5px; }
+        th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        th { background: var(--subtle); font-weight: 800; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
         tr:last-child td { border-bottom: none; }
 
-        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-        .field { margin-bottom: 12px; }
-        .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); }
+        .field { margin-bottom: var(--space-3); }
+        .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: #334155; }
         .input {
             width: 100%;
             padding: 9px 12px;
@@ -319,6 +416,34 @@
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
             .stages-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
+        @media (max-width: 720px) {
+            .main { padding: 16px 14px 36px; }
+            .filters-bar { padding: var(--space-2); }
+            .data-table thead { display: none; }
+            .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+            .data-table tr {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: var(--space-2) var(--space-3);
+                margin-bottom: var(--space-2);
+            }
+            .data-table td {
+                border: none;
+                padding: 8px 0;
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            .data-table td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: var(--muted);
+                font-size: 12px;
+                flex-shrink: 0;
+            }
+            .data-table td.td-actions { justify-content: flex-end; padding-top: 10px; }
+        }
     </style>
 </head>
 <body>
@@ -351,7 +476,7 @@
                     </div>
 
                     <div class="nav-dropdown">
-                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.accounts.*', 'admin.customers.*') ? 'active' : '' }}">
+                        <button type="button" class="nav-trigger {{ request()->routeIs('admin.accounts.*', 'admin.customers.*', 'admin.users.*') ? 'active' : '' }}">
                             <span>الحسابات</span>
                             <span class="nav-caret">▾</span>
                         </button>
@@ -359,6 +484,7 @@
                             <div class="dropdown-menu">
                                 <a href="{{ route('admin.accounts.index') }}" class="dropdown-item {{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">شجرة الحسابات والقيود</a>
                                 <a href="{{ route('admin.customers.index') }}" class="dropdown-item {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">العملاء وكشوف الحساب</a>
+                                <a href="{{ route('admin.users.index') }}" class="dropdown-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">المستخدمون</a>
                             </div>
                         </div>
                     </div>

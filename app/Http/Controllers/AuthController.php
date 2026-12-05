@@ -9,6 +9,17 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function showHome(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return Auth::user()->isStaff()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('portal.dashboard');
+        }
+
+        return view('landing');
+    }
+
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
@@ -17,7 +28,7 @@ class AuthController extends Controller
                 : redirect()->route('portal.dashboard');
         }
 
-        return view('welcome');
+        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse
