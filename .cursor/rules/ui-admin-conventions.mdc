@@ -1,35 +1,58 @@
 ---
-description: قواعد واجهة الأدمن — الجداول والنماذج والمسافات الرأسية
-globs: resources/views/**/*.blade.php,app/Http/Controllers/Admin/**/*.php
+description: قواعد واجهة CMYK — جداول ونماذج وأزرار ومسافات
+globs: resources/views/**/*.blade.php,app/Http/Controllers/Admin/**/*.php,app/Http/Controllers/PortalController.php
 alwaysApply: false
 ---
 
-# UI أدمن — جداول ونماذج
+# UI — جداول ونماذج وأزرار
 
-## صفحة Index
+انظر أيضاً: `screens-inventory` لحالة كل شاشة.
 
-- جدول فقط للعرض (بدون نماذج تعديل داخل الصفوف)
-- الجدول: **sortable** (عناوين أعمدة قابلة للترتيب) + **responsive** (`table-wrap` / بطاقات على الموبايل عند الحاجة) + **فلاتر** أعلى الجدول
-- زر الإضافة: علامة **`+` فقط** (كلاس `btn-add`) بجانب عنوان الصفحة — يفتح صفحة create
-- صف الجدول قابل للضغط أو يحتوي رابط تعديل واضح لصفحة edit
+## صفحة Index (قوائم CRUD)
+
+- جدول عرض فقط — ممنوع نماذج تعديل داخل الصفوف
+- **جدول عادي** دائماً (`.data-table` داخل `.table-wrap`) — ممنوع تحويل الصفوف لبطاقات على الموبايل؛ الضيق يُحل بتمرير أفقي
+- **sortable** + **فلاتر** (`.filters-bar`)
+- زر الإضافة: **`+` فقط** عبر `.btn-add` في `.page-head-actions` → صفحة create
+- صف/اسم قابل للضغط → edit أو show حسب السياق
 
 ## Create و Update
 
-- صفحة create وصفحة edit **متطابقتان** في الحقول والترتيب والتخطيط
-- استخدم partial مشترك للحقول (`_form.blade.php`)
-- زر **الحفظ أعلى** النموذج (شريط `form-toolbar`) — ليس أسفل الصفحة فقط
-- الفرق الوحيد المسموح: كلمة المرور مطلوبة في create واختيارية في edit
+- create و edit **متطابقان** عبر Form Component class (انظر `oop-views`) — ليس `@include` فقط للشاشات الجديدة
+- شريط `.form-toolbar` أعلى النموذج فيه زر **حفظ**
+- زر الحفظ دائماً: **`.btn-main`** (مع hover animation الموجود في `layouts/app`)
+- لا تعتمد على `.btn-primary` / `.btn-cyan` للحفظ الرئيسي
 
-## المسافات الرأسية
+## المسافات والأدوات المشتركة
 
-- اهتم بالإيقاع الرأسي: مسافات مريحة ومتسقة بين `page-head` والفلاتر والجدول والحقول
-- تجنّب تكديس العناصر؛ استخدم `stack` / فجوات CSS الموحدة (`--space-*`)
-- لا تضع نموذجين كبيرين فوق بعض في نفس الصفحة
+- استخدم `--space-1` … `--space-6` و`.page-head` و`.stack`
+- لا تكدس نموذجين كبيرين في نفس الصفحة
+- كلاسات جاهزة: `.btn-add` `.btn-main` `.filters-bar` `.form-toolbar` `.data-table`
 
-## مثال مسار
+## Select — قابل للبحث دائماً
+
+- **كل** `<select>` في الواجهة يكون **searchable** (بحث كتابة)
+- لا تضف `<select>` خام بدون تفعيل البحث — الاعتماد على التهيئة العامة في `layouts/app` (Tom Select على كل `select`)
+- الصفوف الديناميكية (بنود فاتورة / أمر شراء…): بعد إضافة الصف استدعِ `window.initSearchableSelects(row)`
+- استثناء نادر فقط: `data-no-search` على الـ select — مع سبب واضح في الكود
+
+## Select + إنشاء سريع (مودال)
+
+- أي select لكيان قابل للإنشاء يظهر بجانبه **`+`** يفتح مودال إنشاء ثم يضيف الخيار ويحدده
+- يُفعَّل تلقائياً لـ: `supplier_id` · `customer_id` · `item_id` · `cash_account_id` · `counter_account_id`
+- أو صراحةً: `data-quick-create="account|supplier|customer|item"` + اختياري `data-account-types="cashbox,bank"`
+- لا يظهر الـ `+` داخل `.filters-bar` ولا مع `data-no-quick-create`
+- الـ API: `admin/quick/*` — يرجع JSON `{ option: { id, text } }`
+
+## استثناءات
+
+- Kanban / Dashboard / Show تشغيلي / تقارير / طباعة: لا تفرض نمط index CRUD
+- وحّد فيها الأزرار الرئيسية بـ `.btn-main` والمسافات الرأسية فقط
+
+## المسار المرجعي
 
 ```
-/admin/users          → index (+ / فلاتر / جدول)
-/admin/users/create   → نموذج + حفظ أعلى
-/admin/users/{id}/edit → نفس النموذج + حفظ أعلى
+/admin/users          → index
+/admin/users/create   → create + btn-main أعلى
+/admin/users/{id}/edit → نفس النموذج
 ```

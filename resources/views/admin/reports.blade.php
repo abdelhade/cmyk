@@ -5,11 +5,22 @@
 @section('content')
     <div class="page-head">
         <div>
-            <h1>التقارير المالية والتشغيلية</h1>
-            <p>ملخص الإيرادات والمصروفات، ميزان المراجعة من شجرة الحسابات، وتقرير مراحل الإنتاج</p>
+            <h1>التقارير</h1>
+            <p>ملخص مالي وتشغيلي في شاشة واحدة</p>
         </div>
         <button type="button" class="btn btn-primary" onclick="window.print()">طباعة / تصدير PDF</button>
     </div>
+
+    <form method="GET" action="{{ route('admin.reports.index') }}" class="filters-bar">
+        <div class="field field-grow">
+            <label for="q">بحث في التقارير</label>
+            <input type="search" id="q" name="q" class="input" value="{{ $filters['q'] ?? '' }}" placeholder="حساب / مرحلة / كود">
+        </div>
+        <div class="filters-actions">
+            <button type="submit" class="btn btn-primary">تطبيق</button>
+            <a href="{{ route('admin.reports.index') }}" class="btn">مسح</a>
+        </div>
+    </form>
 
     <div class="kpi-grid">
         <div class="kpi"><small>إجمالي الإيرادات</small><strong style="color:var(--emerald);">{{ number_format($totalRevenues, 2) }} ج.م</strong></div>

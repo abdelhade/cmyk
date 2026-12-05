@@ -1,0 +1,46 @@
+---
+description: هيكل قائمة الأدمن — الرئيسية والحسابات والمخزون والعمليات
+alwaysApply: true
+---
+
+# قائمة الأدمن (IA)
+
+```
+الرئيسية
+الحسابات          → شاشة index عادية + ?type=
+المخزون           → الأصناف · المجموعات
+العمليات          → indexes منفصلة
+التقارير          → شاشة واحدة + بحث
+المستخدمون
+الإعدادات
+```
+
+## الحسابات
+
+شاشة index عادية (فلاتر + جدول + `+`) — **بدون تبويبات UI**.
+
+الفلترة بالنوع عبر GET فقط:
+
+`/admin/accounts?type=customer|supplier|cashbox|bank|warehouse|employee|expense|revenue`
+
+في الناف: قائمة فرعية تحت الحسابات تشير لنفس الشاشة بروابط `?type=...`.
+
+## المخزون
+
+- الأصناف: `/admin/items`
+- المجموعات: `/admin/item-groups`
+
+## العمليات (كلها index +)
+
+| الشاشة | المسار |
+|--------|--------|
+| أوامر الشراء | `/admin/purchase-orders` |
+| فواتير الشراء | `/admin/purchase-invoices` |
+| الطلبات | `/admin/orders` |
+| فواتير البيع | `/admin/sales-invoices` |
+| السندات | `/admin/vouchers` (قبض/دفع) |
+| التحويلات | `/admin/transfers` |
+
+## التقارير / المستخدمون / الإعدادات
+
+- `/admin/reports` · `/admin/users` · `/admin/settings`

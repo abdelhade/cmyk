@@ -7,10 +7,13 @@ use App\Models\Item;
 use App\Models\Order;
 use App\Models\OrderChangeRequest;
 use App\Services\OrderWorkflowService;
+use App\View\Pages\Portal\Dashboard;
+use App\View\Pages\Portal\OrderCreate;
+use App\View\Pages\Portal\OrderShow;
+use App\View\Pages\Shared\StatementPrint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 use InvalidArgumentException;
 
 class PortalController extends Controller
@@ -23,7 +26,7 @@ class PortalController extends Controller
         return $customer;
     }
 
-    public function dashboard(): View
+    public function dashboard(): Dashboard
     {
         $customer = $this->currentCustomer();
         $balance = $customer->currentBalance();
@@ -32,31 +35,35 @@ class PortalController extends Controller
         $ledgerEntries = $customer->ledgerEntries()->get();
         $notifications = Auth::user()->portalNotifications()->limit(10)->get();
 
-        return view('portal.dashboard', compact(
-            'customer',
-            'balance',
-            'availableCredit',
-            'orders',
-            'ledgerEntries',
-            'notifications'
-        ));
+        return new Dashboard(
+            customer: $customer,
+            balance: $balance,
+            availableCredit: $availableCredit,
+            orders: $orders,
+            ledgerEntries: $ledgerEntries,
+            notifications: $notifications,
+        );
     }
 
-    public function statementPrint(): View
+    public function statementPrint(): StatementPrint
     {
         $customer = $this->currentCustomer();
         $balance = $customer->currentBalance();
         $ledgerEntries = $customer->ledgerEntries()->get();
 
-        return view('shared.statement-print', compact('customer', 'balance', 'ledgerEntries'));
+        return new StatementPrint(
+            customer: $customer,
+            balance: $balance,
+            ledgerEntries: $ledgerEntries,
+        );
     }
 
-    public function createOrder(): View
+    public function createOrder(): OrderCreate
     {
         $customer = $this->currentCustomer();
         $items = Item::with('group')->where('is_active', true)->orderBy('activity_type')->get();
 
-        return view('portal.order-create', compact('customer', 'items'));
+        return new OrderCreate(customer: $customer, items: $items);
     }
 
     public function storeOrder(Request $request, OrderWorkflowService $workflow): RedirectResponse
@@ -92,14 +99,14 @@ class PortalController extends Controller
             ->with('success', "تم تسجيل طلبك رقم {$order->order_number} بنجاح.");
     }
 
-    public function showOrder(Order $order): View
+    public function showOrder(Order $order): OrderShow
     {
         $customer = $this->currentCustomer();
         abort_unless($order->customer_id === $customer->id, 403);
 
         $order->load(['item', 'stageLogs.user', 'changeRequests', 'outsourceJobs.supplier']);
 
-        return view('portal.order-show', compact('customer', 'order'));
+        return new OrderShow(customer: $customer, order: $order);
     }
 
     public function approveProof(Request $request, Order $order, OrderWorkflowService $workflow): RedirectResponse

@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\View\Pages\Auth\Login;
+use App\View\Pages\Landing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showHome(): View|RedirectResponse
+    public function showHome(): Landing|RedirectResponse
     {
         if (Auth::check()) {
             return Auth::user()->isStaff()
@@ -17,10 +18,10 @@ class AuthController extends Controller
                 : redirect()->route('portal.dashboard');
         }
 
-        return view('landing');
+        return new Landing;
     }
 
-    public function showLogin(): View|RedirectResponse
+    public function showLogin(): Login|RedirectResponse
     {
         if (Auth::check()) {
             return Auth::user()->isStaff()
@@ -28,7 +29,7 @@ class AuthController extends Controller
                 : redirect()->route('portal.dashboard');
         }
 
-        return view('auth.login');
+        return new Login;
     }
 
     public function login(Request $request): RedirectResponse

@@ -167,9 +167,28 @@
             padding: 4px 6px;
         }
 
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--key);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--cyan);
+            cursor: pointer;
+        }
+
         .submit {
             width: 100%;
-            margin-top: 8px;
+            margin-top: 2px;
             padding: 13px 18px;
             border: none;
             border-radius: 12px;
@@ -279,6 +298,17 @@
                         <button type="button" class="toggle-pass" id="togglePassBtn" aria-label="إظهار كلمة المرور">إظهار</button>
                     </div>
                 </div>
+
+                <label class="remember" for="remember">
+                    <input
+                        type="checkbox"
+                        id="remember"
+                        name="remember"
+                        value="1"
+                        @checked(old('remember'))
+                    >
+                    تذكرني
+                </label>
 
                 <button type="submit" class="submit">دخول</button>
 

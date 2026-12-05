@@ -72,11 +72,14 @@ class DatabaseSeeder extends Seeder
 
         $password = Hash::make('password');
 
+        $allPermissions = \App\Support\AdminPermissions::allKeys();
+
         $admin = User::create([
             'name' => 'أحمد محمود (مدير المطبعة)',
             'username' => 'admin',
             'email' => 'admin@cmyk.local',
             'role' => 'admin',
+            'permissions' => $allPermissions,
             'password' => $password,
         ]);
 
@@ -84,7 +87,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'سارة علي (المبيعات)',
             'username' => 'sales',
             'email' => 'sales@cmyk.local',
-            'role' => 'sales',
+            'role' => 'staff',
+            'permissions' => $allPermissions,
             'password' => $password,
         ]);
 
@@ -92,7 +96,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'كريم طارق (التصميم وما قبل الطباعة)',
             'username' => 'designer',
             'email' => 'design@cmyk.local',
-            'role' => 'design',
+            'role' => 'staff',
+            'permissions' => $allPermissions,
             'password' => $password,
         ]);
 
@@ -100,7 +105,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'محمد حسن (مدير الإنتاج)',
             'username' => 'production',
             'email' => 'production@cmyk.local',
-            'role' => 'production',
+            'role' => 'staff',
+            'permissions' => $allPermissions,
             'password' => $password,
         ]);
 

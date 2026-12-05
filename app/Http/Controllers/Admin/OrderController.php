@@ -15,16 +15,79 @@ use App\Models\Supplier;
 use App\Models\SupplierLedgerEntry;
 use App\Services\AccountingService;
 use App\Services\OrderWorkflowService;
+use App\View\Pages\Admin\Kanban;
+use App\View\Pages\Admin\Orders\Create;
+use App\View\Pages\Admin\Orders\Index;
+use App\View\Pages\Admin\Orders\Show;
+use App\View\Pages\Admin\SalesInvoices\Index as SalesInvoicesIndex;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
 use InvalidArgumentException;
 
 class OrderController extends Controller
 {
-    public function kanban(OrderWorkflowService $workflow): View
+    public function index(Request $request): Index
+    {
+        $sortable = ['order_number', 'title', 'stage', 'created_at', 'activity_type'];
+        $sort = in_array($request->query('sort'), $sortable, true) ? $request->query('sort') : 'created_at';
+        $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+
+        $orders = Order::query()
+            ->with(['customer', 'item'])
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $q = '%'.$request->string('q')->trim().'%';
+                $query->where(function ($inner) use ($q) {
+                    $inner->where('order_number', 'like', $q)
+                        ->orWhere('title', 'like', $q)
+                        ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', $q));
+                });
+            })
+            ->when($request->filled('stage'), fn ($q) => $q->where('stage', $request->integer('stage')))
+            ->when($request->filled('activity_type'), fn ($q) => $q->where('activity_type', $request->string('activity_type')))
+            ->orderBy($sort, $dir)
+            ->orderBy('id')
+            ->paginate(30)
+            ->withQueryString();
+
+        return new Index(
+            orders: $orders,
+            stages: Order::STAGES,
+            filters: [
+                'q' => $request->string('q')->toString(),
+                'stage' => $request->string('stage')->toString(),
+                'activity_type' => $request->string('activity_type')->toString(),
+                'sort' => $sort,
+                'dir' => $dir,
+            ],
+        );
+    }
+
+    public function salesInvoices(Request $request): SalesInvoicesIndex
+    {
+        $orders = Order::query()
+            ->with('customer')
+            ->where('stage', 9)
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $q = '%'.$request->string('q')->trim().'%';
+                $query->where(function ($inner) use ($q) {
+                    $inner->where('order_number', 'like', $q)
+                        ->orWhere('title', 'like', $q)
+                        ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', $q));
+                });
+            })
+            ->latest()
+            ->paginate(30)
+            ->withQueryString();
+
+        return new SalesInvoicesIndex(
+            orders: $orders,
+            filters: ['q' => $request->string('q')->toString()],
+        );
+    }
+
+    public function kanban(OrderWorkflowService $workflow): Kanban
     {
         $orders = Order::with(['customer', 'item', 'outsourceJobs.supplier'])->latest()->get();
 
@@ -40,19 +103,19 @@ class OrderController extends Controller
 
         $ordersByStage = $orders->groupBy('stage');
 
-        return view('admin.kanban', [
-            'stages' => Order::STAGES,
-            'ordersByStage' => $ordersByStage,
-            'blockedReasons' => $blockedReasons,
-        ]);
+        return new Kanban(
+            stages: Order::STAGES,
+            ordersByStage: $ordersByStage,
+            blockedReasons: $blockedReasons,
+        );
     }
 
-    public function create(): View
+    public function create(): Create
     {
         $customers = Customer::orderBy('name')->get();
         $items = Item::where('is_active', true)->orderBy('activity_type')->get();
 
-        return view('admin.order-create', compact('customers', 'items'));
+        return new Create(customers: $customers, items: $items);
     }
 
     public function store(Request $request, OrderWorkflowService $workflow): RedirectResponse
@@ -83,7 +146,7 @@ class OrderController extends Controller
             ->with('success', "تم إنشاء الأوردر {$order->order_number} بنجاح.");
     }
 
-    public function show(Order $order, OrderWorkflowService $workflow): View
+    public function show(Order $order, OrderWorkflowService $workflow): Show
     {
         $order->load(['customer', 'item', 'stageLogs.user', 'changeRequests.requester', 'outsourceJobs.supplier']);
         $gate = $workflow->canEnterProduction($order);
@@ -91,13 +154,13 @@ class OrderController extends Controller
         $cashAccounts = Account::whereIn('category', ['cashbox', 'bank'])->where('is_group', false)->orderBy('code')->get();
         $customerBalance = $order->customer->currentBalance();
 
-        return view('admin.order-show', compact(
-            'order',
-            'gate',
-            'outsourceSuppliers',
-            'cashAccounts',
-            'customerBalance'
-        ));
+        return new Show(
+            order: $order,
+            gate: $gate,
+            outsourceSuppliers: $outsourceSuppliers,
+            cashAccounts: $cashAccounts,
+            customerBalance: $customerBalance,
+        );
     }
 
     public function updatePricing(Request $request, Order $order): RedirectResponse

@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\QuickCreateController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
@@ -17,12 +19,10 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Documentation & client presentation pages
 foreach (['prd', 'srs', 'workflow'] as $doc) {
     Route::get("/{$doc}", fn () => response()->file(public_path("{$doc}.html")));
 }
 
-// Customer Portal
 Route::middleware(['auth', 'role:customer'])->prefix('portal')->name('portal.')->group(function () {
     Route::get('/', [PortalController::class, 'dashboard'])->name('dashboard');
     Route::get('/statement/print', [PortalController::class, 'statementPrint'])->name('statement.print');
@@ -36,46 +36,140 @@ Route::middleware(['auth', 'role:customer'])->prefix('portal')->name('portal.')-
     Route::post('/orders/{order}/change-requests', [PortalController::class, 'storeChangeRequest'])->name('orders.change-requests.store');
 });
 
-// Admin & Print Shop Staff ERP
 Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/kanban', [OrderController::class, 'kanban'])->name('kanban');
+    Route::get('/', [DashboardController::class, 'index'])->middleware('permission:dashboard.view')->name('dashboard');
 
-    Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
-    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
-    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/orders/{order}/pricing', [OrderController::class, 'updatePricing'])->name('orders.pricing');
-    Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.proof');
-    Route::post('/orders/{order}/transition', [OrderController::class, 'transitionStage'])->name('orders.transition');
-    Route::post('/orders/{order}/credit-exception', [OrderController::class, 'grantCreditException'])->name('orders.credit-exception');
-    Route::post('/orders/{order}/payments', [OrderController::class, 'recordPayment'])->name('orders.payments');
-    Route::post('/orders/{order}/outsource', [OrderController::class, 'storeOutsource'])->name('orders.outsource');
-    Route::post('/orders/{order}/change-requests/{changeRequest}', [OrderController::class, 'handleChangeRequest'])->name('orders.change-requests.handle');
+    // إنشاء سريع من الـ select (+)
+    Route::middleware('permission:accounts.create,customers.create,suppliers.create,items.create')->group(function () {
+        Route::get('/quick/meta', [QuickCreateController::class, 'meta'])->name('quick.meta');
+        Route::post('/quick/accounts', [QuickCreateController::class, 'storeAccount'])->middleware('permission:accounts.create')->name('quick.accounts');
+        Route::post('/quick/suppliers', [QuickCreateController::class, 'storeSupplier'])->middleware('permission:suppliers.create')->name('quick.suppliers');
+        Route::post('/quick/customers', [QuickCreateController::class, 'storeCustomer'])->middleware('permission:customers.create')->name('quick.customers');
+        Route::post('/quick/items', [QuickCreateController::class, 'storeItem'])->middleware('permission:items.create')->name('quick.items');
+    });
 
-    Route::get('/items', [CatalogController::class, 'index'])->name('items.index');
-    Route::post('/item-groups', [CatalogController::class, 'storeGroup'])->name('groups.store');
-    Route::post('/items', [CatalogController::class, 'storeItem'])->name('items.store');
+    // الحسابات
+    Route::middleware('permission:accounts.view')->group(function () {
+        Route::get('/accounts', [AccountingController::class, 'index'])->name('accounts.index');
+    });
+    Route::middleware('permission:accounts.create')->group(function () {
+        Route::get('/accounts/create', [AccountingController::class, 'create'])->name('accounts.create');
+        Route::post('/accounts', [AccountingController::class, 'storeAccount'])->name('accounts.store');
+    });
 
-    Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
-    Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
-    Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
-    Route::post('/customers/{customer}/ledger', [CustomerController::class, 'storeLedgerEntry'])->name('customers.ledger.store');
-    Route::get('/customers/{customer}/statement/print', [CustomerController::class, 'statementPrint'])->name('customers.statement.print');
+    // المخزون — أصناف
+    Route::middleware('permission:items.view')->group(function () {
+        Route::get('/items', [CatalogController::class, 'index'])->name('items.index');
+    });
+    Route::middleware('permission:items.create')->group(function () {
+        Route::get('/items/create', [CatalogController::class, 'create'])->name('items.create');
+        Route::post('/items', [CatalogController::class, 'storeItem'])->name('items.store');
+        Route::get('/items/{item}/edit', [CatalogController::class, 'edit'])->name('items.edit');
+        Route::put('/items/{item}', [CatalogController::class, 'updateItem'])->name('items.update');
+    });
 
-    Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
-    Route::post('/suppliers', [SupplierController::class, 'storeSupplier'])->name('suppliers.store');
-    Route::post('/purchase-orders', [SupplierController::class, 'storePurchaseOrder'])->name('po.store');
-    Route::post('/purchase-orders/{purchaseOrder}/advance', [SupplierController::class, 'advancePurchaseOrder'])->name('po.advance');
+    // المخزون — مجموعات
+    Route::middleware('permission:item_groups.view')->group(function () {
+        Route::get('/item-groups', [CatalogController::class, 'groupsIndex'])->name('groups.index');
+    });
+    Route::middleware('permission:item_groups.create')->group(function () {
+        Route::get('/item-groups/create', [CatalogController::class, 'createGroup'])->name('groups.create');
+        Route::post('/item-groups', [CatalogController::class, 'storeGroup'])->name('groups.store');
+        Route::get('/item-groups/{itemGroup}/edit', [CatalogController::class, 'editGroup'])->name('groups.edit');
+        Route::put('/item-groups/{itemGroup}', [CatalogController::class, 'updateGroup'])->name('groups.update');
+    });
 
-    Route::get('/accounts', [AccountingController::class, 'index'])->name('accounts.index');
-    Route::post('/accounts', [AccountingController::class, 'storeAccount'])->name('accounts.store');
-    Route::post('/vouchers', [AccountingController::class, 'storeVoucher'])->name('vouchers.store');
+    // أوامر الشراء
+    Route::middleware('permission:purchase_orders.view')->group(function () {
+        Route::get('/purchase-orders', [SupplierController::class, 'indexPurchaseOrders'])->name('po.index');
+        Route::post('/purchase-orders/{purchaseOrder}/advance', [SupplierController::class, 'advancePurchaseOrder'])->name('po.advance');
+    });
+    Route::middleware('permission:purchase_orders.create')->group(function () {
+        Route::get('/purchase-orders/create', [SupplierController::class, 'createPurchaseOrder'])->name('po.create');
+        Route::post('/purchase-orders', [SupplierController::class, 'storePurchaseOrder'])->name('po.store');
+    });
 
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
-    Route::post('/users', [UserController::class, 'store'])->name('users.store');
-    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    // فواتير الشراء
+    Route::middleware('permission:purchase_invoices.view')->group(function () {
+        Route::get('/purchase-invoices', [SupplierController::class, 'purchaseInvoices'])->name('purchase-invoices.index');
+    });
+    Route::middleware('permission:purchase_invoices.create')->group(function () {
+        Route::get('/purchase-invoices/create', [SupplierController::class, 'createPurchaseInvoice'])->name('purchase-invoices.create');
+        Route::post('/purchase-invoices', [SupplierController::class, 'storePurchaseInvoice'])->name('purchase-invoices.store');
+    });
 
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    // الطلبات
+    Route::get('/orders', [OrderController::class, 'index'])->middleware('permission:orders.view')->name('orders.index');
+    Route::get('/kanban', [OrderController::class, 'kanban'])->middleware('permission:orders.view')->name('kanban');
+    Route::get('/orders/create', [OrderController::class, 'create'])->middleware('permission:orders.create')->name('orders.create');
+    Route::post('/orders', [OrderController::class, 'store'])->middleware('permission:orders.create')->name('orders.store');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->middleware('permission:orders.view')->name('orders.show');
+    Route::post('/orders/{order}/pricing', [OrderController::class, 'updatePricing'])->middleware('permission:orders.view')->name('orders.pricing');
+    Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->middleware('permission:orders.view')->name('orders.proof');
+    Route::post('/orders/{order}/transition', [OrderController::class, 'transitionStage'])->middleware('permission:orders.view')->name('orders.transition');
+    Route::post('/orders/{order}/credit-exception', [OrderController::class, 'grantCreditException'])->middleware('permission:orders.view')->name('orders.credit-exception');
+    Route::post('/orders/{order}/payments', [OrderController::class, 'recordPayment'])->middleware('permission:orders.view')->name('orders.payments');
+    Route::post('/orders/{order}/outsource', [OrderController::class, 'storeOutsource'])->middleware('permission:orders.view')->name('orders.outsource');
+    Route::post('/orders/{order}/change-requests/{changeRequest}', [OrderController::class, 'handleChangeRequest'])->middleware('permission:orders.view')->name('orders.change-requests.handle');
+
+    Route::middleware('permission:sales_invoices.view')->group(function () {
+        Route::get('/sales-invoices', [OrderController::class, 'salesInvoices'])->name('sales-invoices.index');
+    });
+
+    // السندات
+    Route::middleware('permission:vouchers.view')->group(function () {
+        Route::get('/vouchers', [AccountingController::class, 'vouchersIndex'])->name('vouchers.index');
+    });
+    Route::middleware('permission:vouchers.create')->group(function () {
+        Route::get('/vouchers/create', [AccountingController::class, 'createVoucher'])->name('vouchers.create');
+        Route::post('/vouchers', [AccountingController::class, 'storeVoucher'])->name('vouchers.store');
+    });
+
+    // التحويلات
+    Route::middleware('permission:transfers.view')->group(function () {
+        Route::get('/transfers', [AccountingController::class, 'transfersIndex'])->name('transfers.index');
+    });
+    Route::middleware('permission:transfers.create')->group(function () {
+        Route::get('/transfers/create', [AccountingController::class, 'createTransfer'])->name('transfers.create');
+    });
+
+    // عملاء / موردين
+    Route::get('/customers', [CustomerController::class, 'index'])->middleware('permission:customers.view')->name('customers.index');
+    Route::get('/customers/create', [CustomerController::class, 'create'])->middleware('permission:customers.create')->name('customers.create');
+    Route::post('/customers', [CustomerController::class, 'store'])->middleware('permission:customers.create')->name('customers.store');
+    Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->middleware('permission:customers.create')->name('customers.edit');
+    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('permission:customers.create')->name('customers.update');
+    Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('permission:customers.view')->name('customers.show');
+    Route::post('/customers/{customer}/ledger', [CustomerController::class, 'storeLedgerEntry'])->middleware('permission:customers.view')->name('customers.ledger.store');
+    Route::get('/customers/{customer}/statement/print', [CustomerController::class, 'statementPrint'])->middleware('permission:customers.view')->name('customers.statement.print');
+
+    Route::get('/suppliers', [SupplierController::class, 'index'])->middleware('permission:suppliers.view')->name('suppliers.index');
+    Route::get('/suppliers/create', [SupplierController::class, 'create'])->middleware('permission:suppliers.create')->name('suppliers.create');
+    Route::post('/suppliers', [SupplierController::class, 'storeSupplier'])->middleware('permission:suppliers.create')->name('suppliers.store');
+    Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->middleware('permission:suppliers.create')->name('suppliers.edit');
+    Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('permission:suppliers.create')->name('suppliers.update');
+
+    Route::middleware('permission:reports.view')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    });
+
+    Route::middleware('permission:users.view')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    });
+    Route::middleware('permission:users.create')->group(function () {
+        Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    });
+    Route::middleware('permission:users.delete')->group(function () {
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
+
+    Route::middleware('permission:settings.view')->group(function () {
+        Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+    });
+    Route::middleware('permission:settings.create')->group(function () {
+        Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    });
 });

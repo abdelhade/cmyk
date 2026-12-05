@@ -1,0 +1,52 @@
+---
+description: كل الشاشات View Classes (OOP) — Controllers ترجع Page
+globs: app/View/**/*.php,app/Http/Controllers/**/*.php,resources/views/**/*.blade.php
+alwaysApply: true
+---
+
+# OOP Views
+
+## القاعدة
+
+- **ممنوع** `return view('...')` للشاشات — الـ controller يرجع **Page class**
+- كل شاشة = class في `app/View/Pages/...` يمتد من `App\View\Page`
+- القالب Blade في `resources/views/pages/...` (أو يُشار إليه من `render()`)
+- منطق العرض (sort URLs، تسميات، شروط واجهة) يعيش في الـ Page class — ليس `@php` داخل Blade
+
+## الشكل
+
+```php
+// Controller
+return new \App\View\Pages\Admin\Users\Index($users, $filters, $roles);
+
+// Page
+namespace App\View\Pages\Admin\Users;
+
+use App\View\Page;
+use Illuminate\Contracts\View\View;
+
+class Index extends Page
+{
+    public function __construct(
+        public $users,
+        public array $filters,
+        public array $roles,
+    ) {}
+
+    public function render(): View
+    {
+        return view('pages.admin.users.index');
+    }
+}
+```
+
+## مكوّنات مشتركة
+
+- UI قابلة لإعادة الاستخدام → `app/View/Components/...` + `resources/views/components/...`
+- نماذج create/edit المشتركة → Component (مثل `Users\Form`) وليس `@include` فقط
+- قوائم قابلة للترتيب → trait `App\View\Concerns\BuildsSortUrls`
+
+## لا تفعل
+
+- لا تترك منطق sort/filter كـ closure داخل Blade
+- لا تُرجع `Illuminate\View\View` من Controller للشاشات الجديدة/المُرحَّلة

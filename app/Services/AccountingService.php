@@ -86,17 +86,74 @@ class AccountingService
         ]);
     }
 
+    /**
+     * Parent group account for an admin accounts `type` (customer, cashbox, …).
+     */
+    public function parentAccountForType(string $type): Account
+    {
+        $code = match ($type) {
+            'customer' => '1103',
+            'supplier' => '2101',
+            'cashbox' => '1101',
+            'bank' => '1102',
+            'warehouse' => '1104',
+            'employee' => '2102',
+            'expense' => '5',
+            'revenue' => '4',
+            default => null,
+        };
+
+        if ($code) {
+            $parent = Account::where('code', $code)->where('is_group', true)->first()
+                ?? Account::where('code', $code)->first();
+
+            if ($parent) {
+                return $parent;
+            }
+        }
+
+        if ($type === 'warehouse') {
+            $currAssets = Account::where('code', '11')->first();
+            if ($currAssets) {
+                return Account::create([
+                    'parent_id' => $currAssets->id,
+                    'code' => '1104',
+                    'name' => 'المخازن',
+                    'type' => 'asset',
+                    'category' => 'warehouse',
+                    'is_group' => true,
+                    'is_system' => true,
+                    'is_active' => true,
+                ]);
+            }
+        }
+
+        if ($type === 'employee') {
+            $currLiab = Account::where('code', '21')->first();
+            if ($currLiab) {
+                return Account::create([
+                    'parent_id' => $currLiab->id,
+                    'code' => '2102',
+                    'name' => 'الموظفين',
+                    'type' => 'liability',
+                    'category' => 'employee',
+                    'is_group' => true,
+                    'is_system' => true,
+                    'is_active' => true,
+                ]);
+            }
+        }
+
+        throw new InvalidArgumentException("لا يوجد حساب رئيسي لنوع «{$type}».");
+    }
+
     public function ensureCustomerAccount(Customer $customer): ?Account
     {
         if ($customer->account_id && $customer->account) {
             return $customer->account;
         }
 
-        $customersParent = Account::where('code', '1103')->first();
-        if (! $customersParent) {
-            return null;
-        }
-
+        $customersParent = $this->parentAccountForType('customer');
         $account = $this->createChildAccount($customersParent, $customer->name, 'customer');
         $customer->update(['account_id' => $account->id]);
 
@@ -109,11 +166,7 @@ class AccountingService
             return $supplier->account;
         }
 
-        $suppliersParent = Account::where('code', '2101')->first();
-        if (! $suppliersParent) {
-            return null;
-        }
-
+        $suppliersParent = $this->parentAccountForType('supplier');
         $account = $this->createChildAccount($suppliersParent, $supplier->name, 'supplier');
         $supplier->update(['account_id' => $account->id]);
 

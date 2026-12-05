@@ -13,6 +13,8 @@ class Customer extends Model
         'account_id',
         'name',
         'phone',
+        'address',
+        'classification',
         'tax_number',
         'payment_terms',
         'price_list_name',

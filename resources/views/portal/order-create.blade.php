@@ -14,6 +14,13 @@
     <div class="card">
         <form method="POST" action="{{ route('portal.orders.store') }}" enctype="multipart/form-data">
             @csrf
+            <div class="form-toolbar">
+                <h2>بيانات الطلب</h2>
+                <div class="form-toolbar-actions">
+                    <a href="{{ route('portal.dashboard') }}" class="btn">إلغاء</a>
+                    <button type="submit" class="btn-main">حفظ</button>
+                </div>
+            </div>
             <div class="grid-2">
                 <div class="field">
                     <label>اختيار صنف من الكتالوج (اختياري لمواصفات خاصة)</label>
@@ -104,11 +111,10 @@
                 <textarea name="notes" rows="3" class="input" placeholder="أي تعليمات خاصة للتصميم أو التنفيذ">{{ old('notes') }}</textarea>
             </div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="margin-top:var(--space-4); padding-top:var(--space-3); border-top:1px solid var(--border);">
                 <div id="estimateBox" class="badge b-g" style="font-size:14px; padding:6px 14px;">
                     السعر التقديري: يُحدد بعد اختيار الصنف أو في مرحلة ما قبل التصميم
                 </div>
-                <button type="submit" class="btn btn-cyan">إرسال الطلب للمطبعة</button>
             </div>
         </form>
     </div>

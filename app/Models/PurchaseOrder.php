@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PurchaseOrder extends Model
 {
@@ -12,6 +13,7 @@ class PurchaseOrder extends Model
         'po_number',
         'status',
         'total_amount',
+        'paid_amount',
         'notes',
         'ordered_at',
         'received_at',
@@ -23,6 +25,7 @@ class PurchaseOrder extends Model
     {
         return [
             'total_amount' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
             'ordered_at' => 'datetime',
             'received_at' => 'datetime',
             'invoiced_at' => 'datetime',
@@ -33,6 +36,11 @@ class PurchaseOrder extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function lines(): HasMany
+    {
+        return $this->hasMany(PurchaseOrderLine::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function statusLabel(): string

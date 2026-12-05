@@ -188,8 +188,15 @@ class PrintErpTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.po.store'), [
             'supplier_id' => $supplier->id,
-            'total_amount' => 2000,
+            'ordered_at' => now()->toDateString(),
             'notes' => 'أحبار طباعة',
+            'lines' => [
+                [
+                    'item_name' => 'حبر أسود',
+                    'quantity' => 2,
+                    'unit_price' => 1000,
+                ],
+            ],
         ])->assertSessionHas('success');
 
         $po = PurchaseOrder::where('notes', 'أحبار طباعة')->firstOrFail();

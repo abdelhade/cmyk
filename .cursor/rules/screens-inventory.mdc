@@ -1,0 +1,42 @@
+---
+description: حصر شاشات CMYK وفق قائمة الأدمن الجديدة
+alwaysApply: true
+---
+
+# حصر الشاشات
+
+المرجع: `nav-ia` + `ui-admin-conventions`
+
+## عام
+
+| المسار | الحالة |
+|--------|--------|
+| `/` Landing · `/login` | ✅ |
+| `welcome.blade.php` | 🗑️ |
+
+## أدمن — القائمة
+
+| عنصر القائمة | المسار | الحالة |
+|--------------|--------|--------|
+| الرئيسية | `/admin` | ⚙️ |
+| الحسابات (by type) | `/admin/accounts?type=` | ✅ |
+| المخزون ← الأصناف | `/admin/items` | ✅ |
+| المخزون ← المجموعات | `/admin/item-groups` | ✅ |
+| العمليات ← أوامر الشراء | `/admin/purchase-orders` | ✅ |
+| العمليات ← فواتير الشراء | `/admin/purchase-invoices` | ✅ |
+| العمليات ← الطلبات | `/admin/orders` | ✅ |
+| العمليات ← فواتير البيع | `/admin/sales-invoices` | ✅ |
+| العمليات ← السندات | `/admin/vouchers` | ✅ |
+| العمليات ← التحويلات | `/admin/transfers` | ✅ |
+| التقارير | `/admin/reports` | ✅ |
+| المستخدمون | `/admin/users` | ✅ |
+| الإعدادات | `/admin/settings` | ✅ |
+
+## مساعدة (خارج الناف الرئيسي)
+
+| المسار | ملاحظة |
+|--------|--------|
+| customers / suppliers CRUD | عبر روابط من الحسابات أو العمليات |
+| `/admin/kanban` | من الطلبات |
+| `/admin/orders/create` · show | من الطلبات |
+| portal/* | بوابة العملاء |

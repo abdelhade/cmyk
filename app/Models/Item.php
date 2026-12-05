@@ -18,6 +18,7 @@ class Item extends Model
         'default_wastage_percent',
         'description',
         'is_active',
+        'stock_qty',
     ];
 
     protected function casts(): array
@@ -28,7 +29,13 @@ class Item extends Model
             'default_attributes_json' => 'array',
             'default_wastage_percent' => 'decimal:2',
             'is_active' => 'boolean',
+            'stock_qty' => 'decimal:3',
         ];
+    }
+
+    public function increaseStock(float $qty): void
+    {
+        $this->increment('stock_qty', round($qty, 3));
     }
 
     public function group(): BelongsTo

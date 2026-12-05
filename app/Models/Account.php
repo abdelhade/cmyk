@@ -83,6 +83,8 @@ class Account extends Model
             'bank' => 'بنك',
             'customer' => 'عميل',
             'supplier' => 'مورد',
+            'warehouse' => 'مخزن',
+            'employee' => 'موظف',
             'revenue' => 'إيراد',
             'expense' => 'مصروف',
             default => $this->is_group ? 'حساب رئيسي' : 'حساب فرعي',

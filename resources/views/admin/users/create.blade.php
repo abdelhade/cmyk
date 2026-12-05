@@ -21,7 +21,7 @@
                 <h2>بيانات المستخدم</h2>
                 <div class="form-toolbar-actions">
                     <a href="{{ route('admin.users.index') }}" class="btn">إلغاء</a>
-                    <button type="submit" class="btn btn-primary">حفظ</button>
+                    <button type="submit" class="btn-main">حفظ</button>
                 </div>
             </div>
 

@@ -14,6 +14,13 @@
     <div class="card">
         <form method="POST" action="{{ route('admin.orders.store') }}" enctype="multipart/form-data">
             @csrf
+            <div class="form-toolbar">
+                <h2>بيانات الأوردر</h2>
+                <div class="form-toolbar-actions">
+                    <a href="{{ route('admin.kanban') }}" class="btn">إلغاء</a>
+                    <button type="submit" class="btn-main">حفظ</button>
+                </div>
+            </div>
             <div class="grid-2">
                 <div class="field">
                     <label>العميل *</label>
@@ -74,7 +81,6 @@
                 <label>ملاحظات</label>
                 <textarea name="notes" rows="2" class="input"></textarea>
             </div>
-            <button type="submit" class="btn btn-cyan">حفظ وإنشاء الأوردر</button>
         </form>
     </div>
 @endsection

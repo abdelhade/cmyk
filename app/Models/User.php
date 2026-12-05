@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\AdminPermissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,7 @@ class User extends Authenticatable
 
     public const STAFF_ROLES = [
         'admin',
+        'staff',
         'sales',
         'design',
         'production',
@@ -28,6 +30,7 @@ class User extends Authenticatable
         'username',
         'email',
         'role',
+        'permissions',
         'is_active',
         'password',
     ];
@@ -43,7 +46,38 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'permissions' => 'array',
         ];
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->role === 'customer') {
+            return false;
+        }
+
+        // توافق مؤقت: المدير القديم يملك كل الصلاحيات إن لم تُضبط بعد
+        if ($this->role === 'admin' && empty($this->permissions)) {
+            return true;
+        }
+
+        return in_array($permission, $this->permissions ?? [], true);
+    }
+
+    public function hasAnyPermission(string ...$permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if ($this->hasPermission($permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function hasScreenAccess(string $screen): bool
+    {
+        return $this->hasAnyPermission(...AdminPermissions::keysForScreen($screen));
     }
 
     public function customer(): HasOne
@@ -69,12 +103,13 @@ class User extends Authenticatable
     public function roleLabel(): string
     {
         return match ($this->role) {
-            'admin' => 'مدير النظام / المطبعة',
-            'sales' => 'المبيعات / خدمة العملاء',
-            'design' => 'التصميم وما قبل الطباعة',
-            'production' => 'مدير الإنتاج',
-            'inventory' => 'المخازن والمشتريات',
-            'accounting' => 'الحسابات',
+            'admin' => 'مدير النظام',
+            'staff' => 'موظف',
+            'sales' => 'موظف',
+            'design' => 'موظف',
+            'production' => 'موظف',
+            'inventory' => 'موظف',
+            'accounting' => 'موظف',
             default => 'عميل',
         };
     }
