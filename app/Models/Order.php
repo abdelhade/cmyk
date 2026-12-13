@@ -105,6 +105,11 @@ class Order extends Model
         return $this->hasMany(OutsourceJob::class)->latest();
     }
 
+    public function portalNotifications(): HasMany
+    {
+        return $this->hasMany(PortalNotification::class)->latest();
+    }
+
     public function stageName(): string
     {
         return self::STAGES[$this->stage]['name'] ?? "مرحلة {$this->stage}";

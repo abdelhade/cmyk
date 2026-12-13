@@ -6,7 +6,7 @@
     <div class="page-head">
         <div>
             <h1>العملاء</h1>
-            <p>الحدود الائتمانية وكشوف الحساب وبوابة العميل</p>
+            <p>الحدود الائتمانية وكشوف الحساب ورقم الهاتف لمتابعة الطلب</p>
         </div>
         <div class="page-head-actions">
             <a href="{{ route('admin.customers.create') }}" class="btn-add" title="إضافة عميل" aria-label="إضافة عميل">+</a>
@@ -16,7 +16,7 @@
     <form method="GET" action="{{ route('admin.customers.index') }}" class="filters-bar">
         <div class="field field-grow">
             <label for="q">بحث</label>
-            <input type="search" id="q" name="q" class="input" value="{{ $filters['q'] }}" placeholder="الاسم / الهاتف / الرقم الضريبي / يوزر البوابة">
+            <input type="search" id="q" name="q" class="input" value="{{ $filters['q'] }}" placeholder="الاسم / الهاتف / الرقم الضريبي">
         </div>
         <div class="field">
             <label for="price_list">قائمة الأسعار</label>
@@ -25,14 +25,6 @@
                 @foreach ($priceLists as $list)
                     <option value="{{ $list }}" @selected($filters['price_list'] === $list)>{{ $list }}</option>
                 @endforeach
-            </select>
-        </div>
-        <div class="field">
-            <label for="portal">بوابة العميل</label>
-            <select id="portal" name="portal" class="input">
-                <option value="">الكل</option>
-                <option value="yes" @selected($filters['portal'] === 'yes')>لديه حساب</option>
-                <option value="no" @selected($filters['portal'] === 'no')>بدون حساب</option>
             </select>
         </div>
         <input type="hidden" name="sort" value="{{ $filters['sort'] }}">
@@ -53,7 +45,7 @@
                         <th class="{{ $isSorted('name') ? 'is-sorted' : '' }}">
                             <a href="{{ $sortUrl('name') }}">العميل <span class="sort-ind">{{ $sortIndicator('name') }}</span></a>
                         </th>
-                        <th>حساب البوابة</th>
+                        <th>الهاتف</th>
                         <th class="{{ $isSorted('payment_terms') ? 'is-sorted' : '' }}">
                             <a href="{{ $sortUrl('payment_terms') }}">شروط الدفع <span class="sort-ind">{{ $sortIndicator('payment_terms') }}</span></a>
                         </th>
@@ -74,7 +66,7 @@
                             <td data-label="العميل">
                                 <a href="{{ route('admin.customers.edit', $c) }}" class="row-link">{{ $c->name }}</a>
                             </td>
-                            <td data-label="حساب البوابة">{{ $c->user?->username ?? '—' }}</td>
+                            <td data-label="الهاتف">{{ $c->phone ?: '—' }}</td>
                             <td data-label="شروط الدفع">{{ $c->payment_terms }}</td>
                             <td data-label="قائمة الأسعار">{{ $c->price_list_name }}</td>
                             <td data-label="الحد الائتماني">{{ number_format($c->credit_limit, 2) }} ج.م</td>

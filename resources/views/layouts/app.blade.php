@@ -814,7 +814,7 @@
     <div class="cmyk-bar"></div>
     <div class="nav-backdrop" id="navBackdrop" hidden></div>
 
-    @if(auth()->user()->isStaff())
+    @if(auth()->check() && auth()->user()->isStaff())
         <div class="shell">
             <header class="topbar-nav">
                 <a href="{{ route('admin.dashboard') }}" class="brand">
@@ -943,34 +943,37 @@
     @else
         <div class="shell">
             <header class="topbar-nav">
-                <a href="{{ route('portal.dashboard') }}" class="brand">
+                <a href="{{ route('portal.lookup') }}" class="brand">
                     <span class="brand-logo">CMYK</span>
-                    <span class="badge b-c">بوابة العملاء</span>
+                    <span class="badge b-c">متابعة الطلب</span>
                 </a>
-                <nav class="top-menu" id="sideNav" aria-label="قائمة بوابة العملاء">
-                    <a href="{{ route('portal.dashboard') }}" class="nav-link {{ request()->routeIs('portal.dashboard') ? 'active' : '' }}">كشف الحساب والطلبات</a>
-                    <a href="{{ route('portal.orders.create') }}" class="nav-link {{ request()->routeIs('portal.orders.create') ? 'active' : '' }}">+ طلب أوردر جديد</a>
-                    <a href="{{ route('portal.statement.print') }}" target="_blank" class="nav-link">تصدير كشف الحساب PDF</a>
+                <nav class="top-menu" id="sideNav" aria-label="قائمة متابعة الطلب">
+                    <a href="{{ route('portal.lookup') }}" class="nav-link {{ request()->routeIs('portal.lookup') ? 'active' : '' }}">متابعة الطلب</a>
+                    <a href="{{ route('login') }}" class="nav-link">دخول الموظفين</a>
                     <div class="side-nav-foot">
                         <div class="user-chip">
-                            <strong>{{ auth()->user()->name }}</strong>
-                            <small>حساب عميل</small>
+                            <strong>بوابة المتابعة</strong>
+                            <small>بدون حساب عميل</small>
                         </div>
-                        <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                            @csrf
-                            <button type="submit" class="btn">خروج</button>
-                        </form>
+                        @if (session()->has(\App\Support\PortalAccess::SESSION_KEY))
+                            <form method="POST" action="{{ route('portal.leave') }}" style="margin:0;">
+                                @csrf
+                                <button type="submit" class="btn">إنهاء المتابعة</button>
+                            </form>
+                        @endif
                     </div>
                 </nav>
                 <div class="user-actions">
                     <div class="user-chip">
-                        <strong>{{ auth()->user()->name }}</strong>
-                        <small>حساب عميل</small>
+                        <strong>بوابة المتابعة</strong>
+                        <small>رقم الطلب + الهاتف</small>
                     </div>
-                    <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                        @csrf
-                        <button type="submit" class="btn">خروج</button>
-                    </form>
+                    @if (session()->has(\App\Support\PortalAccess::SESSION_KEY))
+                        <form method="POST" action="{{ route('portal.leave') }}" style="margin:0;">
+                            @csrf
+                            <button type="submit" class="btn">إنهاء المتابعة</button>
+                        </form>
+                    @endif
                 </div>
                 <button type="button" class="nav-toggle" id="navToggle" aria-label="فتح القائمة" aria-controls="sideNav" aria-expanded="false">
                     <span></span><span></span><span></span>
@@ -983,7 +986,7 @@
         </div>
     @endif
 
-    @if(auth()->user()->isStaff())
+    @if(auth()->check() && auth()->user()->isStaff())
         <div class="cmyk-modal" id="quickCreateModal" hidden>
             <div class="cmyk-modal-backdrop" data-quick-close></div>
             <div class="cmyk-modal-panel" role="dialog" aria-modal="true" aria-labelledby="quickCreateTitle">

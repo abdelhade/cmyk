@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="تسجيل الدخول إلى نظام CMYK لإدارة المطبعة وبوابة العملاء">
+    <meta name="description" content="تسجيل دخول موظفي نظام CMYK لإدارة المطبعة">
     <title>تسجيل الدخول | CMYK</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -262,7 +262,7 @@
     <main class="wrap">
         <section class="panel" aria-labelledby="login-title">
             <h1 id="login-title">تسجيل الدخول</h1>
-            <p>أدخل بيانات الحساب للوصول إلى نظام إدارة المطبعة أو بوابة العملاء.</p>
+            <p>أدخل بيانات حساب الموظف للوصول إلى نظام إدارة المطبعة. لمتابعة طلب العميل استخدم <a href="{{ route('portal.lookup') }}">بوابة المتابعة</a>.</p>
 
             <form method="POST" action="{{ route('login.attempt') }}" novalidate>
                 @csrf
@@ -322,7 +322,8 @@
             @if (config('app.debug'))
                 <div class="hint">
                     بيئة التطوير: كلمة المرور التجريبية <code>password</code>
-                    — مستخدمون: <code>admin</code> / <code>alnoor</code>
+                    — موظف: <code>admin</code>
+                    — متابعة طلب: <code>ORD-2084</code> / <code>01012345678</code>
                 </div>
             @endif
         </section>

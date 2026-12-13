@@ -12,10 +12,12 @@ class AuthController extends Controller
 {
     public function showHome(): Landing|RedirectResponse
     {
+        if (Auth::check() && Auth::user()->isStaff()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         if (Auth::check()) {
-            return Auth::user()->isStaff()
-                ? redirect()->route('admin.dashboard')
-                : redirect()->route('portal.dashboard');
+            Auth::logout();
         }
 
         return new Landing;
@@ -23,10 +25,12 @@ class AuthController extends Controller
 
     public function showLogin(): Login|RedirectResponse
     {
+        if (Auth::check() && Auth::user()->isStaff()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         if (Auth::check()) {
-            return Auth::user()->isStaff()
-                ? redirect()->route('admin.dashboard')
-                : redirect()->route('portal.dashboard');
+            Auth::logout();
         }
 
         return new Login;
@@ -58,9 +62,17 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return Auth::user()->isStaff()
-            ? redirect()->intended(route('admin.dashboard'))
-            : redirect()->intended(route('portal.dashboard'));
+        if (! Auth::user()->isStaff()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['username' => 'دخول النظام متاح لموظفي المطبعة فقط. لمتابعة طلبك استخدم بوابة المتابعة.'])
+                ->onlyInput('username');
+        }
+
+        return redirect()->intended(route('admin.dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse

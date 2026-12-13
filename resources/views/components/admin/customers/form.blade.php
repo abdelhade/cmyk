@@ -5,8 +5,8 @@
             <input type="text" id="name" name="name" class="input" value="{{ old('name', $customer->name ?? '') }}" required autofocus>
         </div>
         <div class="field">
-            <label for="phone">الهاتف</label>
-            <input type="text" id="phone" name="phone" class="input" value="{{ old('phone', $customer->phone ?? '') }}">
+            <label for="phone">الهاتف *</label>
+            <input type="text" id="phone" name="phone" class="input" value="{{ old('phone', $customer->phone ?? '') }}" required placeholder="يُستخدم لمتابعة الطلب">
         </div>
         <div class="field">
             <label for="tax_number">الرقم الضريبي</label>
@@ -37,18 +37,5 @@
             </div>
         @endif
 
-        <div class="field">
-            <label for="portal_username">يوزر البوابة @if($isEdit && $customer->user)(الحالي: {{ $customer->user->username }})@endif</label>
-            <input type="text" id="portal_username" name="portal_username" class="input" value="{{ old('portal_username', $customer->user->username ?? '') }}" autocomplete="off" placeholder="اختياري">
-        </div>
-        <div class="field">
-            <label for="portal_password">
-                كلمة مرور البوابة
-                @if ($isEdit)
-                    <span style="color:var(--muted);font-weight:600;">(اتركها فارغة للإبقاء)</span>
-                @endif
-            </label>
-            <input type="password" id="portal_password" name="portal_password" class="input" minlength="4" autocomplete="new-password" placeholder="••••••">
-        </div>
     </div>
 </div>

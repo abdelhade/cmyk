@@ -23,13 +23,11 @@ foreach (['prd', 'srs', 'workflow'] as $doc) {
     Route::get("/{$doc}", fn () => response()->file(public_path("{$doc}.html")));
 }
 
-Route::middleware(['auth', 'role:customer'])->prefix('portal')->name('portal.')->group(function () {
-    Route::get('/', [PortalController::class, 'dashboard'])->name('dashboard');
-    Route::get('/statement/print', [PortalController::class, 'statementPrint'])->name('statement.print');
-    Route::post('/notifications/read', [PortalController::class, 'markNotificationsRead'])->name('notifications.read');
+Route::prefix('portal')->name('portal.')->group(function () {
+    Route::get('/', [PortalController::class, 'lookup'])->name('lookup');
+    Route::post('/', [PortalController::class, 'track'])->middleware('throttle:10,1')->name('track');
+    Route::post('/leave', [PortalController::class, 'leave'])->name('leave');
 
-    Route::get('/orders/create', [PortalController::class, 'createOrder'])->name('orders.create');
-    Route::post('/orders', [PortalController::class, 'storeOrder'])->name('orders.store');
     Route::get('/orders/{order}', [PortalController::class, 'showOrder'])->name('orders.show');
     Route::post('/orders/{order}/proof/approve', [PortalController::class, 'approveProof'])->name('orders.proof.approve');
     Route::post('/orders/{order}/proof/revision', [PortalController::class, 'requestRevision'])->name('orders.proof.revision');

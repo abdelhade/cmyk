@@ -110,22 +110,6 @@ class DatabaseSeeder extends Seeder
             'password' => $password,
         ]);
 
-        $alnoorUser = User::create([
-            'name' => 'شركة النور للتجارة',
-            'username' => 'alnoor',
-            'email' => 'alnoor@client.local',
-            'role' => 'customer',
-            'password' => $password,
-        ]);
-
-        $alwadiUser = User::create([
-            'name' => 'شركة الوادي',
-            'username' => 'alwadi',
-            'email' => 'alwadi@client.local',
-            'role' => 'customer',
-            'password' => $password,
-        ]);
-
         // Item Groups Tree
         $paperGroup = ItemGroup::create(['name' => 'مطبوعات ورقية', 'activity_type' => 'offset']);
         $cardsSubGroup = ItemGroup::create(['parent_id' => $paperGroup->id, 'name' => 'كروت وفلايرات', 'activity_type' => 'offset']);
@@ -209,7 +193,6 @@ class DatabaseSeeder extends Seeder
 
         // Customers & Ledgers (linked to COA)
         $alnoor = Customer::create([
-            'user_id' => $alnoorUser->id,
             'name' => 'شركة النور للتجارة',
             'phone' => '01012345678',
             'tax_number' => '310-445-890',
@@ -262,7 +245,6 @@ class DatabaseSeeder extends Seeder
         ], 'RCV-0318');
 
         $alwadi = Customer::create([
-            'user_id' => $alwadiUser->id,
             'name' => 'شركة الوادي',
             'phone' => '01198765432',
             'tax_number' => '412-901-220',
@@ -338,7 +320,7 @@ class DatabaseSeeder extends Seeder
             'order_number' => 'ORD-2085',
             'customer_id' => $alnoor->id,
             'item_id' => $flyerItem->id,
-            'created_by' => $alnoorUser->id,
+            'created_by' => $admin->id,
             'title' => 'فلاير A4 حملة الشتاء',
             'activity_type' => 'offset',
             'quantity' => 2000,
@@ -352,18 +334,18 @@ class DatabaseSeeder extends Seeder
 
         OrderStageLog::create([
             'order_id' => $ord1->id,
-            'user_id' => $alnoorUser->id,
+            'user_id' => $admin->id,
             'from_stage' => null,
             'to_stage' => 2,
             'action' => 'order_created',
-            'notes' => 'طلب ذاتي عبر البوابة في مرحلة المراجعة والتسعير',
+            'notes' => 'تم تسجيل الطلب في النظام وانتقاله لمرحلة المراجعة.',
         ]);
 
         $ord2 = Order::create([
             'order_number' => 'ORD-2084',
             'customer_id' => $alnoor->id,
             'item_id' => $signageItem->id,
-            'created_by' => $alnoorUser->id,
+            'created_by' => $admin->id,
             'title' => 'يفطة فليكس مضيئة للواجهة',
             'activity_type' => 'signage',
             'quantity' => 1,
@@ -381,7 +363,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         PortalNotification::create([
-            'user_id' => $alnoorUser->id,
+            'user_id' => null,
             'order_id' => $ord2->id,
             'title' => 'البروفة جاهزة للاعتماد — ORD-2084',
             'message' => 'يرجى معاينة البروفة الرقمية ليفطة الواجهة والضغط على اعتماد للتنفيذ أو طلب تعديل.',
@@ -393,7 +375,7 @@ class DatabaseSeeder extends Seeder
             'order_number' => 'ORD-2082',
             'customer_id' => $alwadi->id,
             'item_id' => $screenItem->id,
-            'created_by' => $alwadiUser->id,
+            'created_by' => $admin->id,
             'title' => 'تيشيرت مطبوع سلك سكرين',
             'activity_type' => 'screen',
             'quantity' => 200,

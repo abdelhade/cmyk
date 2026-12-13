@@ -132,7 +132,7 @@ class OrderWorkflowService
     /**
      * Transition an order between operational stages with validation & side effects.
      */
-    public function transition(Order $order, int $targetStage, User $actor, ?string $notes = null): Order
+    public function transition(Order $order, int $targetStage, ?User $actor, ?string $notes = null): Order
     {
         $currentStage = (int) $order->stage;
 
@@ -177,7 +177,7 @@ class OrderWorkflowService
 
             OrderStageLog::create([
                 'order_id' => $order->id,
-                'user_id' => $actor->id,
+                'user_id' => $actor?->id,
                 'from_stage' => $currentStage,
                 'to_stage' => $targetStage,
                 'action' => $isRevisionLoop ? 'revision_requested' : 'stage_advanced',
@@ -190,7 +190,7 @@ class OrderWorkflowService
         });
     }
 
-    public function approveProof(Order $order, User $actor, ?string $notes = null): Order
+    public function approveProof(Order $order, ?User $actor, ?string $notes = null): Order
     {
         if ((int) $order->stage !== 4) {
             throw new InvalidArgumentException('لا يمكن اعتماد البروفة إلا في مرحلة اعتماد البروفة (4).');
@@ -203,7 +203,7 @@ class OrderWorkflowService
 
         OrderStageLog::create([
             'order_id' => $order->id,
-            'user_id' => $actor->id,
+            'user_id' => $actor?->id,
             'from_stage' => 4,
             'to_stage' => 4,
             'action' => 'proof_approved',
@@ -219,7 +219,7 @@ class OrderWorkflowService
         return $order->fresh();
     }
 
-    public function requestProofRevision(Order $order, User $actor, string $notes): Order
+    public function requestProofRevision(Order $order, ?User $actor, string $notes): Order
     {
         if ((int) $order->stage !== 4) {
             throw new InvalidArgumentException('طلب التعديل متاح فقط في مرحلة اعتماد البروفة (4).');
@@ -273,9 +273,6 @@ class OrderWorkflowService
     protected function dispatchStageNotification(Order $order, int $stage): void
     {
         $customerUser = $order->customer?->user;
-        if (! $customerUser) {
-            return;
-        }
 
         $payload = match ($stage) {
             4 => [
@@ -299,7 +296,7 @@ class OrderWorkflowService
 
         foreach (['portal', 'email', 'whatsapp'] as $channel) {
             PortalNotification::create([
-                'user_id' => $customerUser->id,
+                'user_id' => $customerUser?->id,
                 'order_id' => $order->id,
                 'title' => $payload['title'],
                 'message' => $payload['message'],

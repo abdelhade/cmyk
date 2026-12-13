@@ -11,14 +11,14 @@ alwaysApply: true
 
 | المسار | الحالة |
 |--------|--------|
-| `/` Landing · `/login` | ✅ |
+| `/` Landing · `/login` · `/portal` | ✅ |
 | `welcome.blade.php` | 🗑️ |
 
 ## أدمن — القائمة
 
 | عنصر القائمة | المسار | الحالة |
 |--------------|--------|--------|
-| الرئيسية | `/admin` | ⚙️ |
+| الرئيسية | `/admin` | ✅ |
 | الحسابات (by type) | `/admin/accounts?type=` | ✅ |
 | المخزون ← الأصناف | `/admin/items` | ✅ |
 | المخزون ← المجموعات | `/admin/item-groups` | ✅ |
@@ -39,4 +39,4 @@ alwaysApply: true
 | customers / suppliers CRUD | عبر روابط من الحسابات أو العمليات |
 | `/admin/kanban` | من الطلبات |
 | `/admin/orders/create` · show | من الطلبات |
-| portal/* | بوابة العملاء |
+| `/portal` · `/portal/orders/{id}` | متابعة الطلب برقم الأمر والهاتف (جلسة تحقق، بدون حساب عميل) |

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="نظام إدارة المطبعة وبوابة العملاء — CMYK ERP">
-    <title>CMYK | نظام إدارة المطبعة وبوابة العملاء</title>
+    <meta name="description" content="نظام إدارة المطبعة وبوابة متابعة الطلبات — CMYK ERP">
+    <title>CMYK | نظام إدارة المطبعة وبوابة المتابعة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
@@ -211,6 +211,36 @@
             outline-offset: 3px;
         }
 
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .track-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 180px;
+            padding: 15px 28px;
+            border: 1px solid rgba(11, 18, 32, 0.16);
+            border-radius: 14px;
+            background: #fff;
+            color: var(--key);
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .track-cta:hover,
+        .track-cta:focus-visible {
+            border-color: var(--cyan);
+            outline: 3px solid rgba(0, 174, 239, 0.25);
+            outline-offset: 3px;
+        }
+
         .reg-marks {
             display: inline-flex;
             align-items: center;
@@ -255,7 +285,8 @@
 
         @media (max-width: 480px) {
             .hero { gap: 16px; }
-            .login-cta { width: 100%; }
+            .login-cta,
+            .track-cta { width: 100%; }
         }
     </style>
 </head>
@@ -273,7 +304,7 @@
 
             <h1 id="system-title" class="system-title">
                 نظام إدارة المطبعة
-                <span>و بوابة العملاء</span>
+                <span>و متابعة الطلبات</span>
             </h1>
 
             <p class="brand" aria-label="CMYK">
@@ -283,11 +314,12 @@
                 <span class="ch k" data-ch="K">K</span>
             </p>
 
-            <p class="tagline">منصة تشغيل المطبعة وحسابات العملاء في واجهة واحدة.</p>
+            <p class="tagline">منصة تشغيل المطبعة وبوابة لمتابعة طلب العميل برقم الأمر والهاتف.</p>
 
-            <a href="{{ route('login') }}" class="login-cta">
-                تسجيل الدخول
-            </a>
+            <div class="hero-actions">
+                <a href="{{ route('portal.lookup') }}" class="login-cta">متابعة الطلب</a>
+                <a href="{{ route('login') }}" class="track-cta">دخول الموظفين</a>
+            </div>
         </section>
     </main>
 

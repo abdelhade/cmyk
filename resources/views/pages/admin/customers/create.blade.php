@@ -6,7 +6,7 @@
     <div class="page-head">
         <div>
             <h1>إضافة عميل</h1>
-            <p>بيانات العميل والحد الائتماني وحساب البوابة</p>
+            <p>بيانات العميل والحد الائتماني ورقم الهاتف لمتابعة الطلب</p>
         </div>
         <div class="page-head-actions">
             <a href="{{ route('admin.customers.index') }}" class="btn">رجوع للقائمة</a>

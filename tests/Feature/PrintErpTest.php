@@ -27,7 +27,7 @@ class PrintErpTest extends TestCase
         $this->seed(DatabaseSeeder::class);
     }
 
-    public function test_admin_and_customer_login_redirect_by_role(): void
+    public function test_staff_login_and_guest_portal_lookup(): void
     {
         $this->post('/login', [
             'username' => 'admin',
@@ -35,28 +35,39 @@ class PrintErpTest extends TestCase
         ])->assertRedirect(route('admin.dashboard'));
 
         $this->get('/admin')->assertOk();
-        $this->get('/portal')->assertForbidden();
 
         $this->post('/logout')->assertRedirect(route('login'));
 
-        $this->post('/login', [
-            'username' => 'alnoor',
-            'password' => 'password',
-        ])->assertRedirect(route('portal.dashboard'));
-
         $this->get('/portal')->assertOk();
-        $this->get('/admin')->assertForbidden();
+        $this->get('/admin')->assertRedirect(route('login'));
+
+        $this->get(route('portal.orders.show', Order::where('order_number', 'ORD-2084')->firstOrFail()))
+            ->assertRedirect(route('portal.lookup'));
+
+        $this->post(route('portal.track'), [
+            'order_number' => 'ORD-2084',
+            'phone' => '000',
+        ])->assertSessionHasErrors('order_number');
+
+        $this->post(route('portal.track'), [
+            'order_number' => 'ORD-2084',
+            'phone' => '01012345678',
+        ])->assertRedirect(route('portal.orders.show', Order::where('order_number', 'ORD-2084')->firstOrFail()));
+
+        $this->get(route('portal.orders.show', Order::where('order_number', 'ORD-2084')->firstOrFail()))
+            ->assertOk();
     }
 
-    public function test_customer_self_service_order_calculates_per_sqm_and_completes_proof_loop(): void
+    public function test_guest_portal_completes_proof_loop_and_change_request(): void
     {
         Storage::fake('public');
 
-        $customerUser = User::where('username', 'alnoor')->firstOrFail();
+        $customer = Customer::where('name', 'شركة النور للتجارة')->firstOrFail();
         $signageItem = Item::where('activity_type', 'signage')->firstOrFail();
         $admin = User::where('username', 'admin')->firstOrFail();
 
-        $this->actingAs($customerUser)->post(route('portal.orders.store'), [
+        $this->actingAs($admin)->post(route('admin.orders.store'), [
+            'customer_id' => $customer->id,
             'item_id' => $signageItem->id,
             'title' => 'يفطة واجهة فرع التجمع',
             'activity_type' => 'signage',
@@ -69,10 +80,13 @@ class PrintErpTest extends TestCase
         $order = Order::where('title', 'يفطة واجهة فرع التجمع')->firstOrFail();
         $this->assertEquals(8.00, (float) $order->area_sqm);
         $this->assertEquals(3800.00, (float) $order->estimated_price);
-        $this->assertEquals(1, $order->stage);
+        $this->assertEquals(2, $order->stage);
 
-        // Staff advances 1 -> 2 -> 3 and uploads proof -> 4
-        $this->actingAs($admin)->post(route('admin.orders.transition', $order), ['target_stage' => 2]);
+        $this->post(route('portal.track'), [
+            'order_number' => $order->order_number,
+            'phone' => $customer->phone,
+        ])->assertRedirect(route('portal.orders.show', $order));
+
         $this->actingAs($admin)->post(route('admin.orders.transition', $order), ['target_stage' => 3]);
         $this->actingAs($admin)->post(route('admin.orders.proof', $order), [
             'proof_file' => UploadedFile::fake()->image('proof.jpg'),
@@ -83,8 +97,7 @@ class PrintErpTest extends TestCase
         $this->assertEquals(4, $order->stage);
         $this->assertEquals('pending', $order->proof_status);
 
-        // Customer requests revision -> loops back to Stage 3
-        $this->actingAs($customerUser)->post(route('portal.orders.proof.revision', $order), [
+        $this->post(route('portal.orders.proof.revision', $order), [
             'proof_notes' => 'تكبير الشعار',
         ])->assertRedirect();
 
@@ -92,21 +105,19 @@ class PrintErpTest extends TestCase
         $this->assertEquals(3, $order->stage);
         $this->assertEquals('revision_requested', $order->proof_status);
 
-        // Designer uploads revised proof -> Stage 4, then customer approves -> auto enters Stage 5
         $this->actingAs($admin)->post(route('admin.orders.proof', $order), [
             'proof_file' => UploadedFile::fake()->image('proof-v2.jpg'),
             'proof_notes' => 'تم تعديل الشعار',
         ]);
 
-        $this->actingAs($customerUser)->post(route('portal.orders.proof.approve', $order))->assertRedirect();
+        $this->post(route('portal.orders.proof.approve', $order))->assertRedirect();
 
         $order->refresh();
         $this->assertEquals(5, $order->stage);
         $this->assertTrue($order->specs_locked);
         $this->assertGreaterThan(0, (float) $order->wastage_percent);
 
-        // Customer submits Change Request once specs are locked
-        $this->actingAs($customerUser)->post(route('portal.orders.change-requests.store', $order), [
+        $this->post(route('portal.orders.change-requests.store', $order), [
             'description' => 'إضافة إطار ألومنيوم إضافي',
         ])->assertRedirect();
 
@@ -241,6 +252,7 @@ class PrintErpTest extends TestCase
         // Creating a customer auto-creates a COA child under 1103
         $this->actingAs($admin)->post(route('admin.customers.store'), [
             'name' => 'مطبعة الشروق العميلة',
+            'phone' => '01234567890',
             'payment_terms' => 'آجل',
             'price_list_name' => 'قياسي',
             'credit_limit' => 15000,

@@ -2,120 +2,83 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Customer;
-use App\Models\Item;
 use App\Models\Order;
 use App\Models\OrderChangeRequest;
 use App\Services\OrderWorkflowService;
-use App\View\Pages\Portal\Dashboard;
-use App\View\Pages\Portal\OrderCreate;
+use App\Support\PortalAccess;
+use App\View\Pages\Portal\Lookup;
 use App\View\Pages\Portal\OrderShow;
-use App\View\Pages\Shared\StatementPrint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 
 class PortalController extends Controller
 {
-    protected function currentCustomer(): Customer
+    public function lookup(Request $request): Lookup
     {
-        $customer = Auth::user()->customer;
-        abort_unless($customer !== null, 403, 'لا يوجد ملف عميل مرتبط بهذا الحساب.');
-
-        return $customer;
+        return new Lookup($request);
     }
 
-    public function dashboard(): Dashboard
+    public function track(Request $request): RedirectResponse
     {
-        $customer = $this->currentCustomer();
-        $balance = $customer->currentBalance();
-        $availableCredit = $customer->availableCredit();
-        $orders = $customer->orders()->with('item')->get();
-        $ledgerEntries = $customer->ledgerEntries()->get();
-        $notifications = Auth::user()->portalNotifications()->limit(10)->get();
-
-        return new Dashboard(
-            customer: $customer,
-            balance: $balance,
-            availableCredit: $availableCredit,
-            orders: $orders,
-            ledgerEntries: $ledgerEntries,
-            notifications: $notifications,
-        );
-    }
-
-    public function statementPrint(): StatementPrint
-    {
-        $customer = $this->currentCustomer();
-        $balance = $customer->currentBalance();
-        $ledgerEntries = $customer->ledgerEntries()->get();
-
-        return new StatementPrint(
-            customer: $customer,
-            balance: $balance,
-            ledgerEntries: $ledgerEntries,
-        );
-    }
-
-    public function createOrder(): OrderCreate
-    {
-        $customer = $this->currentCustomer();
-        $items = Item::with('group')->where('is_active', true)->orderBy('activity_type')->get();
-
-        return new OrderCreate(customer: $customer, items: $items);
-    }
-
-    public function storeOrder(Request $request, OrderWorkflowService $workflow): RedirectResponse
-    {
-        $customer = $this->currentCustomer();
-
-        $validated = $request->validate([
-            'item_id' => ['nullable', 'exists:items,id'],
-            'title' => ['required', 'string', 'max:255'],
-            'activity_type' => ['required', 'in:offset,screen,signage,digital'],
-            'quantity' => ['required', 'integer', 'min:1'],
-            'width_m' => ['nullable', 'numeric', 'min:0.01'],
-            'height_m' => ['nullable', 'numeric', 'min:0.01'],
-            'material' => ['nullable', 'string', 'max:255'],
-            'weight' => ['nullable', 'string', 'max:100'],
-            'colors_or_lighting' => ['nullable', 'string', 'max:255'],
-            'finishing' => ['nullable', 'string', 'max:255'],
-            'delivery_address' => ['nullable', 'string', 'max:255'],
-            'notes' => ['nullable', 'string'],
-            'design_file' => ['nullable', 'file', 'max:524288'],
+        $data = $request->validate([
+            'order_number' => ['required', 'string', 'max:50'],
+            'phone' => ['required', 'string', 'max:50'],
+        ], [
+            'order_number.required' => 'يرجى إدخال رقم الطلب.',
+            'phone.required' => 'يرجى إدخال رقم الهاتف المسجل لدى المطبعة.',
         ]);
 
-        $order = $workflow->createOrder(
-            $customer,
-            Auth::user(),
-            $validated,
-            $request->file('design_file'),
-            1
-        );
+        $orderNumber = strtoupper(trim($data['order_number']));
+        $order = Order::query()
+            ->with('customer')
+            ->where('order_number', $orderNumber)
+            ->first();
 
-        return redirect()
-            ->route('portal.orders.show', $order)
-            ->with('success', "تم تسجيل طلبك رقم {$order->order_number} بنجاح.");
+        if (! $order || ! PortalAccess::phonesMatch($order->customer?->phone, $data['phone'])) {
+            return back()
+                ->withInput($request->only('order_number', 'phone'))
+                ->withErrors(['order_number' => 'لا يوجد طلب مطابق لرقم الأمر ورقم الهاتف.']);
+        }
+
+        PortalAccess::remember($request, $order);
+
+        return redirect()->route('portal.orders.show', $order);
     }
 
-    public function showOrder(Order $order): OrderShow
+    public function leave(Request $request): RedirectResponse
     {
-        $customer = $this->currentCustomer();
-        abort_unless($order->customer_id === $customer->id, 403);
+        PortalAccess::clear($request);
 
-        $order->load(['item', 'stageLogs.user', 'changeRequests', 'outsourceJobs.supplier']);
+        return redirect()->route('portal.lookup');
+    }
 
-        return new OrderShow(customer: $customer, order: $order);
+    public function showOrder(Request $request, Order $order): OrderShow|RedirectResponse
+    {
+        if (! PortalAccess::canAccess($request, $order)) {
+            return redirect()
+                ->route('portal.lookup')
+                ->with('error', 'أدخل رقم الطلب ورقم الهاتف لمتابعة هذا الأمر.');
+        }
+
+        $order->load([
+            'customer',
+            'item',
+            'stageLogs.user',
+            'changeRequests',
+            'outsourceJobs.supplier',
+            'portalNotifications' => fn ($query) => $query->latest(),
+        ]);
+
+        return new OrderShow(order: $order);
     }
 
     public function approveProof(Request $request, Order $order, OrderWorkflowService $workflow): RedirectResponse
     {
-        $customer = $this->currentCustomer();
-        abort_unless($order->customer_id === $customer->id, 403);
+        $this->assertVerified($request, $order);
 
         try {
-            $updated = $workflow->approveProof($order, Auth::user(), $request->input('proof_notes'));
+            $updated = $workflow->approveProof($order, null, $request->input('proof_notes'));
             $msg = $updated->stage === 5
                 ? 'تم اعتماد البروفة وانتقل الطلب مباشرة إلى مرحلة التشغيل مع قفل المواصفات.'
                 : 'تم تسجيل اعتمادك للبروفة، والطلب بانتظار المراجعة المالية من الإدارة قبل بدء التشغيل.';
@@ -128,8 +91,7 @@ class PortalController extends Controller
 
     public function requestRevision(Request $request, Order $order, OrderWorkflowService $workflow): RedirectResponse
     {
-        $customer = $this->currentCustomer();
-        abort_unless($order->customer_id === $customer->id, 403);
+        $this->assertVerified($request, $order);
 
         $data = $request->validate([
             'proof_notes' => ['required', 'string', 'min:3'],
@@ -138,7 +100,7 @@ class PortalController extends Controller
         ]);
 
         try {
-            $workflow->requestProofRevision($order, Auth::user(), $data['proof_notes']);
+            $workflow->requestProofRevision($order, null, $data['proof_notes']);
 
             return back()->with('success', 'تم إرسال طلب التعديل وإرجاع الطلب لقسم التصميم.');
         } catch (InvalidArgumentException $e) {
@@ -148,8 +110,7 @@ class PortalController extends Controller
 
     public function storeChangeRequest(Request $request, Order $order): RedirectResponse
     {
-        $customer = $this->currentCustomer();
-        abort_unless($order->customer_id === $customer->id, 403);
+        $this->assertVerified($request, $order);
 
         if (! $order->specs_locked) {
             return back()->with('error', 'المواصفات لم تُقفل بعد، يمكنك طلب التعديل عبر البروفة.');
@@ -163,18 +124,16 @@ class PortalController extends Controller
 
         OrderChangeRequest::create([
             'order_id' => $order->id,
-            'requested_by' => Auth::id(),
+            'requested_by' => null,
             'description' => $data['description'],
             'status' => 'pending',
         ]);
 
-        return back()->with('success', 'تم تسجيل أمر التغيير (Change Request) وسيتم تسعيره ومراجعته من الإدارة.');
+        return back()->with('success', 'تم تسجيل أمر التغيير وسيتم تسعيره ومراجعته من الإدارة.');
     }
 
-    public function markNotificationsRead(): RedirectResponse
+    private function assertVerified(Request $request, Order $order): void
     {
-        Auth::user()->portalNotifications()->where('is_read', false)->update(['is_read' => true]);
-
-        return back();
+        abort_unless(PortalAccess::canAccess($request, $order), 403, 'يلزم التحقق من رقم الطلب والهاتف أولاً.');
     }
 }

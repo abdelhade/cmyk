@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Customer;
 use App\Models\CustomerLedgerEntry;
-use App\Models\User;
 use App\Services\AccountingService;
 use App\View\Pages\Admin\Customers\Create;
 use App\View\Pages\Admin\Customers\Edit;
@@ -16,8 +15,6 @@ use App\View\Pages\Shared\StatementPrint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
@@ -29,24 +26,16 @@ class CustomerController extends Controller
         $dir = $request->query('dir') === 'desc' ? 'desc' : 'asc';
 
         $customers = Customer::query()
-            ->with(['user', 'account'])
+            ->with(['account'])
             ->when($request->filled('q'), function ($query) use ($request) {
                 $q = '%'.$request->string('q')->trim().'%';
                 $query->where(function ($inner) use ($q) {
                     $inner->where('name', 'like', $q)
                         ->orWhere('phone', 'like', $q)
-                        ->orWhere('tax_number', 'like', $q)
-                        ->orWhereHas('user', fn ($u) => $u->where('username', 'like', $q));
+                        ->orWhere('tax_number', 'like', $q);
                 });
             })
             ->when($request->filled('price_list'), fn ($q) => $q->where('price_list_name', $request->string('price_list')))
-            ->when($request->filled('portal'), function ($query) use ($request) {
-                if ($request->string('portal') === 'yes') {
-                    $query->whereNotNull('user_id');
-                } elseif ($request->string('portal') === 'no') {
-                    $query->whereNull('user_id');
-                }
-            })
             ->orderBy($sort, $dir)
             ->orderBy('id')
             ->get();
@@ -59,7 +48,6 @@ class CustomerController extends Controller
             filters: [
                 'q' => $request->string('q')->toString(),
                 'price_list' => $request->string('price_list')->toString(),
-                'portal' => $request->string('portal')->toString(),
                 'sort' => $sort,
                 'dir' => $dir,
             ],
@@ -76,22 +64,9 @@ class CustomerController extends Controller
         $data = $this->validated($request);
 
         DB::transaction(function () use ($data, $accounting) {
-            $userId = null;
-            if (! empty($data['portal_username']) && ! empty($data['portal_password'])) {
-                $user = User::create([
-                    'name' => $data['name'],
-                    'username' => $data['portal_username'],
-                    'email' => $data['portal_username'].'@client.local',
-                    'role' => 'customer',
-                    'password' => Hash::make($data['portal_password']),
-                ]);
-                $userId = $user->id;
-            }
-
             $customer = Customer::create([
-                'user_id' => $userId,
                 'name' => $data['name'],
-                'phone' => $data['phone'] ?? null,
+                'phone' => $data['phone'],
                 'tax_number' => $data['tax_number'] ?? null,
                 'payment_terms' => $data['payment_terms'],
                 'price_list_name' => $data['price_list_name'],
@@ -133,7 +108,7 @@ class CustomerController extends Controller
 
     public function edit(Customer $customer): Edit
     {
-        $customer->load(['user', 'account']);
+        $customer->load(['account']);
 
         return new Edit(customer: $customer);
     }
@@ -145,33 +120,12 @@ class CustomerController extends Controller
         DB::transaction(function () use ($data, $customer) {
             $customer->fill([
                 'name' => $data['name'],
-                'phone' => $data['phone'] ?? null,
+                'phone' => $data['phone'],
                 'tax_number' => $data['tax_number'] ?? null,
                 'payment_terms' => $data['payment_terms'],
                 'price_list_name' => $data['price_list_name'],
                 'credit_limit' => $data['credit_limit'],
             ]);
-
-            if ($customer->user) {
-                $customer->user->name = $data['name'];
-                if (! empty($data['portal_username'])) {
-                    $customer->user->username = $data['portal_username'];
-                    $customer->user->email = $data['portal_username'].'@client.local';
-                }
-                if (! empty($data['portal_password'])) {
-                    $customer->user->password = Hash::make($data['portal_password']);
-                }
-                $customer->user->save();
-            } elseif (! empty($data['portal_username']) && ! empty($data['portal_password'])) {
-                $user = User::create([
-                    'name' => $data['name'],
-                    'username' => $data['portal_username'],
-                    'email' => $data['portal_username'].'@client.local',
-                    'role' => 'customer',
-                    'password' => Hash::make($data['portal_password']),
-                ]);
-                $customer->user_id = $user->id;
-            }
 
             $customer->save();
         });
@@ -183,7 +137,7 @@ class CustomerController extends Controller
 
     public function show(Customer $customer): Show
     {
-        $customer->load(['user', 'account', 'orders']);
+        $customer->load(['account', 'orders']);
         $balance = $customer->currentBalance();
         $ledgerEntries = $customer->ledgerEntries()->get();
         $cashAccounts = Account::whereIn('category', ['cashbox', 'bank'])->where('is_group', false)->orderBy('code')->get();
@@ -264,26 +218,16 @@ class CustomerController extends Controller
      */
     private function validated(Request $request, ?Customer $customer = null): array
     {
-        $ignoreUserId = $customer?->user_id;
-
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
+            'phone' => ['required', 'string', 'max:50'],
             'tax_number' => ['nullable', 'string', 'max:100'],
             'payment_terms' => ['required', 'string', 'max:100'],
             'price_list_name' => ['required', 'string', 'max:100'],
             'credit_limit' => ['required', 'numeric', 'min:0'],
             'opening_balance' => [$customer ? 'nullable' : 'required', 'numeric', 'min:0'],
-            'portal_username' => [
-                'nullable',
-                'string',
-                'max:100',
-                'alpha_dash',
-                Rule::unique('users', 'username')->ignore($ignoreUserId),
-            ],
-            'portal_password' => ['nullable', 'string', 'min:4'],
         ], [
-            'portal_username.unique' => 'اسم مستخدم البوابة مستخدم مسبقاً.',
+            'phone.required' => 'رقم الهاتف مطلوب لمتابعة الطلب من البوابة.',
         ]);
     }
 }

@@ -22,6 +22,7 @@
             <div class="page-head-actions">
                 <a href="{{ route('admin.orders.index') }}" class="btn">قائمة الطلبات</a>
                 <a href="{{ route('admin.kanban') }}" class="btn">لوحة Kanban</a>
+                <a href="{{ route('portal.lookup') }}" class="btn" target="_blank">بوابة المتابعة</a>
             </div>
         </div>
 
