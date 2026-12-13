@@ -17,6 +17,15 @@
             <input type="text" id="payment_terms" name="payment_terms" class="input" value="{{ old('payment_terms', $customer->payment_terms ?? '50% مقدم') }}" required>
         </div>
         <div class="field">
+            <label for="customer_category_id">فئة العميل</label>
+            <select id="customer_category_id" name="customer_category_id" class="input" data-placeholder="ابحث عن فئة…">
+                <option value="">— اختر الفئة —</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected((string) old('customer_category_id', $customer->customer_category_id ?? '') === (string) $category->id)>{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
             <label for="price_list_name">قائمة الأسعار *</label>
             <input type="text" id="price_list_name" name="price_list_name" class="input" value="{{ old('price_list_name', $customer->price_list_name ?? 'قياسي') }}" required>
         </div>

@@ -55,10 +55,30 @@
                         </div>
                     @endif
 
-                    <div class="field">
-                        <label for="classification">تصنيف</label>
-                        <input type="text" id="classification" name="classification" class="input" value="{{ old('classification') }}" placeholder="{{ $type === 'customer' ? 'جملة / تجزئة / وكيل…' : 'اختياري' }}">
-                    </div>
+                    @if ($showsCustomerCategory())
+                        <div class="field">
+                            <label for="customer_category_id">فئة العميل</label>
+                            <select id="customer_category_id" name="customer_category_id" class="input" data-placeholder="ابحث عن فئة…">
+                                <option value="">— اختر الفئة —</option>
+                                @foreach ($customerCategories as $category)
+                                    <option value="{{ $category->id }}" @selected((string) old('customer_category_id') === (string) $category->id)>{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                            @if ($customerCategories->isEmpty())
+                                <p style="margin:6px 0 0;color:var(--muted);font-size:13px;">
+                                    لا توجد فئات بعد.
+                                    @if ($canCreateCustomerCategory())
+                                        <a href="{{ route('admin.customer-categories.create') }}">أضف فئة عملاء</a>
+                                    @endif
+                                </p>
+                            @endif
+                        </div>
+                    @else
+                        <div class="field">
+                            <label for="classification">تصنيف</label>
+                            <input type="text" id="classification" name="classification" class="input" value="{{ old('classification') }}" placeholder="اختياري">
+                        </div>
+                    @endif
                 </div>
             </div>
         </form>

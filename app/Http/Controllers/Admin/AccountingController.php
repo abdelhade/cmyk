@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Customer;
+use App\Models\CustomerCategory;
 use App\Models\JournalEntry;
 use App\Models\Supplier;
 use App\Services\AccountingService;
@@ -87,6 +88,9 @@ class AccountingController extends Controller
             type: $type,
             typeLabel: self::ACCOUNT_TYPES[$type],
             categoryLabel: $this->categoryLabel($type),
+            customerCategories: $type === 'customer'
+                ? CustomerCategory::query()->orderBy('name')->get()
+                : collect(),
         );
     }
 
@@ -103,6 +107,7 @@ class AccountingController extends Controller
             'phone' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:500'],
             'classification' => ['nullable', 'string', 'max:100'],
+            'customer_category_id' => ['nullable', 'exists:customer_categories,id'],
             'credit_limit' => ['nullable', 'numeric', 'min:0'],
         ];
 
@@ -116,14 +121,18 @@ class AccountingController extends Controller
 
         DB::transaction(function () use ($accounting, $parent, $type, $data) {
             if ($type === 'customer') {
+                $category = CustomerCategory::customerPayload(
+                    isset($data['customer_category_id']) ? (int) $data['customer_category_id'] : null
+                );
                 $customer = Customer::create([
                     'name' => $data['name'],
                     'phone' => $data['phone'] ?? null,
                     'address' => $data['address'] ?? null,
-                    'classification' => $data['classification'] ?? null,
+                    'customer_category_id' => $category['customer_category_id'],
+                    'classification' => $category['classification'],
                     'credit_limit' => $data['credit_limit'] ?? 0,
                     'payment_terms' => '50% مقدم',
-                    'price_list_name' => $data['classification'] ?: 'قياسي',
+                    'price_list_name' => $category['classification'] ?: 'قياسي',
                     'opening_balance' => 0,
                 ]);
                 $accounting->ensureCustomerAccount($customer);

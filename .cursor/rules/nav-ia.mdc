@@ -23,7 +23,7 @@ alwaysApply: true
 
 `/admin/accounts?type=customer|supplier|cashbox|bank|warehouse|employee|expense|revenue`
 
-في الناف: قائمة فرعية تحت الحسابات تشير لنفس الشاشة بروابط `?type=...`.
+في الناف: قائمة فرعية تحت الحسابات تشير لنفس الشاشة بروابط `?type=...`، إضافة إلى **فئات العملاء**.
 
 ## المخزون
 

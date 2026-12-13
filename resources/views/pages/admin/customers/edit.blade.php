@@ -25,7 +25,7 @@
                     <button type="submit" class="btn-main">حفظ</button>
                 </div>
             </div>
-            <x-admin.customers.form :customer="$customer" />
+            <x-admin.customers.form :customer="$customer" :categories="$categories" />
         </form>
     </div>
 @endsection

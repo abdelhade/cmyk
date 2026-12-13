@@ -11,6 +11,7 @@ class Customer extends Model
     protected $fillable = [
         'user_id',
         'account_id',
+        'customer_category_id',
         'name',
         'phone',
         'address',
@@ -38,6 +39,11 @@ class Customer extends Model
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(CustomerCategory::class, 'customer_category_id');
     }
 
     public function ledgerEntries(): HasMany

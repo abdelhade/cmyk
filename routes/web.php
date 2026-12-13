@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccountingController;
 use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\CustomerCategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
@@ -38,12 +39,13 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
     Route::get('/', [DashboardController::class, 'index'])->middleware('permission:dashboard.view')->name('dashboard');
 
     // إنشاء سريع من الـ select (+)
-    Route::middleware('permission:accounts.create,customers.create,suppliers.create,items.create')->group(function () {
+    Route::middleware('permission:accounts.create,customers.create,suppliers.create,items.create,customer_categories.create')->group(function () {
         Route::get('/quick/meta', [QuickCreateController::class, 'meta'])->name('quick.meta');
         Route::post('/quick/accounts', [QuickCreateController::class, 'storeAccount'])->middleware('permission:accounts.create')->name('quick.accounts');
         Route::post('/quick/suppliers', [QuickCreateController::class, 'storeSupplier'])->middleware('permission:suppliers.create')->name('quick.suppliers');
         Route::post('/quick/customers', [QuickCreateController::class, 'storeCustomer'])->middleware('permission:customers.create')->name('quick.customers');
         Route::post('/quick/items', [QuickCreateController::class, 'storeItem'])->middleware('permission:items.create')->name('quick.items');
+        Route::post('/quick/customer-categories', [QuickCreateController::class, 'storeCustomerCategory'])->middleware('permission:customer_categories.create')->name('quick.customer-categories');
     });
 
     // الحسابات
@@ -53,6 +55,17 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
     Route::middleware('permission:accounts.create')->group(function () {
         Route::get('/accounts/create', [AccountingController::class, 'create'])->name('accounts.create');
         Route::post('/accounts', [AccountingController::class, 'storeAccount'])->name('accounts.store');
+    });
+
+    // فئات العملاء
+    Route::middleware('permission:customer_categories.view')->group(function () {
+        Route::get('/customer-categories', [CustomerCategoryController::class, 'index'])->name('customer-categories.index');
+    });
+    Route::middleware('permission:customer_categories.create')->group(function () {
+        Route::get('/customer-categories/create', [CustomerCategoryController::class, 'create'])->name('customer-categories.create');
+        Route::post('/customer-categories', [CustomerCategoryController::class, 'store'])->name('customer-categories.store');
+        Route::get('/customer-categories/{customerCategory}/edit', [CustomerCategoryController::class, 'edit'])->name('customer-categories.edit');
+        Route::put('/customer-categories/{customerCategory}', [CustomerCategoryController::class, 'update'])->name('customer-categories.update');
     });
 
     // المخزون — أصناف

@@ -20,6 +20,7 @@ alwaysApply: true
 |--------------|--------|--------|
 | الرئيسية | `/admin` | ✅ |
 | الحسابات (by type) | `/admin/accounts?type=` | ✅ |
+| الحسابات ← فئات العملاء | `/admin/customer-categories` | ✅ |
 | المخزون ← الأصناف | `/admin/items` | ✅ |
 | المخزون ← المجموعات | `/admin/item-groups` | ✅ |
 | العمليات ← أوامر الشراء | `/admin/purchase-orders` | ✅ |
@@ -37,6 +38,7 @@ alwaysApply: true
 | المسار | ملاحظة |
 |--------|--------|
 | customers / suppliers CRUD | عبر روابط من الحسابات أو العمليات |
+| `/admin/customer-categories/create` · edit | من قائمة فئات العملاء |
 | `/admin/kanban` | من الطلبات |
 | `/admin/orders/create` · show | من الطلبات |
 | `/portal` · `/portal/orders/{id}` | متابعة الطلب برقم الأمر والهاتف (جلسة تحقق، بدون حساب عميل) |

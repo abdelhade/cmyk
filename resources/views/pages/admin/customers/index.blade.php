@@ -19,6 +19,15 @@
             <input type="search" id="q" name="q" class="input" value="{{ $filters['q'] }}" placeholder="الاسم / الهاتف / الرقم الضريبي">
         </div>
         <div class="field">
+            <label for="customer_category_id">الفئة</label>
+            <select id="customer_category_id" name="customer_category_id" class="input" data-no-quick-create>
+                <option value="">الكل</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected($filters['customer_category_id'] === (string) $category->id)>{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
             <label for="price_list">قائمة الأسعار</label>
             <select id="price_list" name="price_list" class="input">
                 <option value="">الكل</option>
@@ -46,6 +55,7 @@
                             <a href="{{ $sortUrl('name') }}">العميل <span class="sort-ind">{{ $sortIndicator('name') }}</span></a>
                         </th>
                         <th>الهاتف</th>
+                        <th>الفئة</th>
                         <th class="{{ $isSorted('payment_terms') ? 'is-sorted' : '' }}">
                             <a href="{{ $sortUrl('payment_terms') }}">شروط الدفع <span class="sort-ind">{{ $sortIndicator('payment_terms') }}</span></a>
                         </th>
@@ -67,6 +77,7 @@
                                 <a href="{{ route('admin.customers.edit', $c) }}" class="row-link">{{ $c->name }}</a>
                             </td>
                             <td data-label="الهاتف">{{ $c->phone ?: '—' }}</td>
+                            <td data-label="الفئة">{{ $c->category?->name ?? ($c->classification ?: '—') }}</td>
                             <td data-label="شروط الدفع">{{ $c->payment_terms }}</td>
                             <td data-label="قائمة الأسعار">{{ $c->price_list_name }}</td>
                             <td data-label="الحد الائتماني">{{ number_format($c->credit_limit, 2) }} ج.م</td>
@@ -79,7 +90,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted);">لا توجد نتائج مطابقة.</td></tr>
+                        <tr><td colspan="9" style="text-align:center;padding:28px;color:var(--muted);">لا توجد نتائج مطابقة.</td></tr>
                     @endforelse
                 </tbody>
             </table>

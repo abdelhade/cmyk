@@ -11,6 +11,9 @@
         <div class="page-head-actions">
             @if ($type === 'customer')
                 <a href="{{ route('admin.customers.index') }}" class="btn">إدارة العملاء</a>
+                @if (auth()->user()->hasPermission('customer_categories.view'))
+                    <a href="{{ route('admin.customer-categories.index') }}" class="btn">فئات العملاء</a>
+                @endif
             @elseif ($type === 'supplier')
                 <a href="{{ route('admin.suppliers.index') }}" class="btn">إدارة الموردين</a>
             @endif

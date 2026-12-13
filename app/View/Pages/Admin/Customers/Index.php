@@ -17,11 +17,13 @@ class Index extends Page
     /**
      * @param  Collection<int, \App\Models\Customer>  $customers
      * @param  Collection<int, string>  $priceLists
-     * @param  array{q: string, price_list: string, sort: string, dir: string}  $filters
+     * @param  Collection<int, \App\Models\CustomerCategory>  $categories
+     * @param  array{q: string, price_list: string, customer_category_id: string, sort: string, dir: string}  $filters
      */
     public function __construct(
         public Collection $customers,
         public Collection $priceLists,
+        public Collection $categories,
         public array $filters,
     ) {
         $this->balances = $customers

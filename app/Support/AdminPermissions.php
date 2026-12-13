@@ -19,6 +19,7 @@ final class AdminPermissions
         'dashboard' => 'الرئيسية',
         'accounts' => 'الحسابات',
         'customers' => 'العملاء',
+        'customer_categories' => 'فئات العملاء',
         'suppliers' => 'الموردين',
         'items' => 'الأصناف',
         'item_groups' => 'المجموعات',

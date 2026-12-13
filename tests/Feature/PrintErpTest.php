@@ -250,18 +250,47 @@ class PrintErpTest extends TestCase
         $this->actingAs($admin)->get(route('admin.accounts.index'))->assertOk();
 
         // Creating a customer auto-creates a COA child under 1103
+        $this->actingAs($admin)->post(route('admin.customer-categories.store'), [
+            'name' => 'شركات طباعة',
+        ])->assertSessionHas('success');
+
+        $printCategory = \App\Models\CustomerCategory::where('name', 'شركات طباعة')->firstOrFail();
+
         $this->actingAs($admin)->post(route('admin.customers.store'), [
             'name' => 'مطبعة الشروق العميلة',
             'phone' => '01234567890',
             'payment_terms' => 'آجل',
             'price_list_name' => 'قياسي',
+            'customer_category_id' => $printCategory->id,
             'credit_limit' => 15000,
             'opening_balance' => 1000,
         ])->assertSessionHas('success');
 
         $customer = Customer::where('name', 'مطبعة الشروق العميلة')->firstOrFail();
         $this->assertNotNull($customer->account_id);
+        $this->assertEquals($printCategory->id, $customer->customer_category_id);
+        $this->assertEquals('شركات طباعة', $customer->classification);
         $this->assertEquals(1000.00, $customer->account->balance());
+
+        $this->actingAs($admin)->post(route('admin.accounts.store'), [
+            'type' => 'customer',
+            'name' => 'عميل فئة الجملة',
+            'phone' => '01000000001',
+            'credit_limit' => 20000,
+            'customer_category_id' => \App\Models\CustomerCategory::where('name', 'جملة')->value('id'),
+        ])->assertSessionHas('success');
+
+        $fromAccounts = Customer::where('name', 'عميل فئة الجملة')->firstOrFail();
+        $this->assertEquals('جملة', $fromAccounts->classification);
+        $this->assertEquals(
+            \App\Models\CustomerCategory::where('name', 'جملة')->value('id'),
+            $fromAccounts->customer_category_id
+        );
+
+        $this->actingAs($admin)->get(route('admin.accounts.create', ['type' => 'customer']))
+            ->assertOk()
+            ->assertSee('فئة العميل')
+            ->assertSee('جملة');
 
         // Creating a supplier auto-creates a COA child under 2101
         $this->actingAs($admin)->post(route('admin.suppliers.store'), [

@@ -55,10 +55,22 @@
                         </div>
                     @endif
 
-                    <div class="field">
-                        <label for="classification">تصنيف</label>
-                        <input type="text" id="classification" name="classification" class="input" value="{{ old('classification') }}" placeholder="{{ $type === 'customer' ? 'جملة / تجزئة / وكيل…' : 'اختياري' }}">
-                    </div>
+                    @if ($type === 'customer')
+                        <div class="field">
+                            <label for="customer_category_id">فئة العميل</label>
+                            <select id="customer_category_id" name="customer_category_id" class="input">
+                                <option value="">— اختر الفئة —</option>
+                                @foreach (($customerCategories ?? []) as $category)
+                                    <option value="{{ $category->id }}" @selected((string) old('customer_category_id') === (string) $category->id)>{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @else
+                        <div class="field">
+                            <label for="classification">تصنيف</label>
+                            <input type="text" id="classification" name="classification" class="input" value="{{ old('classification') }}" placeholder="اختياري">
+                        </div>
+                    @endif
                 </div>
             </div>
         </form>

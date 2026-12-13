@@ -827,22 +827,27 @@
                         <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">الرئيسية</a>
                     @endif
 
-                    @if (auth()->user()->hasPermission('accounts.view'))
+                    @if (auth()->user()->hasAnyPermission('accounts.view', 'customer_categories.view'))
                         <div class="nav-dropdown">
-                            <button type="button" class="nav-trigger {{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}" data-nav-accordion aria-expanded="false">
+                            <button type="button" class="nav-trigger {{ request()->routeIs('admin.accounts.*', 'admin.customer-categories.*') ? 'active' : '' }}" data-nav-accordion aria-expanded="false">
                                 <span>الحسابات</span>
                                 <span class="nav-caret">▾</span>
                             </button>
                             <div class="dropdown-bridge">
                                 <div class="dropdown-menu">
-                                    <a href="{{ route('admin.accounts.index', ['type' => 'customer']) }}" class="dropdown-item {{ request('type') === 'customer' ? 'active' : '' }}">العملاء</a>
-                                    <a href="{{ route('admin.accounts.index', ['type' => 'supplier']) }}" class="dropdown-item {{ request('type') === 'supplier' ? 'active' : '' }}">الموردين</a>
-                                    <a href="{{ route('admin.accounts.index', ['type' => 'cashbox']) }}" class="dropdown-item {{ request('type') === 'cashbox' ? 'active' : '' }}">الصناديق</a>
-                                    <a href="{{ route('admin.accounts.index', ['type' => 'bank']) }}" class="dropdown-item {{ request('type') === 'bank' ? 'active' : '' }}">البنوك</a>
-                                    <a href="{{ route('admin.accounts.index', ['type' => 'warehouse']) }}" class="dropdown-item {{ request('type') === 'warehouse' ? 'active' : '' }}">المخازن</a>
-                                    <a href="{{ route('admin.accounts.index', ['type' => 'employee']) }}" class="dropdown-item {{ request('type') === 'employee' ? 'active' : '' }}">الموظفين</a>
-                                    <a href="{{ route('admin.accounts.index', ['type' => 'expense']) }}" class="dropdown-item {{ request('type') === 'expense' ? 'active' : '' }}">المصروفات</a>
-                                    <a href="{{ route('admin.accounts.index', ['type' => 'revenue']) }}" class="dropdown-item {{ request('type') === 'revenue' ? 'active' : '' }}">الإيرادات</a>
+                                    @if (auth()->user()->hasPermission('accounts.view'))
+                                        <a href="{{ route('admin.accounts.index', ['type' => 'customer']) }}" class="dropdown-item {{ request('type') === 'customer' && request()->routeIs('admin.accounts.*') ? 'active' : '' }}">العملاء</a>
+                                        <a href="{{ route('admin.accounts.index', ['type' => 'supplier']) }}" class="dropdown-item {{ request('type') === 'supplier' ? 'active' : '' }}">الموردين</a>
+                                        <a href="{{ route('admin.accounts.index', ['type' => 'cashbox']) }}" class="dropdown-item {{ request('type') === 'cashbox' ? 'active' : '' }}">الصناديق</a>
+                                        <a href="{{ route('admin.accounts.index', ['type' => 'bank']) }}" class="dropdown-item {{ request('type') === 'bank' ? 'active' : '' }}">البنوك</a>
+                                        <a href="{{ route('admin.accounts.index', ['type' => 'warehouse']) }}" class="dropdown-item {{ request('type') === 'warehouse' ? 'active' : '' }}">المخازن</a>
+                                        <a href="{{ route('admin.accounts.index', ['type' => 'employee']) }}" class="dropdown-item {{ request('type') === 'employee' ? 'active' : '' }}">الموظفين</a>
+                                        <a href="{{ route('admin.accounts.index', ['type' => 'expense']) }}" class="dropdown-item {{ request('type') === 'expense' ? 'active' : '' }}">المصروفات</a>
+                                        <a href="{{ route('admin.accounts.index', ['type' => 'revenue']) }}" class="dropdown-item {{ request('type') === 'revenue' ? 'active' : '' }}">الإيرادات</a>
+                                    @endif
+                                    @if (auth()->user()->hasPermission('customer_categories.view'))
+                                        <a href="{{ route('admin.customer-categories.index') }}" class="dropdown-item {{ request()->routeIs('admin.customer-categories.*') ? 'active' : '' }}">فئات العملاء</a>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -1062,6 +1067,7 @@
                 supplier: @json(route('admin.quick.suppliers')),
                 customer: @json(route('admin.quick.customers')),
                 item: @json(route('admin.quick.items')),
+                customer_category: @json(route('admin.quick.customer-categories')),
             },
             accountTypes: @json(\App\Http\Controllers\Admin\AccountingController::ACCOUNT_TYPES),
             @else
@@ -1114,6 +1120,7 @@
             if (key === 'supplier_id') return { kind: 'supplier', accountTypes: [] };
             if (key === 'customer_id') return { kind: 'customer', accountTypes: [] };
             if (key === 'item_id') return { kind: 'item', accountTypes: [] };
+            if (key === 'customer_category_id') return { kind: 'customer_category', accountTypes: [] };
             if (key === 'cash_account_id') return { kind: 'account', accountTypes: ['cashbox', 'bank'] };
             if (key === 'counter_account_id') {
                 const types = (el.dataset.accountTypes || 'expense,revenue,cashbox,bank')
@@ -1176,11 +1183,11 @@
                     });
                     window.CMYK_QUICK.meta = await res.json();
                 } catch (e) {
-                    window.CMYK_QUICK.meta = { item_groups: [], account_types: window.CMYK_QUICK.accountTypes };
+                    window.CMYK_QUICK.meta = { item_groups: [], customer_categories: [], account_types: window.CMYK_QUICK.accountTypes };
                 }
             }
 
-            const labels = { account: 'حساب جديد', supplier: 'مورد جديد', customer: 'عميل جديد', item: 'صنف جديد' };
+            const labels = { account: 'حساب جديد', supplier: 'مورد جديد', customer: 'عميل جديد', item: 'صنف جديد', customer_category: 'فئة عملاء جديدة' };
             title.textContent = labels[cfg.kind] || 'إضافة جديدة';
             fields.innerHTML = window.buildQuickCreateFields(cfg);
             window.initSearchableSelects(fields);
@@ -1204,6 +1211,22 @@
                     </div>`;
             }
 
+            if (cfg.kind === 'customer_category') {
+                return `
+                    <div class="grid-2">
+                        <div class="field"><label>اسم الفئة *</label><input name="name" class="input" required placeholder="جملة / تجزئة / وكيل"></div>
+                    </div>`;
+            }
+
+            const customerCategories = (window.CMYK_QUICK.meta?.customer_categories || [])
+                .map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
+            const categoryField = `
+                <div class="field"><label>فئة العميل</label>
+                    <select name="customer_category_id" class="input" data-no-quick-create>
+                        <option value="">— اختر الفئة —</option>${customerCategories}
+                    </select>
+                </div>`;
+
             if (cfg.kind === 'customer') {
                 return `
                     <div class="grid-2">
@@ -1211,7 +1234,7 @@
                         <div class="field"><label>تليفون</label><input name="phone" class="input"></div>
                         <div class="field"><label>عنوان</label><input name="address" class="input"></div>
                         <div class="field"><label>حد ائتمان *</label><input type="number" step="0.01" min="0" name="credit_limit" class="input" value="20000" required></div>
-                        <div class="field"><label>تصنيف</label><input name="classification" class="input"></div>
+                        ${categoryField}
                     </div>`;
             }
 
@@ -1256,7 +1279,7 @@
                     <div class="field"><label>تليفون</label><input name="phone" class="input"></div>
                     <div class="field"><label>عنوان</label><input name="address" class="input"></div>
                     ${showCredit ? '<div class="field"><label>حد ائتمان</label><input type="number" step="0.01" min="0" name="credit_limit" class="input" value="0"></div>' : ''}
-                    <div class="field"><label>تصنيف إضافي</label><input name="classification" class="input"></div>
+                    ${showCredit ? categoryField : '<div class="field"><label>تصنيف إضافي</label><input name="classification" class="input"></div>'}
                 </div>`;
         };
 

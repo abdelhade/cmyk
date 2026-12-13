@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Account;
 use App\Models\Customer;
+use App\Models\CustomerCategory;
 use App\Models\CustomerLedgerEntry;
 use App\Models\Item;
 use App\Models\ItemGroup;
@@ -191,6 +192,10 @@ class DatabaseSeeder extends Seeder
             'default_wastage_percent' => 2.00,
         ]);
 
+        $wholesale = CustomerCategory::firstOrCreate(['name' => 'جملة']);
+        CustomerCategory::firstOrCreate(['name' => 'تجزئة']);
+        CustomerCategory::firstOrCreate(['name' => 'وكيل']);
+
         // Customers & Ledgers (linked to COA)
         $alnoor = Customer::create([
             'name' => 'شركة النور للتجارة',
@@ -198,6 +203,8 @@ class DatabaseSeeder extends Seeder
             'tax_number' => '310-445-890',
             'payment_terms' => 'آجل 15 يوم',
             'price_list_name' => 'أسعار VIP',
+            'customer_category_id' => $wholesale->id,
+            'classification' => $wholesale->name,
             'credit_limit' => 50000,
             'opening_balance' => 5000,
         ]);
@@ -244,12 +251,15 @@ class DatabaseSeeder extends Seeder
             ['account_id' => $alnoorAcc->id, 'debit' => 0, 'credit' => 3000],
         ], 'RCV-0318');
 
+        $retail = CustomerCategory::where('name', 'تجزئة')->firstOrFail();
         $alwadi = Customer::create([
             'name' => 'شركة الوادي',
             'phone' => '01198765432',
             'tax_number' => '412-901-220',
             'payment_terms' => '50% مقدم',
             'price_list_name' => 'قياسي',
+            'customer_category_id' => $retail->id,
+            'classification' => $retail->name,
             'credit_limit' => 10000,
             'opening_balance' => 11200,
         ]);

@@ -6,7 +6,7 @@
     <div class="page-head">
         <div>
             <h1>{{ $customer->name }} @if($customer->account) <small style="font-size:13px; color:var(--cyan);">({{ $customer->account->code }})</small> @endif</h1>
-            <p>الحد الائتماني: {{ number_format($customer->credit_limit, 2) }} ج.م · الرصيد الحالي: <strong>{{ number_format($balance, 2) }} ج.م</strong></p>
+            <p>الحد الائتماني: {{ number_format($customer->credit_limit, 2) }} ج.م · الرصيد الحالي: <strong>{{ number_format($balance, 2) }} ج.م</strong>@if ($customer->category) · الفئة: {{ $customer->category->name }}@elseif ($customer->classification) · الفئة: {{ $customer->classification }}@endif</p>
         </div>
         <div class="page-head-actions">
             <a href="{{ route('admin.customers.edit', $customer) }}" class="btn">تعديل</a>
