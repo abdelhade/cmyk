@@ -137,6 +137,192 @@ class Dashboard extends Page
         return $allowed && filled($kpi['href'] ?? null);
     }
 
+    /**
+     * @param  array{links: bool}  $section
+     * @param  array<string, mixed>  $kpi
+     */
+    public function sectionItemAllowsLink(array $section, array $kpi): bool
+    {
+        if (($kpi['key'] ?? '') === 'blocked') {
+            return $this->canSeeOrders;
+        }
+
+        return (bool) $section['links'];
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function kpisByKey(): array
+    {
+        $map = [];
+        foreach ([...$this->kpis, ...$this->financeKpis] as $kpi) {
+            $map[(string) $kpi['key']] = $kpi;
+        }
+
+        return $map;
+    }
+
+    /**
+     * @return list<array{caption: string, kpi: array<string, mixed>, links: bool}>
+     */
+    public function focusKpis(): array
+    {
+        $byKey = $this->kpisByKey();
+        $focus = [];
+
+        if (isset($byKey['prod'])) {
+            $focus[] = [
+                'caption' => 'حالة الإنتاج',
+                'kpi' => $byKey['prod'],
+                'links' => $this->canSeeOrders,
+            ];
+        }
+
+        if ($this->canSeeFinance && isset($byKey['cash'])) {
+            $focus[] = [
+                'caption' => 'السيولة',
+                'kpi' => $byKey['cash'],
+                'links' => true,
+            ];
+        } elseif (isset($byKey['active'])) {
+            $focus[] = [
+                'caption' => 'أوامر نشطة',
+                'kpi' => $byKey['active'],
+                'links' => $this->canSeeOrders,
+            ];
+        }
+
+        if ($this->canSeeFinance && isset($byKey['net'])) {
+            $focus[] = [
+                'caption' => 'الأرباح',
+                'kpi' => $byKey['net'],
+                'links' => true,
+            ];
+        } elseif (isset($byKey['ready'])) {
+            $focus[] = [
+                'caption' => 'جاهز للتسليم',
+                'kpi' => $byKey['ready'],
+                'links' => $this->canSeeOrders,
+            ];
+        }
+
+        return $focus;
+    }
+
+    /**
+     * @return list<array{
+     *     id: string,
+     *     title: string,
+     *     hint: string,
+     *     hero: array<string, mixed>,
+     *     items: list<array<string, mixed>>,
+     *     links: bool
+     * }>
+     */
+    public function kpiSections(): array
+    {
+        $byKey = $this->kpisByKey();
+        $sections = [];
+
+        $opsKeys = ['prod', 'proofs', 'new', 'ready'];
+        if (! $this->canSeeFinance && isset($byKey['blocked'])) {
+            $opsKeys[] = 'blocked';
+        }
+
+        if (isset($byKey['active'])) {
+            $sections[] = $this->makeSection(
+                'ops',
+                'التشغيل والإنتاج',
+                'من الطلب حتى التسليم',
+                $byKey['active'],
+                $this->pickKpis($byKey, $opsKeys),
+                $this->canSeeOrders,
+            );
+        }
+
+        if ($this->canSeeFinance && isset($byKey['cash'])) {
+            $sections[] = $this->makeSection(
+                'revenue',
+                'الإيرادات والتحصيل والسيولة',
+                'السيولة والتحصيل وقيمة الفترة',
+                $byKey['cash'],
+                $this->pickKpis($byKey, ['ar', 'revenue', 'value', 'net', 'receipts', 'collect', 'invoices']),
+                true,
+            );
+        }
+
+        if ($this->canSeeFinance && isset($byKey['expense'])) {
+            $spendItems = $this->pickKpis($byKey, ['ap', 'payments', 'po']);
+            if (isset($byKey['blocked'])) {
+                $spendItems[] = $byKey['blocked'];
+            }
+
+            $sections[] = $this->makeSection(
+                'spend',
+                'المصروفات والمشتريات والالتزامات',
+                'المصروف والسداد وأوامر الشراء',
+                $byKey['expense'],
+                $spendItems,
+                true,
+            );
+        }
+
+        if ($this->canSeeFinance && isset($byKey['waste'])) {
+            $sections[] = $this->makeSection(
+                'quality',
+                'مؤشرات الجودة والتكاليف الإضافية',
+                'الهالك والتشغيل الخارجي',
+                $byKey['waste'],
+                $this->pickKpis($byKey, ['outsource']),
+                true,
+            );
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $byKey
+     * @param  list<string>  $keys
+     * @return list<array<string, mixed>>
+     */
+    private function pickKpis(array $byKey, array $keys): array
+    {
+        $items = [];
+        foreach ($keys as $key) {
+            if (isset($byKey[$key])) {
+                $items[] = $byKey[$key];
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * @param  array<string, mixed>  $hero
+     * @param  list<array<string, mixed>>  $items
+     * @return array{
+     *     id: string,
+     *     title: string,
+     *     hint: string,
+     *     hero: array<string, mixed>,
+     *     items: list<array<string, mixed>>,
+     *     links: bool
+     * }
+     */
+    private function makeSection(string $id, string $title, string $hint, array $hero, array $items, bool $links): array
+    {
+        return [
+            'id' => $id,
+            'title' => $title,
+            'hint' => $hint,
+            'hero' => $hero,
+            'items' => $items,
+            'links' => $links,
+        ];
+    }
+
     public function render(): View
     {
         return view('pages.admin.dashboard');

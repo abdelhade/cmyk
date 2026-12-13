@@ -69,9 +69,9 @@
             color: #fff;
         }
 
-        .dash-kpi-grid {
+        .dash-focus {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 14px;
             margin-bottom: 18px;
         }
@@ -84,8 +84,8 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 16px 16px 10px;
-            min-height: 148px;
+            padding: 18px 18px 12px;
+            min-height: 168px;
             box-shadow: 0 1px 3px rgba(15,23,42,0.05);
             transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
         }
@@ -105,9 +105,94 @@
             border-color: #cbd5e1;
             box-shadow: 0 16px 30px rgba(15, 23, 42, 0.12);
         }
-        .dash-kpi small { display: block; font-size: 12px; color: var(--muted); font-weight: 800; }
-        .dash-kpi strong { display: block; margin-top: 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+        .dash-kpi .caption { display: block; font-size: 12px; color: var(--cyan); font-weight: 800; }
+        .dash-kpi small { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); font-weight: 800; }
+        .dash-kpi strong { display: block; margin-top: 6px; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
         .dash-kpi .hint { display: block; margin-top: 4px; font-size: 12px; color: #64748b; }
+
+        .kpi-sections { display: grid; gap: 10px; margin-bottom: 18px; }
+        .kpi-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+            scroll-margin-top: 78px;
+        }
+        .kpi-section > summary {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 14px;
+            align-items: center;
+            padding: 14px 16px;
+            cursor: pointer;
+            list-style: none;
+        }
+        .kpi-section > summary::-webkit-details-marker { display: none; }
+        .kpi-section > summary:hover { background: var(--subtle); }
+        .kpi-section-title strong { display: block; font-size: 15px; font-weight: 800; }
+        .kpi-section-title small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 700; }
+        .kpi-section-hero { text-align: left; }
+        .kpi-section-hero small { display: block; color: var(--muted); font-size: 11px; font-weight: 800; }
+        .kpi-section-hero b { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; }
+        .kpi-section-toggle {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 16px;
+            font-weight: 800;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .kpi-section[open] .kpi-section-toggle { transform: rotate(180deg); background: var(--subtle); }
+        .kpi-section-body { padding: 0 16px 16px; }
+        .kpi-hero {
+            position: relative;
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            background: var(--subtle);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 16px 14px;
+            margin-bottom: 10px;
+        }
+        .kpi-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: var(--cyan);
+        }
+        .kpi-hero.tone-magenta::before { background: var(--magenta); }
+        .kpi-hero.tone-amber::before { background: var(--amber); }
+        .kpi-hero.tone-emerald::before { background: var(--emerald); }
+        .kpi-hero.tone-rose::before { background: var(--rose); }
+        .kpi-hero small { display: block; font-size: 12px; color: var(--muted); font-weight: 800; }
+        .kpi-hero strong { display: block; margin-top: 4px; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+        .kpi-hero .hint { display: block; margin-top: 4px; font-size: 12px; color: #64748b; }
+        .kpi-rows { display: grid; gap: 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 14px;
+            text-decoration: none;
+            color: inherit;
+            background: #fff;
+            border-top: 1px solid var(--border);
+        }
+        .kpi-row:first-child { border-top: 0; }
+        .kpi-row:hover { background: var(--subtle); }
+        .kpi-row .name { font-weight: 800; }
+        .kpi-row .hint { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); font-weight: 600; }
+        .kpi-row .value { font-size: 16px; font-weight: 800; text-align: left; }
+        .kpi-row .meta { justify-self: start; }
         .dash-delta {
             display: inline-flex;
             margin-top: 8px;
@@ -202,13 +287,19 @@
         .activity-list a:hover { color: var(--cyan); }
 
         @media (max-width: 1100px) {
-            .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .chart-grid, .chart-grid.equal, .chart-grid.thirds { grid-template-columns: 1fr; }
             .pipe-row { grid-template-columns: 1fr; }
         }
+        @media (max-width: 860px) {
+            .dash-focus { grid-template-columns: 1fr; }
+        }
         @media (max-width: 640px) {
-            .dash-kpi-grid { grid-template-columns: 1fr; }
             .dash-hero { padding: 18px; }
+            .kpi-section > summary { grid-template-columns: 1fr auto; }
+            .kpi-section-hero { grid-column: 1; }
+            .dash-kpi strong, .kpi-hero strong { font-size: 26px; }
+            .kpi-row { grid-template-columns: 1fr auto; }
+            .kpi-row .meta { grid-column: 1 / -1; }
         }
     </style>
 
@@ -233,59 +324,106 @@
         @endforeach
     </div>
 
-    <div class="dash-kpi-grid">
-        @foreach ($kpis as $kpi)
-            @if ($kpiIsLink($kpi, $canSeeOrders))
-                <a href="{{ $kpi['href'] }}" class="dash-kpi tone-{{ $kpi['tone'] }}">
-                    <small>{{ $kpi['label'] }}</small>
-                    <strong>{{ $kpi['display'] }}</strong>
-                    <span class="hint">{{ $kpi['hint'] }}</span>
-                    @if ($hasDelta($kpi['delta'] ?? null))
-                        <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($kpi['delta']) }}</span>
+    <div class="dash-focus">
+        @foreach ($focusKpis as $focus)
+            @if ($kpiIsLink($focus['kpi'], $focus['links']))
+                <a href="{{ $focus['kpi']['href'] }}" class="dash-kpi tone-{{ $focus['kpi']['tone'] }}">
+                    <span class="caption">{{ $focus['caption'] }}</span>
+                    <small>{{ $focus['kpi']['label'] }}</small>
+                    <strong>{{ $focus['kpi']['display'] }}</strong>
+                    <span class="hint">{{ $focus['kpi']['hint'] }}</span>
+                    @if ($hasDelta($focus['kpi']['delta'] ?? null))
+                        <span class="dash-delta {{ $deltaTone($focus['kpi']['delta'], $focus['kpi']['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($focus['kpi']['delta']) }}</span>
                     @endif
-                    <div class="spark"><canvas data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas></div>
+                    <div class="spark"><canvas data-spark='@json($focus['kpi']['spark'])' data-tone="{{ $focus['kpi']['tone'] }}"></canvas></div>
                 </a>
             @else
-                <div class="dash-kpi tone-{{ $kpi['tone'] }}">
-                    <small>{{ $kpi['label'] }}</small>
-                    <strong>{{ $kpi['display'] }}</strong>
-                    <span class="hint">{{ $kpi['hint'] }}</span>
-                    @if ($hasDelta($kpi['delta'] ?? null))
-                        <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($kpi['delta']) }}</span>
+                <div class="dash-kpi tone-{{ $focus['kpi']['tone'] }}">
+                    <span class="caption">{{ $focus['caption'] }}</span>
+                    <small>{{ $focus['kpi']['label'] }}</small>
+                    <strong>{{ $focus['kpi']['display'] }}</strong>
+                    <span class="hint">{{ $focus['kpi']['hint'] }}</span>
+                    @if ($hasDelta($focus['kpi']['delta'] ?? null))
+                        <span class="dash-delta {{ $deltaTone($focus['kpi']['delta'], $focus['kpi']['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($focus['kpi']['delta']) }}</span>
                     @endif
-                    <div class="spark"><canvas data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas></div>
+                    <div class="spark"><canvas data-spark='@json($focus['kpi']['spark'])' data-tone="{{ $focus['kpi']['tone'] }}"></canvas></div>
                 </div>
             @endif
         @endforeach
     </div>
 
-    @if ($canSeeFinance)
-        <div class="dash-kpi-grid">
-            @foreach ($financeKpis as $kpi)
-                @if ($kpiIsLink($kpi, true))
-                    <a href="{{ $kpi['href'] }}" class="dash-kpi tone-{{ $kpi['tone'] }}">
-                        <small>{{ $kpi['label'] }}</small>
-                        <strong>{{ $kpi['display'] }}</strong>
-                        <span class="hint">{{ $kpi['hint'] }}</span>
-                        @if ($hasDelta($kpi['delta'] ?? null))
-                            <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($kpi['delta']) }}</span>
-                        @endif
-                        <div class="spark"><canvas data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas></div>
-                    </a>
-                @else
-                    <div class="dash-kpi tone-{{ $kpi['tone'] }}">
-                        <small>{{ $kpi['label'] }}</small>
-                        <strong>{{ $kpi['display'] }}</strong>
-                        <span class="hint">{{ $kpi['hint'] }}</span>
-                        @if ($hasDelta($kpi['delta'] ?? null))
-                            <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($kpi['delta']) }}</span>
-                        @endif
-                        <div class="spark"><canvas data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas></div>
-                    </div>
-                @endif
-            @endforeach
-        </div>
-    @endif
+    <div class="kpi-sections">
+        @foreach ($kpiSections as $section)
+            <details class="kpi-section" id="kpi-{{ $section['id'] }}">
+                <summary>
+                    <span class="kpi-section-title">
+                        <strong>{{ $section['title'] }}</strong>
+                        <small>{{ $section['hint'] }}</small>
+                    </span>
+                    <span class="kpi-section-hero">
+                        <small>{{ $section['hero']['label'] }}</small>
+                        <b>{{ $section['hero']['display'] }}</b>
+                    </span>
+                    <span class="kpi-section-toggle" aria-hidden="true">▾</span>
+                </summary>
+                <div class="kpi-section-body">
+                    @if ($kpiIsLink($section['hero'], $section['links']))
+                        <a href="{{ $section['hero']['href'] }}" class="kpi-hero tone-{{ $section['hero']['tone'] }}">
+                            <small>{{ $section['hero']['label'] }}</small>
+                            <strong>{{ $section['hero']['display'] }}</strong>
+                            <span class="hint">{{ $section['hero']['hint'] }}</span>
+                            @if ($hasDelta($section['hero']['delta'] ?? null))
+                                <span class="dash-delta {{ $deltaTone($section['hero']['delta'], $section['hero']['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($section['hero']['delta']) }}</span>
+                            @endif
+                        </a>
+                    @else
+                        <div class="kpi-hero tone-{{ $section['hero']['tone'] }}">
+                            <small>{{ $section['hero']['label'] }}</small>
+                            <strong>{{ $section['hero']['display'] }}</strong>
+                            <span class="hint">{{ $section['hero']['hint'] }}</span>
+                            @if ($hasDelta($section['hero']['delta'] ?? null))
+                                <span class="dash-delta {{ $deltaTone($section['hero']['delta'], $section['hero']['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($section['hero']['delta']) }}</span>
+                            @endif
+                        </div>
+                    @endif
+
+                    @if (count($section['items']) > 0)
+                        <div class="kpi-rows">
+                            @foreach ($section['items'] as $kpi)
+                                @if ($kpiIsLink($kpi, $sectionItemAllowsLink($section, $kpi)))
+                                    <a href="{{ $kpi['href'] }}" class="kpi-row">
+                                        <div>
+                                            <div class="name">{{ $kpi['label'] }}</div>
+                                            <span class="hint">{{ $kpi['hint'] }}</span>
+                                        </div>
+                                        <div class="value">{{ $kpi['display'] }}</div>
+                                        <div class="meta">
+                                            @if ($hasDelta($kpi['delta'] ?? null))
+                                                <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">{{ $deltaLabel($kpi['delta']) }}</span>
+                                            @endif
+                                        </div>
+                                    </a>
+                                @else
+                                    <div class="kpi-row">
+                                        <div>
+                                            <div class="name">{{ $kpi['label'] }}</div>
+                                            <span class="hint">{{ $kpi['hint'] }}</span>
+                                        </div>
+                                        <div class="value">{{ $kpi['display'] }}</div>
+                                        <div class="meta">
+                                            @if ($hasDelta($kpi['delta'] ?? null))
+                                                <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">{{ $deltaLabel($kpi['delta']) }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </details>
+        @endforeach
+    </div>
 
     @if ($blockedOrders->count() > 0 && $canSeeOrders)
         <div class="card dash-card" style="border-right:4px solid var(--rose);">
@@ -729,6 +867,15 @@
                         plugins: { legend: { display: false }, tooltip: { enabled: false } },
                         scales: { x: { display: false }, y: { display: false } },
                     },
+                });
+            });
+
+            document.querySelectorAll('details.kpi-section').forEach((section) => {
+                section.addEventListener('toggle', () => {
+                    if (!section.open || !window.Chart) return;
+                    section.querySelectorAll('canvas').forEach((canvas) => {
+                        Chart.getChart(canvas)?.resize();
+                    });
                 });
             });
         })();
