@@ -120,7 +120,18 @@
         }
         .dash-delta.up { background: var(--emerald-soft); color: #065f46; }
         .dash-delta.down { background: var(--rose-soft); color: #9f1239; }
-        .spark { width: 100%; height: 36px; margin-top: 8px; display: block; }
+        .spark {
+            position: relative;
+            width: 100%;
+            height: 36px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .spark canvas {
+            display: block;
+            width: 100% !important;
+            height: 36px !important;
+        }
 
         .chart-grid {
             display: grid;
@@ -133,8 +144,13 @@
         .chart-card { margin-bottom: 0; }
         .chart-card h3 { margin-bottom: 4px; }
         .chart-card .sub { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
-        .chart-box { position: relative; height: 280px; }
+        .chart-box { position: relative; height: 280px; overflow: hidden; }
         .chart-box.sm { height: 240px; }
+        .chart-box canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
         .chart-empty {
             height: 100%;
             display: flex;
@@ -227,7 +243,7 @@
                     @if ($hasDelta($kpi['delta'] ?? null))
                         <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($kpi['delta']) }}</span>
                     @endif
-                    <canvas class="spark" data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas>
+                    <div class="spark"><canvas data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas></div>
                 </a>
             @else
                 <div class="dash-kpi tone-{{ $kpi['tone'] }}">
@@ -237,7 +253,7 @@
                     @if ($hasDelta($kpi['delta'] ?? null))
                         <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($kpi['delta']) }}</span>
                     @endif
-                    <canvas class="spark" data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas>
+                    <div class="spark"><canvas data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas></div>
                 </div>
             @endif
         @endforeach
@@ -254,7 +270,7 @@
                         @if ($hasDelta($kpi['delta'] ?? null))
                             <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($kpi['delta']) }}</span>
                         @endif
-                        <canvas class="spark" data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas>
+                        <div class="spark"><canvas data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas></div>
                     </a>
                 @else
                     <div class="dash-kpi tone-{{ $kpi['tone'] }}">
@@ -264,7 +280,7 @@
                         @if ($hasDelta($kpi['delta'] ?? null))
                             <span class="dash-delta {{ $deltaTone($kpi['delta'], $kpi['invertDelta'] ?? false) }}">مقابل الفترة السابقة {{ $deltaLabel($kpi['delta']) }}</span>
                         @endif
-                        <canvas class="spark" data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas>
+                        <div class="spark"><canvas data-spark='@json($kpi['spark'])' data-tone="{{ $kpi['tone'] }}"></canvas></div>
                     </div>
                 @endif
             @endforeach
@@ -696,7 +712,7 @@
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
             });
 
-            document.querySelectorAll('canvas.spark').forEach((canvas) => {
+            document.querySelectorAll('.spark canvas').forEach((canvas) => {
                 if (!window.Chart) return;
                 let data = [];
                 try { data = JSON.parse(canvas.getAttribute('data-spark') || '[]'); } catch (e) { data = []; }
