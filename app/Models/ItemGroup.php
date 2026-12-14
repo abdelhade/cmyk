@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ItemGroup extends Model
 {
-    protected $fillable = ['parent_id', 'name', 'activity_type'];
+    protected $fillable = ['parent_id', 'activity_type_id', 'name', 'activity_type'];
 
     public function parent(): BelongsTo
     {
@@ -23,5 +23,10 @@ class ItemGroup extends Model
     public function items(): HasMany
     {
         return $this->hasMany(Item::class);
+    }
+
+    public function activityTypeModel(): BelongsTo
+    {
+        return $this->belongsTo(ActivityType::class, 'activity_type_id');
     }
 }

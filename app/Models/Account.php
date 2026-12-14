@@ -17,6 +17,7 @@ class Account extends Model
         'is_group',
         'is_system',
         'is_active',
+        'statement_token',
     ];
 
     protected function casts(): array

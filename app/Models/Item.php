@@ -9,6 +9,7 @@ class Item extends Model
 {
     protected $fillable = [
         'item_group_id',
+        'activity_type_id',
         'name',
         'activity_type',
         'pricing_mode',
@@ -41,6 +42,11 @@ class Item extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(ItemGroup::class, 'item_group_id');
+    }
+
+    public function activityTypeModel(): BelongsTo
+    {
+        return $this->belongsTo(ActivityType::class, 'activity_type_id');
     }
 
     public function pricingModeLabel(): string

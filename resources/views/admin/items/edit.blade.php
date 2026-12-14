@@ -9,7 +9,11 @@
             <p>{{ $item->name }}</p>
         </div>
         <div class="page-head-actions">
-            <a href="{{ route('admin.items.index') }}" class="btn">رجوع للقائمة</a>
+            @if($item->activity_type_id)
+                <a href="{{ route('admin.activities.show', $item->activity_type_id) }}" class="btn">رجوع للنشاط</a>
+            @else
+                <a href="{{ route('admin.activities.index') }}" class="btn">رجوع للمخزون</a>
+            @endif
         </div>
     </div>
 
@@ -20,7 +24,11 @@
             <div class="form-toolbar">
                 <h2>بيانات الصنف</h2>
                 <div class="form-toolbar-actions">
-                    <a href="{{ route('admin.items.index') }}" class="btn">إلغاء</a>
+                    @if($item->activity_type_id)
+                        <a href="{{ route('admin.activities.show', $item->activity_type_id) }}" class="btn">إلغاء</a>
+                    @else
+                        <a href="{{ route('admin.activities.index') }}" class="btn">إلغاء</a>
+                    @endif
                     <button type="submit" class="btn-main">حفظ</button>
                 </div>
             </div>

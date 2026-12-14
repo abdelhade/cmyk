@@ -855,17 +855,20 @@
 
                     @if (auth()->user()->hasAnyPermission('items.view', 'item_groups.view'))
                         <div class="nav-dropdown">
-                            <button type="button" class="nav-trigger {{ request()->routeIs('admin.items.*', 'admin.groups.*') ? 'active' : '' }}" data-nav-accordion aria-expanded="false">
+                            <button type="button" class="nav-trigger {{ request()->routeIs('admin.activities.*', 'admin.items.*', 'admin.groups.*') ? 'active' : '' }}" data-nav-accordion aria-expanded="false">
                                 <span>المخزون</span>
                                 <span class="nav-caret">▾</span>
                             </button>
                             <div class="dropdown-bridge">
                                 <div class="dropdown-menu">
                                     @if (auth()->user()->hasPermission('items.view'))
-                                        <a href="{{ route('admin.items.index') }}" class="dropdown-item {{ request()->routeIs('admin.items.*') ? 'active' : '' }}">الأصناف</a>
+                                        <a href="{{ route('admin.activities.index') }}" class="dropdown-item {{ request()->routeIs('admin.activities.*') ? 'active' : '' }}">الأنشطة والأصناف</a>
                                     @endif
                                     @if (auth()->user()->hasPermission('item_groups.view'))
                                         <a href="{{ route('admin.groups.index') }}" class="dropdown-item {{ request()->routeIs('admin.groups.*') ? 'active' : '' }}">المجموعات</a>
+                                    @endif
+                                    @if (auth()->user()->hasPermission('items.view'))
+                                        <a href="{{ route('admin.items.index') }}" class="dropdown-item {{ request()->routeIs('admin.items.index') ? 'active' : '' }}">كل الأصناف</a>
                                     @endif
                                 </div>
                             </div>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كشف حساب — {{ $account->name }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --subtle: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --cyan: #0284c7;
+            --emerald: #059669;
+            --rose: #e11d48;
+            --space-3: 16px;
+            --space-4: 22px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .cmyk-bar {
+            height: 5px;
+            background: linear-gradient(to left, #00aeef 0% 25%, #ec008c 25% 50%, #facc15 50% 75%, #0f172a 75% 100%);
+        }
+        .header {
+            background: #0f172a;
+            color: #fff;
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .header-brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
+        .header-label { font-size: 12px; color: #94a3b8; }
+        .print-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 9px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+        .print-btn:hover { background: rgba(255,255,255,0.18); }
+
+        .main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 24px 60px;
+        }
+        .stmt-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .stmt-title h1 { margin: 0; font-size: 22px; font-weight: 800; }
+        .stmt-title p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+        .stmt-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px 24px;
+        }
+        .stmt-meta-item p:first-child { margin: 0; font-size: 11px; color: var(--muted); font-weight: 700; }
+        .stmt-meta-item p:last-child { margin: 3px 0 0; font-weight: 800; font-size: 15px; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: var(--space-4);
+            margin-bottom: 20px;
+        }
+        .card h2 { margin: 0 0 16px; font-size: 16px; font-weight: 800; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        th { background: var(--subtle); font-weight: 800; color: var(--muted); font-size: 12px; white-space: nowrap; }
+        tr:last-child td { border-bottom: none; }
+        tfoot tr { background: var(--subtle); }
+        tfoot td { font-weight: 700; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .b-g { background: #d1fae5; color: #065f46; }
+        .b-r { background: #ffe4e6; color: #9f1239; }
+        .b-c { background: #e0f2fe; color: #0369a1; }
+
+        .footer-note {
+            margin-top: 32px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        @media print {
+            .print-btn, .header { display: none; }
+            .cmyk-bar { display: block; }
+            body { background: #fff; }
+            .main { padding: 10px; }
+            .card, .stmt-header { box-shadow: none; border: 1px solid #ddd; }
+        }
+        @media (max-width: 640px) {
+            .stmt-header { flex-direction: column; }
+            .stmt-meta { grid-template-columns: 1fr; }
+            th, td { padding: 9px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cmyk-bar"></div>
+
+<div class="header">
+    <div>
+        <div class="header-brand">CMYK</div>
+        <div class="header-label">كشف حساب — {{ $account->categoryLabel() }}</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a1 1 0 001-1v-4H8v4a1 1 0 001 1zm1-9V5a1 1 0 00-1-1H9a1 1 0 00-1 1v3h8z"/>
+        </svg>
+        طباعة / PDF
+    </button>
+</div>
+
+<div class="main">
+
+    {{-- رأس الكشف --}}
+    <div class="stmt-header">
+        <div class="stmt-title">
+            <h1>{{ $account->name }}</h1>
+            <p>
+                كود الحساب: <strong>{{ $account->code }}</strong> ·
+                التصنيف: {{ $account->categoryLabel() }} ·
+                النوع: {{ $account->typeLabel() }}
+                @if ($account->parent)
+                    · الحساب الرئيسي: {{ $account->parent->name }}
+                @endif
+            </p>
+        </div>
+        <div class="stmt-meta">
+            <div class="stmt-meta-item">
+                <p>الرصيد الحالي</p>
+                <p style="color: {{ $balance >= 0 ? 'var(--emerald)' : 'var(--rose)' }}; font-size:19px;">
+                    {{ number_format($balance, 2) }} ج.م
+                </p>
+            </div>
+            <div class="stmt-meta-item">
+                <p>الحالة</p>
+                <p>
+                    @if ($account->is_active)
+                        <span class="badge b-g">نشط</span>
+                    @else
+                        <span class="badge b-r">موقوف</span>
+                    @endif
+                </p>
+            </div>
+            <div class="stmt-meta-item">
+                <p>عدد الحركات</p>
+                <p>{{ $ledgerRows->count() }}</p>
+            </div>
+            <div class="stmt-meta-item">
+                <p>تاريخ الإصدار</p>
+                <p style="font-size:13px;">{{ $generatedAt }}</p>
+            </div>
+        </div>
+    </div>
+
+    {{-- جدول الحركات --}}
+    <div class="card">
+        <h2>تفاصيل الحركات المحاسبية</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>التاريخ</th>
+                        <th>رقم القيد</th>
+                        <th>البيان</th>
+                        <th>مرجع</th>
+                        <th>مدين</th>
+                        <th>دائن</th>
+                        <th>الرصيد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($ledgerRows as $i => $row)
+                        @php
+                            $line  = $row['line'];
+                            $entry = $row['entry'];
+                            $run   = $row['running'];
+                        @endphp
+                        <tr>
+                            <td style="color:var(--muted);font-size:12px;">{{ $i + 1 }}</td>
+                            <td style="white-space:nowrap;">{{ $entry?->entry_date }}</td>
+                            <td><code style="font-size:12px;">{{ $entry?->entry_number }}</code></td>
+                            <td>{{ $entry?->description }}</td>
+                            <td style="color:var(--muted);font-size:13px;">{{ $entry?->reference ?? '—' }}</td>
+                            <td style="color:{{ $line->debit > 0 ? 'var(--rose)' : 'var(--muted)' }}; font-weight: {{ $line->debit > 0 ? '700' : '400' }};">
+                                {{ $line->debit > 0 ? number_format($line->debit, 2) . ' ج.م' : '—' }}
+                            </td>
+                            <td style="color:{{ $line->credit > 0 ? 'var(--emerald)' : 'var(--muted)' }}; font-weight: {{ $line->credit > 0 ? '700' : '400' }};">
+                                {{ $line->credit > 0 ? number_format($line->credit, 2) . ' ج.م' : '—' }}
+                            </td>
+                            <td>
+                                <strong style="color: {{ $run >= 0 ? 'inherit' : 'var(--rose)' }}">
+                                    {{ number_format($run, 2) }} ج.م
+                                </strong>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" style="text-align:center;padding:32px;color:var(--muted);">
+                                لا توجد حركات مسجلة لهذا الحساب.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+                @if ($ledgerRows->count() > 0)
+                    <tfoot>
+                        <tr>
+                            <td colspan="5">الرصيد الختامي</td>
+                            <td colspan="3">
+                                <strong style="font-size:15px; color: {{ $balance >= 0 ? 'var(--emerald)' : 'var(--rose)' }}">
+                                    {{ number_format($balance, 2) }} ج.م
+                                </strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                @endif
+            </table>
+        </div>
+    </div>
+
+    <p class="footer-note">
+        هذا الكشف صادر تلقائياً من نظام CMYK ERP بتاريخ {{ $generatedAt }} · للاستفسار تواصل مع إدارة المطبعة
+    </p>
+
+</div>
+</body>
+</html>

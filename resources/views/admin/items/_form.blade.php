@@ -1,13 +1,27 @@
 @php
     /** @var \App\Models\Item|null $item */
     $isEdit = isset($item) && $item;
+    $activities = \App\Models\ActivityType::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+    $presetActivityId = request()->query('activity_type_id');
 @endphp
 
 <div class="form-section">
     <div class="grid-2">
         <div class="field">
+            <label for="activity_type_id">النشاط *</label>
+            <select id="activity_type_id" name="activity_type_id" class="input" required>
+                <option value="">— اختر النشاط —</option>
+                @foreach ($activities as $at)
+                    <option value="{{ $at->id }}" @selected((string) old('activity_type_id', $item->activity_type_id ?? $presetActivityId) === (string) $at->id)>
+                        {{ $at->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
             <label for="item_group_id">المجموعة *</label>
             <select id="item_group_id" name="item_group_id" class="input" required>
+                <option value="">— اختر المجموعة —</option>
                 @foreach ($groups as $g)
                     <option value="{{ $g->id }}" @selected((string) old('item_group_id', $item->item_group_id ?? '') === (string) $g->id)>
                         {{ $g->parent ? $g->parent->name.' ← ' : '' }}{{ $g->name }}
@@ -18,14 +32,6 @@
         <div class="field">
             <label for="name">اسم الصنف *</label>
             <input type="text" id="name" name="name" class="input" value="{{ old('name', $item->name ?? '') }}" required autofocus>
-        </div>
-        <div class="field">
-            <label for="activity_type">النشاط *</label>
-            <select id="activity_type" name="activity_type" class="input" required>
-                @foreach (['offset' => 'أوفست', 'screen' => 'سلك سكرين', 'signage' => 'يفط ولافتات', 'digital' => 'طباعة ديجيتال'] as $value => $label)
-                    <option value="{{ $value }}" @selected(old('activity_type', $item->activity_type ?? 'offset') === $value)>{{ $label }}</option>
-                @endforeach
-            </select>
         </div>
         <div class="field">
             <label for="pricing_mode">آلية التسعير *</label>

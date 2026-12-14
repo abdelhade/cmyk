@@ -10,7 +10,10 @@ use App\Models\JournalEntry;
 use App\Models\Supplier;
 use App\Services\AccountingService;
 use App\View\Pages\Admin\Accounts\Create as AccountCreate;
+use App\View\Pages\Admin\Accounts\Edit as AccountEdit;
 use App\View\Pages\Admin\Accounts\Index as AccountIndex;
+use App\View\Pages\Admin\Accounts\Show as AccountShow;
+use App\View\Pages\Admin\Accounts\Statement as AccountStatement;
 use App\View\Pages\Admin\Transfers\Create as TransferCreate;
 use App\View\Pages\Admin\Transfers\Index as TransferIndex;
 use App\View\Pages\Admin\Vouchers\Create as VoucherCreate;
@@ -159,6 +162,114 @@ class AccountingController extends Controller
         return redirect()
             ->route('admin.accounts.index', ['type' => $type])
             ->with('success', 'تمت إضافة الحساب تحت «'.$parent->name.'» بنجاح.');
+    }
+
+    public function show(Account $account): AccountShow
+    {
+        $account->load(['parent', 'children']);
+        [$ledgerRows, $balance] = $this->buildLedgerRows($account);
+
+        return new AccountShow(
+            account: $account,
+            type: $account->category ?? 'expense',
+            accountTypes: self::ACCOUNT_TYPES,
+            balance: $balance,
+            ledgerRows: $ledgerRows,
+        );
+    }
+
+    public function edit(Account $account, AccountingService $accounting): AccountEdit
+    {
+        $type = $account->category ?? 'expense';
+        if (! array_key_exists($type, self::ACCOUNT_TYPES)) {
+            $type = 'expense';
+        }
+
+        return new AccountEdit(
+            account: $account,
+            accountTypes: self::ACCOUNT_TYPES,
+            type: $type,
+            typeLabel: self::ACCOUNT_TYPES[$type] ?? $type,
+            categoryLabel: $this->categoryLabel($type),
+        );
+    }
+
+    public function update(Request $request, Account $account): RedirectResponse|\Illuminate\Http\JsonResponse
+    {
+        $data = $request->validate([
+            'name'      => ['required', 'string', 'max:255'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $account->update([
+            'name'      => $data['name'],
+            'is_active' => (bool) ($data['is_active'] ?? true),
+        ]);
+
+        // طلب AJAX من القائمة
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return redirect()
+            ->route('admin.accounts.show', $account)
+            ->with('success', 'تم تحديث بيانات الحساب بنجاح.');
+    }
+
+    public function generateStatementLink(Account $account): \Illuminate\Http\JsonResponse
+    {
+        $token = bin2hex(random_bytes(24)); // 48-char hex token
+        $account->update(['statement_token' => $token]);
+
+        return response()->json([
+            'url' => route('accounts.statement.public', ['token' => $token]),
+        ]);
+    }
+
+    public function statement(string $token): AccountStatement|\Illuminate\Http\Response
+    {
+        $account = Account::where('statement_token', $token)->where('is_group', false)->first();
+
+        if (! $account) {
+            abort(404, 'الرابط غير صالح أو منتهي الصلاحية.');
+        }
+
+        $account->load('parent');
+        [$ledgerRows, $balance] = $this->buildLedgerRows($account);
+
+        return new AccountStatement(
+            account: $account,
+            balance: $balance,
+            ledgerRows: $ledgerRows,
+            generatedAt: now()->format('Y-m-d H:i'),
+        );
+    }
+
+    private function buildLedgerRows(Account $account): array
+    {
+        $lines = $account->journalLines()
+            ->with('journalEntry')
+            ->join('journal_entries', 'journal_entry_lines.journal_entry_id', '=', 'journal_entries.id')
+            ->orderBy('journal_entries.entry_date')
+            ->orderBy('journal_entries.id')
+            ->select('journal_entry_lines.*')
+            ->get();
+
+        $running = 0.0;
+        $isDebitNormal = $account->isDebitNormal();
+        $ledgerRows = $lines->map(function ($line) use (&$running, $isDebitNormal) {
+            $debit  = (float) $line->debit;
+            $credit = (float) $line->credit;
+            $running += $isDebitNormal ? ($debit - $credit) : ($credit - $debit);
+
+            return [
+                'line'    => $line,
+                'entry'   => $line->journalEntry,
+                'running' => round($running, 2),
+            ];
+        });
+
+        return [$ledgerRows, $account->balance()];
     }
 
     public function vouchersIndex(Request $request): VoucherIndex

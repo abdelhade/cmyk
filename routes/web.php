@@ -20,6 +20,9 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
+// كشف الحساب — رابط مستقل قابل للمشاركة (بدون دخول)
+Route::get('/statement/{token}', [AccountingController::class, 'statement'])->name('accounts.statement.public');
+
 foreach (['prd', 'srs', 'workflow'] as $doc) {
     Route::get("/{$doc}", fn () => response()->file(public_path("{$doc}.html")));
 }
@@ -49,12 +52,16 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
     });
 
     // الحسابات
-    Route::middleware('permission:accounts.view')->group(function () {
-        Route::get('/accounts', [AccountingController::class, 'index'])->name('accounts.index');
-    });
     Route::middleware('permission:accounts.create')->group(function () {
         Route::get('/accounts/create', [AccountingController::class, 'create'])->name('accounts.create');
         Route::post('/accounts', [AccountingController::class, 'storeAccount'])->name('accounts.store');
+        Route::get('/accounts/{account}/edit', [AccountingController::class, 'edit'])->name('accounts.edit');
+        Route::put('/accounts/{account}', [AccountingController::class, 'update'])->name('accounts.update');
+        Route::post('/accounts/{account}/statement-link', [AccountingController::class, 'generateStatementLink'])->name('accounts.statement.link');
+    });
+    Route::middleware('permission:accounts.view')->group(function () {
+        Route::get('/accounts', [AccountingController::class, 'index'])->name('accounts.index');
+        Route::get('/accounts/{account}', [AccountingController::class, 'show'])->name('accounts.show');
     });
 
     // فئات العملاء
@@ -89,6 +96,14 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
         Route::get('/item-groups/{itemGroup}/edit', [CatalogController::class, 'editGroup'])->name('groups.edit');
         Route::put('/item-groups/{itemGroup}', [CatalogController::class, 'updateGroup'])->name('groups.update');
     });
+
+    // المخزون — أنشطة (الصفحة الرئيسية الجديدة)
+    Route::get('/activities', [CatalogController::class, 'activitiesIndex'])->middleware('permission:items.view')->name('activities.index');
+    Route::get('/activities/create', [CatalogController::class, 'activityCreate'])->middleware('permission:items.create')->name('activities.create');
+    Route::post('/activities', [CatalogController::class, 'activityStore'])->middleware('permission:items.create')->name('activities.store');
+    Route::get('/activities/{activity}/edit', [CatalogController::class, 'activityEdit'])->middleware('permission:items.create')->name('activities.edit');
+    Route::put('/activities/{activity}', [CatalogController::class, 'activityUpdate'])->middleware('permission:items.create')->name('activities.update');
+    Route::get('/activities/{activity}', [CatalogController::class, 'activityShow'])->middleware('permission:items.view')->name('activities.show');
 
     // أوامر الشراء
     Route::middleware('permission:purchase_orders.view')->group(function () {
