@@ -48,7 +48,7 @@ class OrderWorkflowService
         ], fn ($v) => $v !== null && $v !== '');
 
         return DB::transaction(function () use ($customer, $creator, $item, $data, $quantity, $widthM, $heightM, $pricing, $estimatedPrice, $attributes, $filePath, $fileName, $initialStage) {
-            $nextNumber = 'ORD-'.(2085 + (int) Order::max('id') + 1);
+            $nextNumber = app(SequenceService::class)->nextOrderNumber();
 
             $order = Order::create([
                 'order_number' => $nextNumber,
@@ -84,12 +84,13 @@ class OrderWorkflowService
             return $order;
         });
     }
+
     /**
      * Validate Business Rule: Stage 4 -> 5 Financial Gate.
      *
      * @return array{allowed: bool, reason: string|null}
      */
-    public function canEnterProduction(Order $order): array
+    public function canEnterProduction(Order $order, ?float $knownCustomerBalance = null): array
     {
         if ($order->credit_exception) {
             return ['allowed' => true, 'reason' => null];
@@ -113,7 +114,8 @@ class OrderWorkflowService
 
         $customer = $order->customer;
         $orderBalanceAfterDeposit = max(0, $order->effectiveTotal() - (float) $order->down_payment_paid);
-        $projectedBalance = $customer->currentBalance() + $orderBalanceAfterDeposit;
+        $currentBalance = $knownCustomerBalance ?? $customer->currentBalance();
+        $projectedBalance = $currentBalance + $orderBalanceAfterDeposit;
 
         if ($projectedBalance > (float) $customer->credit_limit) {
             return [
@@ -235,7 +237,7 @@ class OrderWorkflowService
 
     protected function issueInvoice(Order $order): void
     {
-        $invoiceNumber = 'INV-'.date('Y').'-'.str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
+        $invoiceNumber = app(SequenceService::class)->nextInvoiceNumber();
         $amount = $order->effectiveTotal();
 
         $order->update([
@@ -285,7 +287,7 @@ class OrderWorkflowService
             ],
             9 => [
                 'title' => "تم إصدار فاتورة المبيعات — {$order->invoice_number}",
-                'message' => "تم إصدار الفاتورة رقم {$order->invoice_number} بمبلغ ".number_format($order->effectiveTotal(), 2)." ج.م وترحيلها لكشف حسابك.",
+                'message' => "تم إصدار الفاتورة رقم {$order->invoice_number} بمبلغ ".number_format($order->effectiveTotal(), 2).' ج.م وترحيلها لكشف حسابك.',
             ],
             default => null,
         };

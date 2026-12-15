@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    private const SORTABLE = ['name', 'username', 'created_at'];
+    private const SORTABLE = ['name', 'username', 'role', 'created_at'];
 
     public function index(Request $request): Index
     {
@@ -43,7 +43,8 @@ class UserController extends Controller
             })
             ->orderBy($sort, $dir)
             ->orderBy('id')
-            ->get();
+            ->paginate(30)
+            ->withQueryString();
 
         return new Index(
             users: $users,
@@ -69,7 +70,7 @@ class UserController extends Controller
             'name' => $data['name'],
             'username' => $data['username'],
             'email' => $data['email'],
-            'role' => 'staff',
+            'role' => $data['role'] ?? 'staff',
             'permissions' => $data['permissions'],
             'password' => Hash::make($data['password']),
             'is_active' => $request->boolean('is_active', true),
@@ -101,10 +102,15 @@ class UserController extends Controller
             return back()->with('error', 'لا يمكنك إزالة صلاحية عرض المستخدمين عن حسابك الحالي.')->withInput();
         }
 
+        if ($user->id === $request->user()->id && $user->isAdmin() && ($data['role'] ?? $user->role) !== 'admin') {
+            return back()->with('error', 'لا يمكنك تغيير دورك الإداري عن حسابك الحالي.')->withInput();
+        }
+
         $user->fill([
             'name' => $data['name'],
             'username' => $data['username'],
             'email' => $data['email'],
+            'role' => $data['role'] ?? $user->role,
             'permissions' => $data['permissions'],
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -157,6 +163,7 @@ class UserController extends Controller
                 Rule::unique('users', 'email')->ignore($user?->id),
             ],
             'password' => [$user ? 'nullable' : 'required', 'string', 'min:6'],
+            'role' => ['nullable', 'string', Rule::in(User::STAFF_ROLES)],
             'is_active' => ['nullable', 'boolean'],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', Rule::in($allowed)],

@@ -32,7 +32,7 @@
             <label for="activity_type">النشاط</label>
             <select id="activity_type" name="activity_type" class="input">
                 <option value="">الكل</option>
-                @foreach (['offset' => 'أوفست', 'screen' => 'سكرين', 'signage' => 'يفط', 'digital' => 'ديجيتال'] as $value => $label)
+                @foreach ($activities as $value => $label)
                     <option value="{{ $value }}" @selected($filters['activity_type'] === $value)>{{ $label }}</option>
                 @endforeach
             </select>

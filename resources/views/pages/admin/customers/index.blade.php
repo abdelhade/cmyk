@@ -45,7 +45,7 @@
     </form>
 
     <div class="card" style="padding-top: var(--space-3); padding-bottom: var(--space-2);">
-        <h3 style="margin:0 0 var(--space-3);">القائمة ({{ $customers->count() }})</h3>
+        <h3 style="margin:0 0 var(--space-3);">القائمة ({{ $customers->total() }})</h3>
         <div class="table-wrap">
             <table class="data-table">
                 <thead>
@@ -95,5 +95,6 @@
                 </tbody>
             </table>
         </div>
+        <div style="margin-top:var(--space-3);">{{ $customers->links() }}</div>
     </div>
 @endsection

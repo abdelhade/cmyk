@@ -46,10 +46,9 @@
                 <div class="field">
                     <label>النشاط *</label>
                     <select name="activity_type" class="input" required>
-                        <option value="offset">أوفست</option>
-                        <option value="screen">سلك سكرين</option>
-                        <option value="signage">يفط ولافتات</option>
-                        <option value="digital">طباعة ديجيتال</option>
+                        @foreach ($activities as $slug => $label)
+                            <option value="{{ $slug }}" @selected(old('activity_type') === $slug)>{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="field">

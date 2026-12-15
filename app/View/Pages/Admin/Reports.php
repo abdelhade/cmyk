@@ -20,6 +20,7 @@ class Reports extends Page
      * @param  Collection<int, Account>  $leafAccounts
      * @param  Collection<int|string, array{stage: int, name: string, count: int, total: float}>  $stageBreakdown
      * @param  array{q: string}  $filters
+     * @param  array<int, float>  $accountBalances
      */
     public function __construct(
         public Collection $leafAccounts,
@@ -33,11 +34,12 @@ class Reports extends Page
         public float $outsourceTotal,
         public float $avgWastage,
         public array $filters,
+        array $accountBalances = [],
     ) {
         $rows = [];
 
         foreach ($leafAccounts as $account) {
-            $bal = $account->balance();
+            $bal = $accountBalances[$account->id] ?? $account->balance();
             $isDebit = ($account->isDebitNormal() && $bal >= 0) || (! $account->isDebitNormal() && $bal < 0);
             $absBal = abs($bal);
 

@@ -35,7 +35,7 @@
     </form>
 
     <div class="card" style="padding-top: var(--space-3); padding-bottom: var(--space-2);">
-        <h3 style="margin:0 0 var(--space-3);">القائمة ({{ $suppliers->count() }})</h3>
+        <h3 style="margin:0 0 var(--space-3);">القائمة ({{ $suppliers->total() }})</h3>
         <div class="table-wrap">
             <table class="data-table">
                 <thead>
@@ -59,7 +59,7 @@
                             <td data-label="المورد"><a href="{{ route('admin.suppliers.edit', $sup) }}" class="row-link">{{ $sup->name }}</a></td>
                             <td data-label="النوع"><span class="badge {{ $sup->type === 'outsource' ? 'b-m' : 'b-c' }}">{{ $sup->typeLabel() }}</span></td>
                             <td data-label="التخصص">{{ $sup->specialty ?? '—' }}</td>
-                            <td data-label="الرصيد المستحق"><strong>{{ number_format($sup->currentBalance(), 2) }} ج.م</strong></td>
+                            <td data-label="الرصيد المستحق"><strong>{{ number_format($balances[$sup->id] ?? 0, 2) }} ج.م</strong></td>
                             <td class="td-actions" data-label=""><a href="{{ route('admin.suppliers.edit', $sup) }}" class="btn">تعديل</a></td>
                         </tr>
                     @empty
@@ -68,5 +68,6 @@
                 </tbody>
             </table>
         </div>
+        <div style="margin-top:var(--space-3);">{{ $suppliers->links() }}</div>
     </div>
 @endsection

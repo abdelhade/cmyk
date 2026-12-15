@@ -24,15 +24,15 @@
                 <div class="grid-2">
                     <div class="field">
                         <label for="company_name">اسم الشركة / المطبعة</label>
-                        <input type="text" id="company_name" name="company_name" class="input" value="{{ old('company_name', $settings['app_name']) }}">
+                        <input type="text" id="company_name" name="company_name" class="input" value="{{ old('company_name', $settings['company_name'] ?? $settings['app_name']) }}">
                     </div>
                     <div class="field">
                         <label for="company_phone">الهاتف</label>
-                        <input type="text" id="company_phone" name="company_phone" class="input" value="{{ old('company_phone') }}">
+                        <input type="text" id="company_phone" name="company_phone" class="input" value="{{ old('company_phone', $settings['company_phone'] ?? '') }}">
                     </div>
                     <div class="field" style="grid-column:1/-1;">
                         <label for="company_address">العنوان</label>
-                        <input type="text" id="company_address" name="company_address" class="input" value="{{ old('company_address') }}">
+                        <input type="text" id="company_address" name="company_address" class="input" value="{{ old('company_address', $settings['company_address'] ?? '') }}">
                     </div>
                 </div>
             </div>

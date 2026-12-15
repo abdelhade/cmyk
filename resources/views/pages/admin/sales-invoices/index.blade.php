@@ -36,7 +36,10 @@
                             <td data-label="العميل">{{ $order->customer?->name ?? '—' }}</td>
                             <td data-label="العنوان">{{ $order->title }}</td>
                             <td data-label="الإجمالي"><strong>{{ number_format($order->effectiveTotal(), 2) }} ج.م</strong></td>
-                            <td class="td-actions" data-label=""><a href="{{ route('admin.orders.show', $order) }}" class="btn">عرض</a></td>
+                            <td class="td-actions" data-label="">
+                                <a href="{{ route('admin.orders.invoice-print', $order) }}" class="btn btn-primary" target="_blank">طباعة</a>
+                                <a href="{{ route('admin.orders.show', $order) }}" class="btn">عرض</a>
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted);">لا توجد فواتير بيع.</td></tr>

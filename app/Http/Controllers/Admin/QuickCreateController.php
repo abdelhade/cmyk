@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Account;
+use App\Models\ActivityType;
 use App\Models\Customer;
 use App\Models\CustomerCategory;
 use App\Models\Item;
@@ -220,13 +220,16 @@ class QuickCreateController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'item_group_id' => ['required', 'exists:item_groups,id'],
             'base_price' => ['required', 'numeric', 'min:0'],
-            'activity_type' => ['nullable', 'in:offset,screen,signage,digital'],
+            'activity_type' => ['nullable', Rule::in(ActivityType::allowedOrderSlugs())],
         ]);
 
-        $activity = $data['activity_type'] ?? 'offset';
+        $group = ItemGroup::find($data['item_group_id']);
+        $activity = $data['activity_type'] ?? $group?->activity_type ?? 'offset';
+        $activityTypeId = ActivityType::where('slug', $activity)->value('id') ?? $group?->activity_type_id;
 
         $item = Item::create([
             'item_group_id' => $data['item_group_id'],
+            'activity_type_id' => $activityTypeId,
             'name' => $data['name'],
             'activity_type' => $activity,
             'pricing_mode' => 'fixed',

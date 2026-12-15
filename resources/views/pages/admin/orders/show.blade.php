@@ -20,6 +20,10 @@
                 </p>
             </div>
             <div class="page-head-actions">
+                <a href="{{ route('admin.orders.job-ticket', $order) }}" class="btn" target="_blank">طباعة أمر الشغل</a>
+                @if ($isInvoiced())
+                    <a href="{{ route('admin.orders.invoice-print', $order) }}" class="btn btn-primary" target="_blank">طباعة الفاتورة</a>
+                @endif
                 <a href="{{ route('admin.orders.index') }}" class="btn">قائمة الطلبات</a>
                 <a href="{{ route('admin.kanban') }}" class="btn">لوحة Kanban</a>
                 <a href="{{ route('portal.lookup') }}" class="btn" target="_blank">بوابة المتابعة</a>
@@ -111,6 +115,14 @@
                 <p>{{ $outsourceSummary() }}</p>
             </button>
 
+            <button type="button" class="card order-section-tile" data-order-modal="materials">
+                <div class="order-section-tile-head">
+                    <strong>خامات التشغيل والتكلفة</strong>
+                    <span class="btn">فتح</span>
+                </div>
+                <p>{{ $materialsSummary() }}</p>
+            </button>
+
             <button type="button" class="card order-section-tile" data-order-modal="changes">
                 <div class="order-section-tile-head">
                     <strong>أوامر التغيير</strong>
@@ -137,31 +149,42 @@
                 <h2>التسعير والهالك</h2>
                 <button type="button" class="btn" data-order-modal-close>إغلاق</button>
             </div>
+            @if ($isInvoiced())
+                <div class="alert alert-warn" style="margin-bottom: var(--space-3);">
+                    تم إصدار فاتورة المبيعات — التسعير مقفول بالكامل ولا يمكن تعديله.
+                </div>
+            @elseif ($isPriceLocked())
+                <div class="alert alert-warn" style="margin-bottom: var(--space-3);">
+                    السعر الأساسي مقفول بعد دخول التشغيل؛ أي تكلفة إضافية تُضاف عبر أوامر التغيير.
+                </div>
+            @endif
             <form method="POST" action="{{ route('admin.orders.pricing', $order) }}">
                 @csrf
                 <div class="grid-2">
                     <div class="field">
                         <label>السعر النهائي (ج.م)</label>
-                        <input type="number" step="0.01" name="final_price" class="input" value="{{ $order->final_price }}">
+                        <input type="number" step="0.01" name="final_price" class="input" value="{{ $order->final_price }}" @readonly($isPriceLocked())>
                     </div>
                     <div class="field">
                         <label>الدفعة المقدمة المطلوبة</label>
-                        <input type="number" step="0.01" name="required_down_payment" class="input" value="{{ $order->required_down_payment }}">
+                        <input type="number" step="0.01" name="required_down_payment" class="input" value="{{ $order->required_down_payment }}" @readonly($isInvoiced())>
                     </div>
                     <div class="field">
                         <label>نسبة الهالك (%)</label>
-                        <input type="number" step="0.01" name="wastage_percent" class="input" value="{{ $order->wastage_percent }}">
+                        <input type="number" step="0.01" name="wastage_percent" class="input" value="{{ $order->wastage_percent }}" @readonly($isInvoiced())>
                     </div>
                     <div class="field">
                         <label>عنوان التسليم / التركيب</label>
-                        <input type="text" name="delivery_address" class="input" value="{{ $order->delivery_address }}">
+                        <input type="text" name="delivery_address" class="input" value="{{ $order->delivery_address }}" @readonly($isInvoiced())>
                     </div>
                 </div>
                 <div class="form-toolbar">
                     <div></div>
                     <div class="form-toolbar-actions">
-                        <button type="button" class="btn" data-order-modal-close>إلغاء</button>
-                        <button type="submit" class="btn-main">حفظ التسعير</button>
+                        <button type="button" class="btn" data-order-modal-close>إغلاق</button>
+                        @if (! $isInvoiced())
+                            <button type="submit" class="btn-main">حفظ التسعير</button>
+                        @endif
                     </div>
                 </div>
             </form>
@@ -317,6 +340,80 @@
         </div>
     </div>
 
+    {{-- مودال خامات التشغيل والتكلفة --}}
+    <div class="cmyk-modal" id="orderModal-materials" hidden>
+        <div class="cmyk-modal-backdrop" data-order-modal-close></div>
+        <div class="cmyk-modal-panel" role="dialog" aria-modal="true">
+            <div class="cmyk-modal-head">
+                <h2>خامات التشغيل وتكلفة الأوردر</h2>
+                <button type="button" class="btn" data-order-modal-close>إغلاق</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:var(--space-3); padding:10px 12px; background:var(--subtle); border:1px solid var(--border); border-radius:9px; font-size:12.5px;">
+                <div><span style="color:var(--muted); display:block;">قيمة الأوردر</span><strong>{{ number_format($order->effectiveTotal(), 2) }} ج.م</strong></div>
+                <div><span style="color:var(--muted); display:block;">خامات المخزون</span><strong>{{ number_format($order->materialCostTotal(), 2) }} ج.م</strong></div>
+                <div><span style="color:var(--muted); display:block;">التشغيل الخارجي</span><strong>{{ number_format($order->outsourceCostTotal(), 2) }} ج.م</strong></div>
+                <div><span style="color:var(--muted); display:block;">صافي الربح التقديري</span><strong style="color:{{ $order->estimatedProfit() >= 0 ? 'var(--emerald)' : 'var(--rose)' }};">{{ number_format($order->estimatedProfit(), 2) }} ج.م</strong></div>
+            </div>
+
+            @if (! $isInvoiced())
+                <form method="POST" action="{{ route('admin.orders.materials', $order) }}">
+                    @csrf
+                    <div class="grid-2">
+                        <div class="field" style="grid-column: 1 / -1;">
+                            <label>الصنف / الخامة *</label>
+                            <select name="item_id" class="input" required>
+                                @foreach ($stockItems as $stockItem)
+                                    <option value="{{ $stockItem->id }}">{{ $stockItem->name }} (متاح: {{ number_format((float) $stockItem->stock_qty, 3) }} · سعر: {{ number_format((float) $stockItem->base_price, 2) }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>الكمية المصروفة *</label>
+                            <input type="number" step="0.001" min="0.001" name="quantity" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label>تكلفة الوحدة (اختياري)</label>
+                            <input type="number" step="0.01" min="0" name="unit_cost" class="input" placeholder="تلقائي من سعر الصنف">
+                        </div>
+                        <div class="field" style="grid-column: 1 / -1;">
+                            <label>ملاحظات</label>
+                            <input type="text" name="notes" class="input" placeholder="مثال: تشغيل ماكينة 4 لون">
+                        </div>
+                    </div>
+                    <div class="form-toolbar">
+                        <div></div>
+                        <div class="form-toolbar-actions">
+                            <button type="button" class="btn" data-order-modal-close>إلغاء</button>
+                            <button type="submit" class="btn-main">صرف وخصم من المخزون</button>
+                        </div>
+                    </div>
+                </form>
+            @endif
+
+            @if ($order->materialIssues->count())
+                <div class="table-wrap" style="margin-top: var(--space-3);">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>الصنف</th><th>الكمية</th><th>تكلفة الوحدة</th><th>الإجمالي</th><th>المسؤول</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($order->materialIssues as $issue)
+                                <tr>
+                                    <td data-label="الصنف">{{ $issue->item?->name ?? '—' }}</td>
+                                    <td data-label="الكمية">{{ number_format((float) $issue->quantity, 3) }}</td>
+                                    <td data-label="تكلفة الوحدة">{{ number_format((float) $issue->unit_cost, 2) }} ج.م</td>
+                                    <td data-label="الإجمالي"><strong>{{ number_format((float) $issue->total_cost, 2) }} ج.م</strong></td>
+                                    <td data-label="المسؤول">{{ $issue->user?->name ?? 'النظام' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
+
     {{-- مودال أوامر التغيير --}}
     <div class="cmyk-modal" id="orderModal-changes" hidden>
         <div class="cmyk-modal-backdrop" data-order-modal-close></div>
@@ -332,7 +429,7 @@
                         {{ $changeRequestStatusLabel($cr->status) }}
                         · تكلفة إضافية: {{ number_format($cr->extra_cost, 2) }} ج.م
                     </div>
-                    @if ($cr->status === 'pending')
+                    @if ($cr->status === 'pending' && ! $isInvoiced())
                         <form method="POST" action="{{ route('admin.orders.change-requests.handle', [$order, $cr]) }}" style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
                             @csrf
                             <input type="number" step="0.01" name="extra_cost" class="input" style="max-width:150px;" placeholder="التكلفة" required>

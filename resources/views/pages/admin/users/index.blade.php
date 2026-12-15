@@ -38,7 +38,7 @@
 
     <div class="card" style="padding-top: var(--space-3); padding-bottom: var(--space-2);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:var(--space-3);flex-wrap:wrap;">
-            <h3 style="margin:0;">القائمة ({{ $users->count() }})</h3>
+            <h3 style="margin:0;">القائمة ({{ $users->total() }})</h3>
         </div>
 
         <div class="table-wrap">
@@ -50,6 +50,9 @@
                         </th>
                         <th class="{{ $isSorted('username') ? 'is-sorted' : '' }}">
                             <a href="{{ $sortUrl('username') }}">اسم المستخدم <span class="sort-ind">{{ $sortIndicator('username') }}</span></a>
+                        </th>
+                        <th class="{{ $isSorted('role') ? 'is-sorted' : '' }}">
+                            <a href="{{ $sortUrl('role') }}">الدور <span class="sort-ind">{{ $sortIndicator('role') }}</span></a>
                         </th>
                         <th></th>
                     </tr>
@@ -65,6 +68,7 @@
                                 @endif
                             </td>
                             <td data-label="اسم المستخدم"><code>{{ $user->username }}</code></td>
+                            <td data-label="الدور"><span class="badge b-c">{{ $user->roleLabel() }}</span></td>
                             <td class="td-actions" data-label="">
                                 @if (auth()->user()->hasPermission('users.create'))
                                     <a href="{{ route('admin.users.edit', $user) }}" class="btn">تعديل</a>
@@ -80,11 +84,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" style="text-align:center;padding:28px;color:var(--muted);">لا توجد نتائج مطابقة.</td>
+                            <td colspan="4" style="text-align:center;padding:28px;color:var(--muted);">لا توجد نتائج مطابقة.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+        <div style="margin-top:var(--space-3);">{{ $users->links() }}</div>
     </div>
 @endsection

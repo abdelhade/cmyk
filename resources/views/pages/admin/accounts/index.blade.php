@@ -43,7 +43,7 @@
     </form>
 
     <div class="card" style="padding-top: var(--space-3); padding-bottom: var(--space-2);">
-        <h3 style="margin:0 0 var(--space-3);">القائمة ({{ $accounts->count() }})</h3>
+        <h3 style="margin:0 0 var(--space-3);">القائمة ({{ $accounts->total() }})</h3>
         <div class="table-wrap">
             <table class="data-table">
                 <thead>
@@ -61,13 +61,14 @@
                 </thead>
                 <tbody>
                     @forelse ($accounts as $acc)
+                        @php $accBalance = $accountBalance($acc); @endphp
                         <tr>
                             <td data-label="الكود"><code>{{ $acc->code }}</code></td>
                             <td data-label="اسم الحساب">{{ $acc->name }}</td>
                             <td data-label="التصنيف"><span class="badge b-c">{{ $acc->categoryLabel() }}</span></td>
                             <td data-label="الرصيد">
-                                <strong style="color: {{ $acc->balance() >= 0 ? 'inherit' : 'var(--rose)' }}">
-                                    {{ number_format($acc->balance(), 2) }} ج.م
+                                <strong style="color: {{ $accBalance >= 0 ? 'inherit' : 'var(--rose)' }}">
+                                    {{ number_format($accBalance, 2) }} ج.م
                                 </strong>
                             </td>
                             <td data-label="إجراءات">
@@ -82,8 +83,8 @@
                                         data-category="{{ $acc->categoryLabel() }}"
                                         data-type="{{ $acc->typeLabel() }}"
                                         data-parent="{{ $acc->parent ? $acc->parent->code . ' — ' . $acc->parent->name : '' }}"
-                                        data-balance="{{ number_format($acc->balance(), 2) }}"
-                                        data-balance-raw="{{ $acc->balance() }}"
+                                        data-balance="{{ number_format($accBalance, 2) }}"
+                                        data-balance-raw="{{ $accBalance }}"
                                         data-active="{{ $acc->is_active ? '1' : '0' }}"
                                         data-system="{{ $acc->is_system ? '1' : '0' }}"
                                         data-show-url="{{ route('admin.accounts.show', $acc) }}"
@@ -109,8 +110,8 @@
                                             data-code="{{ $acc->code }}"
                                             data-name="{{ $acc->name }}"
                                             data-category="{{ $acc->categoryLabel() }}"
-                                            data-balance="{{ number_format($acc->balance(), 2) }}"
-                                            data-balance-raw="{{ $acc->balance() }}"
+                                            data-balance="{{ number_format($accBalance, 2) }}"
+                                            data-balance-raw="{{ $accBalance }}"
                                             data-active="{{ $acc->is_active ? '1' : '0' }}"
                                             data-system="{{ $acc->is_system ? '1' : '0' }}"
                                             data-update-url="{{ route('admin.accounts.update', $acc) }}"
@@ -127,6 +128,7 @@
                 </tbody>
             </table>
         </div>
+        <div style="margin-top:var(--space-3);">{{ $accounts->links() }}</div>
     </div>
 
 

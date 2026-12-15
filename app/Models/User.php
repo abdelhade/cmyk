@@ -100,17 +100,19 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public const ROLE_LABELS = [
+        'admin' => 'مدير النظام',
+        'staff' => 'موظف',
+        'sales' => 'المبيعات',
+        'design' => 'التصميم وما قبل الطباعة',
+        'production' => 'الإنتاج والتشغيل',
+        'inventory' => 'المخازن والمشتريات',
+        'accounting' => 'الحسابات',
+        'customer' => 'عميل',
+    ];
+
     public function roleLabel(): string
     {
-        return match ($this->role) {
-            'admin' => 'مدير النظام',
-            'staff' => 'موظف',
-            'sales' => 'موظف',
-            'design' => 'موظف',
-            'production' => 'موظف',
-            'inventory' => 'موظف',
-            'accounting' => 'موظف',
-            default => 'عميل',
-        };
+        return self::ROLE_LABELS[$this->role] ?? 'عميل';
     }
 }

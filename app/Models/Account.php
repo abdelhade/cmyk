@@ -65,6 +65,43 @@ class Account extends Model
         return round($this->isDebitNormal() ? ($debit - $credit) : ($credit - $debit), 2);
     }
 
+    /**
+     * Compute balances for multiple leaf accounts in a single aggregated query.
+     *
+     * @param  iterable<int, self>  $accounts
+     * @return array<int, float>
+     */
+    public static function balancesFor(iterable $accounts): array
+    {
+        $leafAccounts = [];
+        foreach ($accounts as $account) {
+            if (! $account->is_group) {
+                $leafAccounts[$account->id] = $account;
+            }
+        }
+
+        if ($leafAccounts === []) {
+            return [];
+        }
+
+        $rows = JournalEntryLine::query()
+            ->whereIn('account_id', array_keys($leafAccounts))
+            ->selectRaw('account_id, COALESCE(SUM(debit), 0) as total_debit, COALESCE(SUM(credit), 0) as total_credit')
+            ->groupBy('account_id')
+            ->get()
+            ->keyBy('account_id');
+
+        $balances = [];
+        foreach ($leafAccounts as $id => $account) {
+            $row = $rows->get($id);
+            $debit = (float) ($row->total_debit ?? 0);
+            $credit = (float) ($row->total_credit ?? 0);
+            $balances[$id] = round($account->isDebitNormal() ? ($debit - $credit) : ($credit - $debit), 2);
+        }
+
+        return $balances;
+    }
+
     public function typeLabel(): string
     {
         return match ($this->type) {

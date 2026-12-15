@@ -4,26 +4,32 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Account;
+use App\Models\ActivityType;
 use App\Models\Customer;
 use App\Models\CustomerLedgerEntry;
 use App\Models\Item;
 use App\Models\Order;
 use App\Models\OrderChangeRequest;
+use App\Models\OrderMaterialIssue;
 use App\Models\OrderStageLog;
 use App\Models\OutsourceJob;
 use App\Models\Supplier;
 use App\Models\SupplierLedgerEntry;
 use App\Services\AccountingService;
 use App\Services\OrderWorkflowService;
+use App\Services\SequenceService;
 use App\View\Pages\Admin\Kanban;
 use App\View\Pages\Admin\Orders\Create;
 use App\View\Pages\Admin\Orders\Index;
+use App\View\Pages\Admin\Orders\InvoicePrint;
+use App\View\Pages\Admin\Orders\JobTicket;
 use App\View\Pages\Admin\Orders\Show;
 use App\View\Pages\Admin\SalesInvoices\Index as SalesInvoicesIndex;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
 class OrderController extends Controller
@@ -89,15 +95,31 @@ class OrderController extends Controller
 
     public function kanban(OrderWorkflowService $workflow): Kanban
     {
-        $orders = Order::with(['customer', 'item', 'outsourceJobs.supplier'])->latest()->get();
+        $relations = ['customer', 'item', 'outsourceJobs.supplier', 'changeRequests'];
+
+        $activeOrders = Order::with($relations)
+            ->where('stage', '<', 9)
+            ->latest()
+            ->get();
+
+        $recentCompleted = Order::with($relations)
+            ->where('stage', 9)
+            ->latest()
+            ->limit(25)
+            ->get();
+
+        $orders = $activeOrders->concat($recentCompleted);
+
+        $gateCandidates = $orders->filter(
+            fn (Order $o) => (int) $o->stage === 4 && $o->proof_status === 'approved' && ! $o->credit_exception
+        );
+        $customerBalances = Customer::balancesForIds($gateCandidates->pluck('customer_id')->all());
 
         $blockedReasons = [];
-        foreach ($orders as $order) {
-            if ((int) $order->stage === 4 && $order->proof_status === 'approved') {
-                $gate = $workflow->canEnterProduction($order);
-                if (! $gate['allowed']) {
-                    $blockedReasons[$order->id] = $gate['reason'];
-                }
+        foreach ($gateCandidates as $order) {
+            $gate = $workflow->canEnterProduction($order, $customerBalances[$order->customer_id] ?? 0.0);
+            if (! $gate['allowed']) {
+                $blockedReasons[$order->id] = $gate['reason'];
             }
         }
 
@@ -115,7 +137,11 @@ class OrderController extends Controller
         $customers = Customer::orderBy('name')->get();
         $items = Item::where('is_active', true)->orderBy('activity_type')->get();
 
-        return new Create(customers: $customers, items: $items);
+        return new Create(
+            customers: $customers,
+            items: $items,
+            activities: ActivityType::orderSlugMap(),
+        );
     }
 
     public function store(Request $request, OrderWorkflowService $workflow): RedirectResponse
@@ -124,7 +150,7 @@ class OrderController extends Controller
             'customer_id' => ['required', 'exists:customers,id'],
             'item_id' => ['nullable', 'exists:items,id'],
             'title' => ['required', 'string', 'max:255'],
-            'activity_type' => ['required', 'in:offset,screen,signage,digital'],
+            'activity_type' => ['required', Rule::in(ActivityType::allowedOrderSlugs())],
             'quantity' => ['required', 'integer', 'min:1'],
             'width_m' => ['nullable', 'numeric', 'min:0.01'],
             'height_m' => ['nullable', 'numeric', 'min:0.01'],
@@ -134,8 +160,10 @@ class OrderController extends Controller
             'weight' => ['nullable', 'string', 'max:100'],
             'colors_or_lighting' => ['nullable', 'string', 'max:255'],
             'finishing' => ['nullable', 'string', 'max:255'],
+            'specs_summary' => ['nullable', 'string', 'max:500'],
+            'delivery_address' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
-            'design_file' => ['nullable', 'file', 'max:524288'],
+            'design_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf,ai,eps,svg,psd,zip', 'max:102400'],
         ]);
 
         $customer = Customer::findOrFail($validated['customer_id']);
@@ -148,10 +176,19 @@ class OrderController extends Controller
 
     public function show(Order $order, OrderWorkflowService $workflow): Show
     {
-        $order->load(['customer', 'item', 'stageLogs.user', 'changeRequests.requester', 'outsourceJobs.supplier']);
+        $order->load([
+            'customer',
+            'item',
+            'stageLogs.user',
+            'changeRequests.requester',
+            'outsourceJobs.supplier',
+            'materialIssues.item',
+            'materialIssues.user',
+        ]);
         $gate = $workflow->canEnterProduction($order);
         $outsourceSuppliers = Supplier::where('type', 'outsource')->orderBy('name')->get();
         $cashAccounts = Account::whereIn('category', ['cashbox', 'bank'])->where('is_group', false)->orderBy('code')->get();
+        $stockItems = Item::query()->where('is_active', true)->orderBy('name')->get();
         $customerBalance = $order->customer->currentBalance();
 
         return new Show(
@@ -160,17 +197,42 @@ class OrderController extends Controller
             outsourceSuppliers: $outsourceSuppliers,
             cashAccounts: $cashAccounts,
             customerBalance: $customerBalance,
+            stockItems: $stockItems,
         );
+    }
+
+    public function jobTicket(Order $order): JobTicket
+    {
+        $order->load(['customer', 'item', 'outsourceJobs.supplier', 'materialIssues.item']);
+
+        return new JobTicket(order: $order);
+    }
+
+    public function invoicePrint(Order $order): InvoicePrint
+    {
+        abort_if($order->invoiced_at === null, 404, 'لم يتم إصدار فاتورة مبيعات لهذا الطلب بعد.');
+
+        $order->load(['customer', 'item', 'changeRequests']);
+
+        return new InvoicePrint(order: $order);
     }
 
     public function updatePricing(Request $request, Order $order): RedirectResponse
     {
+        if ($order->invoiced_at !== null) {
+            return back()->with('error', 'لا يمكن تعديل التسعير بعد إصدار الفاتورة.');
+        }
+
         $data = $request->validate([
             'final_price' => ['required', 'numeric', 'min:0'],
             'required_down_payment' => ['required', 'numeric', 'min:0'],
             'wastage_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'delivery_address' => ['nullable', 'string', 'max:255'],
         ]);
+
+        if ($order->specs_locked && round((float) $data['final_price'], 2) !== round((float) $order->final_price, 2)) {
+            return back()->with('error', 'السعر الأساسي مقفول بعد دخول التشغيل؛ استخدم أوامر التغيير لأي تكلفة إضافية.');
+        }
 
         $order->update([
             'final_price' => $data['final_price'],
@@ -245,7 +307,7 @@ class OrderController extends Controller
         return back()->with('success', 'تم منح الاستثناء الإداري؛ يمكنك الآن نقل الأوردر لمرحلة التشغيل (5).');
     }
 
-    public function recordPayment(Request $request, Order $order, AccountingService $accounting): RedirectResponse
+    public function recordPayment(Request $request, Order $order, AccountingService $accounting, SequenceService $sequences): RedirectResponse
     {
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'min:0.01'],
@@ -254,29 +316,33 @@ class OrderController extends Controller
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $reference = ! empty($data['reference']) ? $data['reference'] : 'RCV-ORD-'.$order->id;
+        $reference = ! empty($data['reference']) ? $data['reference'] : $sequences->nextReference('RCV');
         $description = ! empty($data['notes']) ? $data['notes'] : "دفعة مقدمة / تحصيل لأمر شغل {$order->order_number}";
 
-        DB::transaction(function () use ($order, $data, $accounting, $reference, $description) {
-            $order->increment('down_payment_paid', (float) $data['amount']);
+        try {
+            DB::transaction(function () use ($order, $data, $accounting, $reference, $description) {
+                $cashAccount = ! empty($data['cash_account_id'])
+                    ? Account::find($data['cash_account_id'])
+                    : $accounting->defaultCashAccount();
+                $customerAcc = $accounting->ensureCustomerAccount($order->customer);
 
-            CustomerLedgerEntry::create([
-                'customer_id' => $order->customer_id,
-                'order_id' => $order->id,
-                'entry_type' => 'receipt',
-                'reference' => $reference,
-                'description' => $description,
-                'debit' => 0,
-                'credit' => (float) $data['amount'],
-                'entry_date' => now()->toDateString(),
-            ]);
+                if (! $cashAccount || ! $customerAcc) {
+                    throw new InvalidArgumentException('تعذر إتمام القيد المحاسبي: تأكد من وجود حساب الصندوق/البنك وحساب العميل.');
+                }
 
-            $cashAccount = ! empty($data['cash_account_id'])
-                ? Account::find($data['cash_account_id'])
-                : $accounting->defaultCashAccount();
-            $customerAcc = $accounting->ensureCustomerAccount($order->customer);
+                $order->increment('down_payment_paid', (float) $data['amount']);
 
-            if ($cashAccount && $customerAcc) {
+                CustomerLedgerEntry::create([
+                    'customer_id' => $order->customer_id,
+                    'order_id' => $order->id,
+                    'entry_type' => 'receipt',
+                    'reference' => $reference,
+                    'description' => $description,
+                    'debit' => 0,
+                    'credit' => (float) $data['amount'],
+                    'entry_date' => now()->toDateString(),
+                ]);
+
                 $accounting->createJournalEntry(
                     $description,
                     [
@@ -286,8 +352,10 @@ class OrderController extends Controller
                     $reference,
                     $order->id
                 );
-            }
-        });
+            });
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return back()->with('success', 'تم تسجيل الدفعة المالية وترحيلها لكشف حساب العميل وشجرة الحسابات.');
     }
@@ -344,9 +412,77 @@ class OrderController extends Controller
         return back()->with('success', 'تم إسناد التشغيل الخارجي وربط التكلفة بأمر الشغل وحساب المورد وشجرة الحسابات.');
     }
 
+    public function storeMaterialIssue(Request $request, Order $order): RedirectResponse
+    {
+        if ($order->invoiced_at !== null) {
+            return back()->with('error', 'لا يمكن صرف خامات لأمر شغل بعد إصدار الفاتورة.');
+        }
+
+        $data = $request->validate([
+            'item_id' => ['required', 'exists:items,id'],
+            'quantity' => ['required', 'numeric', 'min:0.001'],
+            'unit_cost' => ['nullable', 'numeric', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $qty = round((float) $data['quantity'], 3);
+
+        try {
+            DB::transaction(function () use ($order, $data, $qty) {
+                $item = Item::query()->whereKey($data['item_id'])->lockForUpdate()->firstOrFail();
+
+                $affected = Item::query()
+                    ->whereKey($item->id)
+                    ->where('stock_qty', '>=', $qty)
+                    ->decrement('stock_qty', $qty);
+
+                if ($affected === 0) {
+                    $available = number_format((float) $item->stock_qty, 3);
+                    throw new InvalidArgumentException("الرصيد المتاح من «{$item->name}» ({$available}) غير كافٍ لصرف {$qty}.");
+                }
+
+                $unitCost = isset($data['unit_cost']) && $data['unit_cost'] !== ''
+                    ? round((float) $data['unit_cost'], 2)
+                    : round((float) $item->base_price, 2);
+                $totalCost = round($qty * $unitCost, 2);
+
+                OrderMaterialIssue::create([
+                    'order_id' => $order->id,
+                    'item_id' => $item->id,
+                    'user_id' => Auth::id(),
+                    'quantity' => $qty,
+                    'unit_cost' => $unitCost,
+                    'total_cost' => $totalCost,
+                    'notes' => $data['notes'] ?? null,
+                ]);
+
+                OrderStageLog::create([
+                    'order_id' => $order->id,
+                    'user_id' => Auth::id(),
+                    'from_stage' => $order->stage,
+                    'to_stage' => $order->stage,
+                    'action' => 'material_issued',
+                    'notes' => "صرف {$qty} من {$item->name} (تكلفة ".number_format($totalCost, 2).' ج.م)',
+                ]);
+            });
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'تم صرف الخامة وخصمها من المخزون وربط تكلفتها بأمر الشغل.');
+    }
+
     public function handleChangeRequest(Request $request, Order $order, OrderChangeRequest $changeRequest): RedirectResponse
     {
         abort_unless($changeRequest->order_id === $order->id, 404);
+
+        if ($order->invoiced_at !== null) {
+            return back()->with('error', 'لا يمكن تعديل أوامر التغيير بعد إصدار الفاتورة.');
+        }
+
+        if ($changeRequest->status !== 'pending') {
+            return back()->with('error', 'تمت معالجة أمر التغيير مسبقاً.');
+        }
 
         $data = $request->validate([
             'status' => ['required', 'in:approved,rejected'],

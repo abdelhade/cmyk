@@ -2,6 +2,9 @@
 
 namespace App\View\Pages\Admin;
 
+use App\Models\Item;
+use App\Models\Order;
+use App\Models\OrderStageLog;
 use App\Services\DashboardStatsService;
 use App\View\Page;
 use Illuminate\Contracts\View\View;
@@ -14,11 +17,11 @@ class Dashboard extends Page
      * @param  list<array<string, mixed>>  $kpis
      * @param  list<array<string, mixed>>  $financeKpis
      * @param  array<string, mixed>  $charts
-     * @param  Collection<int, \App\Models\Order>  $blockedOrders
-     * @param  Collection<int, \App\Models\Order>  $urgentOrders
-     * @param  Collection<int, \App\Models\OrderStageLog>  $recentLogs
+     * @param  Collection<int, Order>  $blockedOrders
+     * @param  Collection<int, Order>  $urgentOrders
+     * @param  Collection<int, OrderStageLog>  $recentLogs
      * @param  list<array{name: string, balance: float, href: string}>  $topCustomers
-     * @param  Collection<int, \App\Models\Item>  $lowStock
+     * @param  Collection<int, Item>  $lowStock
      * @param  list<array{stage: int, name: string, count: int, total: float}>  $pipeline
      */
     public function __construct(
@@ -125,6 +128,7 @@ class Dashboard extends Page
             'revision_requested' => 'طلب تعديل',
             'credit_exception', 'credit_exception_granted' => 'استثناء ائتماني',
             'payment_recorded' => 'تسجيل دفعة',
+            'material_issued' => 'صرف خامات',
             default => $action,
         };
     }

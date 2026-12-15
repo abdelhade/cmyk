@@ -59,6 +59,15 @@
         </div>
 
         <div class="field">
+            <label for="role">الدور *</label>
+            <select id="role" name="role" class="input" required>
+                @foreach ($roles as $roleKey => $roleLabel)
+                    <option value="{{ $roleKey }}" @selected($selectedRole === $roleKey)>{{ $roleLabel }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="field">
             <label>الحالة</label>
             <label style="display:inline-flex;align-items:center;gap:8px;min-height:38px;font-weight:700;margin:0;">
                 <input type="hidden" name="is_active" value="0">

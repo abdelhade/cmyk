@@ -32,12 +32,14 @@ class AccountingService
             throw new InvalidArgumentException('يجب أن يكون القيد المحاسبي متوازناً (إجمالي المدين يساوي إجمالي الدائن).');
         }
 
-        return DB::transaction(function () use ($description, $lines, $reference, $orderId, $entryDate) {
-            $nextNum = 'JE-'.date('Y').'-'.str_pad((string) ((int) JournalEntry::max('id') + 1), 4, '0', STR_PAD_LEFT);
+        $resolvedDate = $entryDate ?: now()->toDateString();
+
+        return DB::transaction(function () use ($description, $lines, $reference, $orderId, $resolvedDate) {
+            $nextNum = app(SequenceService::class)->nextJournalEntryNumber(substr($resolvedDate, 0, 4));
 
             $entry = JournalEntry::create([
                 'entry_number' => $nextNum,
-                'entry_date' => $entryDate ?: now()->toDateString(),
+                'entry_date' => $resolvedDate,
                 'reference' => $reference,
                 'description' => $description,
                 'order_id' => $orderId,
@@ -66,24 +68,40 @@ class AccountingService
 
     public function createChildAccount(Account $parent, string $name, string $category, bool $isGroup = false): Account
     {
-        $existingChildrenCount = Account::where('parent_id', $parent->id)->count();
-        $seq = $existingChildrenCount + 1;
+        return DB::transaction(function () use ($parent, $name, $category, $isGroup): Account {
+            Account::whereKey($parent->id)->lockForUpdate()->first();
 
-        do {
-            $code = $parent->code.str_pad((string) $seq, 2, '0', STR_PAD_LEFT);
-            $seq++;
-        } while (Account::where('code', $code)->exists());
+            $existingCodes = Account::where('parent_id', $parent->id)->pluck('code');
+            $prefixLen = strlen($parent->code);
+            $maxSeq = 0;
 
-        return Account::create([
-            'parent_id' => $parent->id,
-            'code' => $code,
-            'name' => $name,
-            'type' => $parent->type,
-            'category' => $category,
-            'is_group' => $isGroup,
-            'is_system' => false,
-            'is_active' => true,
-        ]);
+            foreach ($existingCodes as $existingCode) {
+                if (str_starts_with($existingCode, $parent->code)) {
+                    $suffix = substr($existingCode, $prefixLen);
+                    if ($suffix !== '' && ctype_digit($suffix)) {
+                        $maxSeq = max($maxSeq, (int) $suffix);
+                    }
+                }
+            }
+
+            $seq = $maxSeq + 1;
+
+            do {
+                $code = $parent->code.str_pad((string) $seq, 2, '0', STR_PAD_LEFT);
+                $seq++;
+            } while (Account::where('code', $code)->exists());
+
+            return Account::create([
+                'parent_id' => $parent->id,
+                'code' => $code,
+                'name' => $name,
+                'type' => $parent->type,
+                'category' => $category,
+                'is_group' => $isGroup,
+                'is_system' => false,
+                'is_active' => true,
+            ]);
+        });
     }
 
     /**

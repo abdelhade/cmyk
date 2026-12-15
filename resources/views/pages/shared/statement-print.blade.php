@@ -20,8 +20,20 @@
     </div>
 
     <div class="head">
+        @php
+            $companySettings = \App\Models\Setting::getMany([
+                'company_name' => config('app.name', 'CMYK'),
+                'company_phone' => '',
+                'company_address' => '',
+            ]);
+        @endphp
         <div>
-            <h1 style="margin:0; font-size:24px;">CMYK — كشف حساب عميل تفصيلي</h1>
+            <h1 style="margin:0; font-size:24px;">{{ $companySettings['company_name'] }} — كشف حساب عميل تفصيلي</h1>
+            @if (! empty($companySettings['company_phone']) || ! empty($companySettings['company_address']))
+                <p style="margin:4px 0 0; color:#475569; font-size:13px;">
+                    {{ trim(implode(' · ', array_filter([$companySettings['company_phone'], $companySettings['company_address']]))) }}
+                </p>
+            @endif
             <p style="margin:6px 0 0;"><strong>العميل:</strong> {{ $customer->name }} | <strong>الرقم الضريبي:</strong> {{ $customer->tax_number ?? '—' }}</p>
             <p style="margin:4px 0 0;"><strong>شروط الدفع:</strong> {{ $customer->payment_terms }} | <strong>الحد الائتماني:</strong> {{ number_format($customer->credit_limit, 2) }} ج.م</p>
         </div>

@@ -60,12 +60,6 @@ class Item extends Model
 
     public function activityLabel(): string
     {
-        return match ($this->activity_type) {
-            'offset' => 'أوفست',
-            'screen' => 'سلك سكرين',
-            'signage' => 'يفط ولافتات',
-            'digital' => 'طباعة ديجيتال',
-            default => 'خامات تشغيل',
-        };
+        return ActivityType::labelFor((string) $this->activity_type);
     }
 }

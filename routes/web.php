@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'showHome'])->name('home');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // كشف الحساب — رابط مستقل قابل للمشاركة (بدون دخول)
@@ -108,11 +108,11 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
     // أوامر الشراء
     Route::middleware('permission:purchase_orders.view')->group(function () {
         Route::get('/purchase-orders', [SupplierController::class, 'indexPurchaseOrders'])->name('po.index');
-        Route::post('/purchase-orders/{purchaseOrder}/advance', [SupplierController::class, 'advancePurchaseOrder'])->name('po.advance');
     });
     Route::middleware('permission:purchase_orders.create')->group(function () {
         Route::get('/purchase-orders/create', [SupplierController::class, 'createPurchaseOrder'])->name('po.create');
         Route::post('/purchase-orders', [SupplierController::class, 'storePurchaseOrder'])->name('po.store');
+        Route::post('/purchase-orders/{purchaseOrder}/advance', [SupplierController::class, 'advancePurchaseOrder'])->name('po.advance');
     });
 
     // فواتير الشراء
@@ -130,13 +130,18 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
     Route::get('/orders/create', [OrderController::class, 'create'])->middleware('permission:orders.create')->name('orders.create');
     Route::post('/orders', [OrderController::class, 'store'])->middleware('permission:orders.create')->name('orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->middleware('permission:orders.view')->name('orders.show');
-    Route::post('/orders/{order}/pricing', [OrderController::class, 'updatePricing'])->middleware('permission:orders.view')->name('orders.pricing');
-    Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->middleware('permission:orders.view')->name('orders.proof');
-    Route::post('/orders/{order}/transition', [OrderController::class, 'transitionStage'])->middleware('permission:orders.view')->name('orders.transition');
-    Route::post('/orders/{order}/credit-exception', [OrderController::class, 'grantCreditException'])->middleware('permission:orders.view')->name('orders.credit-exception');
-    Route::post('/orders/{order}/payments', [OrderController::class, 'recordPayment'])->middleware('permission:orders.view')->name('orders.payments');
-    Route::post('/orders/{order}/outsource', [OrderController::class, 'storeOutsource'])->middleware('permission:orders.view')->name('orders.outsource');
-    Route::post('/orders/{order}/change-requests/{changeRequest}', [OrderController::class, 'handleChangeRequest'])->middleware('permission:orders.view')->name('orders.change-requests.handle');
+    Route::get('/orders/{order}/job-ticket', [OrderController::class, 'jobTicket'])->middleware('permission:orders.view')->name('orders.job-ticket');
+    Route::get('/orders/{order}/invoice-print', [OrderController::class, 'invoicePrint'])->middleware('permission:orders.view,sales_invoices.view')->name('orders.invoice-print');
+    Route::middleware('permission:orders.create')->group(function () {
+        Route::post('/orders/{order}/pricing', [OrderController::class, 'updatePricing'])->name('orders.pricing');
+        Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.proof');
+        Route::post('/orders/{order}/transition', [OrderController::class, 'transitionStage'])->name('orders.transition');
+        Route::post('/orders/{order}/credit-exception', [OrderController::class, 'grantCreditException'])->name('orders.credit-exception');
+        Route::post('/orders/{order}/payments', [OrderController::class, 'recordPayment'])->name('orders.payments');
+        Route::post('/orders/{order}/outsource', [OrderController::class, 'storeOutsource'])->name('orders.outsource');
+        Route::post('/orders/{order}/materials', [OrderController::class, 'storeMaterialIssue'])->name('orders.materials');
+        Route::post('/orders/{order}/change-requests/{changeRequest}', [OrderController::class, 'handleChangeRequest'])->name('orders.change-requests.handle');
+    });
 
     Route::middleware('permission:sales_invoices.view')->group(function () {
         Route::get('/sales-invoices', [OrderController::class, 'salesInvoices'])->name('sales-invoices.index');
@@ -166,7 +171,7 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
     Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->middleware('permission:customers.create')->name('customers.edit');
     Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('permission:customers.create')->name('customers.update');
     Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('permission:customers.view')->name('customers.show');
-    Route::post('/customers/{customer}/ledger', [CustomerController::class, 'storeLedgerEntry'])->middleware('permission:customers.view')->name('customers.ledger.store');
+    Route::post('/customers/{customer}/ledger', [CustomerController::class, 'storeLedgerEntry'])->middleware('permission:customers.create')->name('customers.ledger.store');
     Route::get('/customers/{customer}/statement/print', [CustomerController::class, 'statementPrint'])->middleware('permission:customers.view')->name('customers.statement.print');
 
     Route::get('/suppliers', [SupplierController::class, 'index'])->middleware('permission:suppliers.view')->name('suppliers.index');

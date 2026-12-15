@@ -9,6 +9,7 @@ use App\Models\CustomerCategory;
 use App\Models\JournalEntry;
 use App\Models\Supplier;
 use App\Services\AccountingService;
+use App\Services\SequenceService;
 use App\View\Pages\Admin\Accounts\Create as AccountCreate;
 use App\View\Pages\Admin\Accounts\Edit as AccountEdit;
 use App\View\Pages\Admin\Accounts\Index as AccountIndex;
@@ -19,8 +20,10 @@ use App\View\Pages\Admin\Transfers\Index as TransferIndex;
 use App\View\Pages\Admin\Vouchers\Create as VoucherCreate;
 use App\View\Pages\Admin\Vouchers\Index as VoucherIndex;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -61,7 +64,8 @@ class AccountingController extends Controller
             })
             ->orderBy($sort, $dir)
             ->orderBy('id')
-            ->get();
+            ->paginate(30)
+            ->withQueryString();
 
         return new AccountIndex(
             accounts: $accounts,
@@ -73,6 +77,7 @@ class AccountingController extends Controller
                 'sort' => $sort,
                 'dir' => $dir,
             ],
+            balances: Account::balancesFor($accounts->items()),
         );
     }
 
@@ -194,15 +199,15 @@ class AccountingController extends Controller
         );
     }
 
-    public function update(Request $request, Account $account): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function update(Request $request, Account $account): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
-            'name'      => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $account->update([
-            'name'      => $data['name'],
+            'name' => $data['name'],
             'is_active' => (bool) ($data['is_active'] ?? true),
         ]);
 
@@ -216,7 +221,7 @@ class AccountingController extends Controller
             ->with('success', 'تم تحديث بيانات الحساب بنجاح.');
     }
 
-    public function generateStatementLink(Account $account): \Illuminate\Http\JsonResponse
+    public function generateStatementLink(Account $account): JsonResponse
     {
         $token = bin2hex(random_bytes(24)); // 48-char hex token
         $account->update(['statement_token' => $token]);
@@ -226,7 +231,7 @@ class AccountingController extends Controller
         ]);
     }
 
-    public function statement(string $token): AccountStatement|\Illuminate\Http\Response
+    public function statement(string $token): AccountStatement|Response
     {
         $account = Account::where('statement_token', $token)->where('is_group', false)->first();
 
@@ -258,13 +263,13 @@ class AccountingController extends Controller
         $running = 0.0;
         $isDebitNormal = $account->isDebitNormal();
         $ledgerRows = $lines->map(function ($line) use (&$running, $isDebitNormal) {
-            $debit  = (float) $line->debit;
+            $debit = (float) $line->debit;
             $credit = (float) $line->credit;
             $running += $isDebitNormal ? ($debit - $credit) : ($credit - $debit);
 
             return [
-                'line'    => $line,
-                'entry'   => $line->journalEntry,
+                'line' => $line,
+                'entry' => $line->journalEntry,
                 'running' => round($running, 2),
             ];
         });
@@ -376,7 +381,7 @@ class AccountingController extends Controller
         return new TransferCreate(cashAccounts: $cashAccounts);
     }
 
-    public function storeVoucher(Request $request, AccountingService $accounting): RedirectResponse
+    public function storeVoucher(Request $request, AccountingService $accounting, SequenceService $sequences): RedirectResponse
     {
         $data = $request->validate([
             'voucher_type' => ['required', 'in:expense,revenue,transfer'],
@@ -392,7 +397,7 @@ class AccountingController extends Controller
         $amount = (float) $data['amount'];
         $ref = ! empty($data['reference'])
             ? $data['reference']
-            : strtoupper($data['voucher_type']).'-'.time();
+            : $sequences->nextReference(strtoupper($data['voucher_type']));
 
         $lines = match ($data['voucher_type']) {
             'expense' => [

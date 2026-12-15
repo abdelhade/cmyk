@@ -2,21 +2,22 @@
 
 namespace App\View\Pages\Admin\Users;
 
+use App\Models\User;
 use App\View\Concerns\BuildsSortUrls;
 use App\View\Page;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Collection;
 
 class Index extends Page
 {
     use BuildsSortUrls;
 
     /**
-     * @param  Collection<int, \App\Models\User>  $users
+     * @param  LengthAwarePaginator<int, User>  $users
      * @param  array{q: string, status: string, sort: string, dir: string}  $filters
      */
     public function __construct(
-        public Collection $users,
+        public LengthAwarePaginator $users,
         public array $filters,
     ) {}
 

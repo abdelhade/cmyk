@@ -105,6 +105,11 @@ class Order extends Model
         return $this->hasMany(OutsourceJob::class)->latest();
     }
 
+    public function materialIssues(): HasMany
+    {
+        return $this->hasMany(OrderMaterialIssue::class)->latest();
+    }
+
     public function portalNotifications(): HasMany
     {
         return $this->hasMany(PortalNotification::class)->latest();
@@ -122,17 +127,19 @@ class Order extends Model
 
     public function activityLabel(): string
     {
-        return match ($this->activity_type) {
-            'offset' => 'أوفست',
-            'screen' => 'سلك سكرين',
-            'signage' => 'يفط ولافتات',
-            'digital' => 'طباعة ديجيتال',
-            default => $this->activity_type,
-        };
+        return ActivityType::labelFor((string) $this->activity_type);
     }
 
     public function approvedChangeRequestsTotal(): float
     {
+        if (array_key_exists('approved_change_requests_sum_extra_cost', $this->attributes)) {
+            return round((float) ($this->attributes['approved_change_requests_sum_extra_cost'] ?? 0), 2);
+        }
+
+        if ($this->relationLoaded('changeRequests')) {
+            return round((float) $this->changeRequests->where('status', 'approved')->sum('extra_cost'), 2);
+        }
+
         return round((float) $this->changeRequests()->reorder()->where('status', 'approved')->sum('extra_cost'), 2);
     }
 
@@ -141,5 +148,28 @@ class Order extends Model
         $base = (float) ($this->final_price > 0 ? $this->final_price : $this->estimated_price);
 
         return round($base + $this->approvedChangeRequestsTotal(), 2);
+    }
+
+    public function materialCostTotal(): float
+    {
+        if ($this->relationLoaded('materialIssues')) {
+            return round((float) $this->materialIssues->sum('total_cost'), 2);
+        }
+
+        return round((float) $this->materialIssues()->reorder()->sum('total_cost'), 2);
+    }
+
+    public function outsourceCostTotal(): float
+    {
+        if ($this->relationLoaded('outsourceJobs')) {
+            return round((float) $this->outsourceJobs->sum('cost'), 2);
+        }
+
+        return round((float) $this->outsourceJobs()->reorder()->sum('cost'), 2);
+    }
+
+    public function estimatedProfit(): float
+    {
+        return round($this->effectiveTotal() - $this->materialCostTotal() - $this->outsourceCostTotal(), 2);
     }
 }

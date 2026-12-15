@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\CustomerCategory;
 use App\Models\CustomerLedgerEntry;
 use App\Services\AccountingService;
+use App\Services\SequenceService;
 use App\View\Pages\Admin\Customers\Create;
 use App\View\Pages\Admin\Customers\Edit;
 use App\View\Pages\Admin\Customers\Index;
@@ -40,7 +41,8 @@ class CustomerController extends Controller
             ->when($request->filled('customer_category_id'), fn ($q) => $q->where('customer_category_id', $request->integer('customer_category_id')))
             ->orderBy($sort, $dir)
             ->orderBy('id')
-            ->get();
+            ->paginate(30)
+            ->withQueryString();
 
         $priceLists = Customer::query()->select('price_list_name')->distinct()->orderBy('price_list_name')->pluck('price_list_name');
 
@@ -169,7 +171,7 @@ class CustomerController extends Controller
         );
     }
 
-    public function storeLedgerEntry(Request $request, Customer $customer, AccountingService $accounting): RedirectResponse
+    public function storeLedgerEntry(Request $request, Customer $customer, AccountingService $accounting, SequenceService $sequences): RedirectResponse
     {
         $data = $request->validate([
             'entry_type' => ['required', 'in:receipt,credit_note,return,invoice'],
@@ -180,40 +182,44 @@ class CustomerController extends Controller
         ]);
 
         $isDebit = $data['entry_type'] === 'invoice';
-        $reference = ! empty($data['reference']) ? $data['reference'] : strtoupper($data['entry_type']).'-'.time();
+        $reference = ! empty($data['reference']) ? $data['reference'] : $sequences->nextReference(strtoupper($data['entry_type']));
 
-        DB::transaction(function () use ($customer, $data, $isDebit, $reference, $accounting) {
-            CustomerLedgerEntry::create([
-                'customer_id' => $customer->id,
-                'entry_type' => $data['entry_type'],
-                'reference' => $reference,
-                'description' => $data['description'],
-                'debit' => $isDebit ? $data['amount'] : 0,
-                'credit' => $isDebit ? 0 : $data['amount'],
-                'entry_date' => now()->toDateString(),
-            ]);
-
-            $customerAcc = $accounting->ensureCustomerAccount($customer);
-            if ($customerAcc) {
+        try {
+            DB::transaction(function () use ($customer, $data, $isDebit, $reference, $accounting) {
+                $customerAcc = $accounting->ensureCustomerAccount($customer);
                 $counterAccount = $data['entry_type'] === 'receipt'
                     ? (! empty($data['cash_account_id']) ? Account::find($data['cash_account_id']) : $accounting->defaultCashAccount())
                     : $accounting->revenueAccountForActivity('other');
 
-                if ($counterAccount) {
-                    $lines = $isDebit
-                        ? [
-                            ['account_id' => $customerAcc->id, 'debit' => (float) $data['amount'], 'credit' => 0],
-                            ['account_id' => $counterAccount->id, 'debit' => 0, 'credit' => (float) $data['amount']],
-                        ]
-                        : [
-                            ['account_id' => $counterAccount->id, 'debit' => (float) $data['amount'], 'credit' => 0],
-                            ['account_id' => $customerAcc->id, 'debit' => 0, 'credit' => (float) $data['amount']],
-                        ];
-
-                    $accounting->createJournalEntry($data['description'], $lines, $reference);
+                if (! $customerAcc || ! $counterAccount) {
+                    throw new \InvalidArgumentException('تعذر إتمام القيد المحاسبي: تأكد من توفر الحساب المقابل وحساب العميل.');
                 }
-            }
-        });
+
+                CustomerLedgerEntry::create([
+                    'customer_id' => $customer->id,
+                    'entry_type' => $data['entry_type'],
+                    'reference' => $reference,
+                    'description' => $data['description'],
+                    'debit' => $isDebit ? $data['amount'] : 0,
+                    'credit' => $isDebit ? 0 : $data['amount'],
+                    'entry_date' => now()->toDateString(),
+                ]);
+
+                $lines = $isDebit
+                    ? [
+                        ['account_id' => $customerAcc->id, 'debit' => (float) $data['amount'], 'credit' => 0],
+                        ['account_id' => $counterAccount->id, 'debit' => 0, 'credit' => (float) $data['amount']],
+                    ]
+                    : [
+                        ['account_id' => $counterAccount->id, 'debit' => (float) $data['amount'], 'credit' => 0],
+                        ['account_id' => $customerAcc->id, 'debit' => 0, 'credit' => (float) $data['amount']],
+                    ];
+
+                $accounting->createJournalEntry($data['description'], $lines, $reference);
+            });
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return back()->with('success', 'تم قيد الحركة المالية في كشف حساب العميل وشجرة الحسابات.');
     }

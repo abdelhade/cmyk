@@ -28,10 +28,14 @@ class Form extends Component
 
     public function render(): View
     {
+        $roles = array_intersect_key(User::ROLE_LABELS, array_flip(User::STAFF_ROLES));
+
         return view('components.admin.users.form', [
             'screens' => AdminPermissions::SCREENS,
             'actions' => AdminPermissions::ACTIONS,
             'customs' => AdminPermissions::customs(),
+            'roles' => $roles,
+            'selectedRole' => (string) old('role', $this->user?->role ?? 'staff'),
         ]);
     }
 

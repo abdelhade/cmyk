@@ -11,6 +11,7 @@ use App\Models\PurchaseOrderLine;
 use App\Models\Supplier;
 use App\Models\SupplierLedgerEntry;
 use App\Services\AccountingService;
+use App\Services\SequenceService;
 use App\View\Pages\Admin\PurchaseInvoices\Create as PurchaseInvoiceCreate;
 use App\View\Pages\Admin\PurchaseInvoices\Index as PurchaseInvoicesIndex;
 use App\View\Pages\Admin\PurchaseOrders\Create as PurchaseOrderCreate;
@@ -44,7 +45,8 @@ class SupplierController extends Controller
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
             ->orderBy($sort, $dir)
             ->orderBy('id')
-            ->get();
+            ->paginate(30)
+            ->withQueryString();
 
         return new Index(
             suppliers: $suppliers,
@@ -187,7 +189,7 @@ class SupplierController extends Controller
         DB::transaction(function () use ($accounting, $data, $lines, $total, $paid, $status, $invoiceDate) {
             $po = PurchaseOrder::create([
                 'supplier_id' => $data['supplier_id'],
-                'po_number' => 'PI-'.date('Y').'-'.str_pad((string) ((int) PurchaseOrder::max('id') + 1), 4, '0', STR_PAD_LEFT),
+                'po_number' => app(SequenceService::class)->nextPurchaseOrderNumber('PI', substr($invoiceDate, 0, 4)),
                 'status' => $status,
                 'total_amount' => $total,
                 'paid_amount' => $paid,
@@ -294,7 +296,8 @@ class SupplierController extends Controller
             ->when($request->filled('supplier_id'), fn ($q) => $q->where('supplier_id', $request->integer('supplier_id')))
             ->orderBy($sort, $dir)
             ->orderBy('id')
-            ->get();
+            ->paginate(30)
+            ->withQueryString();
 
         $suppliers = Supplier::orderBy('name')->get();
         $cashAccounts = Account::whereIn('category', ['cashbox', 'bank'])->where('is_group', false)->orderBy('code')->get();
@@ -362,7 +365,7 @@ class SupplierController extends Controller
         DB::transaction(function () use ($data, $lines, $total) {
             $po = PurchaseOrder::create([
                 'supplier_id' => $data['supplier_id'],
-                'po_number' => 'PO-'.date('Y').'-'.str_pad((string) ((int) PurchaseOrder::max('id') + 1), 4, '0', STR_PAD_LEFT),
+                'po_number' => app(SequenceService::class)->nextPurchaseOrderNumber('PO', substr((string) $data['ordered_at'], 0, 4)),
                 'status' => 'ordered',
                 'total_amount' => $total,
                 'notes' => $data['notes'] ?? null,
