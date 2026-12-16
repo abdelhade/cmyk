@@ -57,6 +57,8 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
         Route::post('/accounts', [AccountingController::class, 'storeAccount'])->name('accounts.store');
         Route::get('/accounts/{account}/edit', [AccountingController::class, 'edit'])->name('accounts.edit');
         Route::put('/accounts/{account}', [AccountingController::class, 'update'])->name('accounts.update');
+    });
+    Route::middleware('permission:accounts.view,accounts.create')->group(function () {
         Route::post('/accounts/{account}/statement-link', [AccountingController::class, 'generateStatementLink'])->name('accounts.statement.link');
     });
     Route::middleware('permission:accounts.view')->group(function () {

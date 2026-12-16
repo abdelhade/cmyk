@@ -149,15 +149,23 @@
         <div class="header-brand">CMYK</div>
         <div class="header-label">كشف حساب — {{ $account->categoryLabel() }}</div>
     </div>
-    <button class="print-btn" onclick="window.print()">
-        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a1 1 0 001-1v-4H8v4a1 1 0 001 1zm1-9V5a1 1 0 00-1-1H9a1 1 0 00-1 1v3h8z"/>
-        </svg>
-        طباعة / PDF
-    </button>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="print-btn" id="btnDirectPdf" onclick="downloadStatementPdf(this)">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>تنزيل PDF</span>
+        </button>
+        <button type="button" class="print-btn" onclick="window.print()">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a1 1 0 001-1v-4H8v4a1 1 0 001 1zm1-9V5a1 1 0 00-1-1H9a1 1 0 00-1 1v3h8z"/>
+            </svg>
+            طباعة / PDF
+        </button>
+    </div>
 </div>
 
-<div class="main">
+<div class="main" id="statementPdfContent">
 
     {{-- رأس الكشف --}}
     <div class="stmt-header">
@@ -271,5 +279,73 @@
     </p>
 
 </div>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+<script>
+    async function downloadStatementPdf(btn) {
+        const el = document.getElementById('statementPdfContent');
+        const label = btn?.querySelector('span');
+        const origText = label ? label.textContent : '';
+        if (btn) {
+            btn.disabled = true;
+            if (label) label.textContent = 'جاري التجهيز…';
+        }
+
+        const notifyParent = (status) => {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'cmyk-statement-pdf', status }, window.location.origin);
+            }
+        };
+
+        try {
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+
+            if (typeof html2pdf === 'undefined') {
+                if (window.parent && window.parent !== window) {
+                    notifyParent('fallback-print');
+                } else {
+                    window.print();
+                }
+                return;
+            }
+
+            const filename = @json('كشف-حساب-' . $account->code . '.pdf');
+            await html2pdf()
+                .set({
+                    margin: [8, 8, 8, 8],
+                    filename,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, scrollY: 0, scrollX: 0 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+                })
+                .from(el)
+                .save();
+
+            notifyParent('done');
+        } catch (err) {
+            notifyParent('error');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                if (label) label.textContent = origText;
+            }
+        }
+    }
+
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('download') === '1') {
+            window.addEventListener('load', () => {
+                setTimeout(() => downloadStatementPdf(document.getElementById('btnDirectPdf')), 150);
+            });
+        } else if (params.get('print') === '1') {
+            window.addEventListener('load', () => {
+                setTimeout(() => window.print(), 200);
+            });
+        }
+    })();
+</script>
 </body>
 </html>

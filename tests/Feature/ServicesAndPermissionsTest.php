@@ -514,4 +514,53 @@ class ServicesAndPermissionsTest extends TestCase
         ])->assertSessionHas('error');
         $this->assertSame(16.0, (float) $item->fresh()->stock_qty);
     }
+
+    public function test_account_statement_modal_actions_and_stable_token_for_viewers(): void
+    {
+        $admin = User::where('username', 'admin')->firstOrFail();
+        $supplierAccount = Account::where('category', 'supplier')->where('is_group', false)->firstOrFail();
+
+        // Both accounts.index and accounts.show render the statement modal with all 3 action buttons
+        $this->actingAs($admin)->get(route('admin.accounts.index', ['type' => 'supplier']))
+            ->assertOk()
+            ->assertSee('id="statementModal"', false)
+            ->assertSee('نسخ الرابط')
+            ->assertSee('فتح الرابط')
+            ->assertSee('تنزيل الكشف PDF');
+
+        $this->actingAs($admin)->get(route('admin.accounts.show', $supplierAccount))
+            ->assertOk()
+            ->assertSee('id="statementModal"', false)
+            ->assertSee('نسخ الرابط')
+            ->assertSee('فتح الرابط')
+            ->assertSee('تنزيل الكشف PDF');
+
+        // A user with accounts.view permission can generate/retrieve the statement link, and token stays stable
+        $viewer = User::create([
+            'name' => 'مراجع حسابات',
+            'username' => 'acc_viewer',
+            'email' => 'acc_viewer@cmyk.local',
+            'password' => 'secret123',
+            'role' => 'accounting',
+            'is_active' => true,
+            'permissions' => ['accounts.view'],
+        ]);
+
+        $firstUrl = $this->actingAs($viewer)
+            ->postJson(route('admin.accounts.statement.link', $supplierAccount))
+            ->assertOk()
+            ->json('url');
+
+        $secondUrl = $this->actingAs($viewer)
+            ->postJson(route('admin.accounts.statement.link', $supplierAccount))
+            ->assertOk()
+            ->json('url');
+
+        $this->assertSame($firstUrl, $secondUrl);
+
+        $this->get($firstUrl)
+            ->assertOk()
+            ->assertSee($supplierAccount->name)
+            ->assertSee('downloadStatementPdf', false);
+    }
 }

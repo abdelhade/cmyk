@@ -58,13 +58,6 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
-    {{-- ── إشعار نسخ الرابط ── --}}
-    <div id="shareToast" style="
-        display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
-        background:#0f172a;color:#fff;padding:10px 20px;border-radius:10px;
-        font-size:13px;font-weight:700;z-index:400;box-shadow:0 8px 24px rgba(0,0,0,.2);
-    ">✓ تم نسخ رابط الكشف</div>
-
 
     {{-- ════════════════════════════════════════════
          موديل ١ — عرض بيانات الحساب (بطاقة سريعة)
@@ -330,44 +323,24 @@
     @endif
 
 
+    @include('pages.admin.accounts._statement-modal')
+
     <script>
     (function () {
-        const SHARE_URL = '{{ route('admin.accounts.statement.link', $account) }}';
-        const CSRF      = document.querySelector('meta[name="csrf-token"]')?.content;
+        const SHARE_URL    = '{{ route('admin.accounts.statement.link', $account) }}';
+        const ACCOUNT_NAME = @json($account->name);
+        const ACCOUNT_CODE = @json($account->code);
 
         // ── helpers ──
         function openModal(el)  { if (!el) return; el.hidden = false; document.body.style.overflow = 'hidden'; }
         function closeModal(el) { if (!el) return; el.hidden = true;  document.body.style.overflow = ''; }
 
-        function showToast(msg) {
-            const t = document.getElementById('shareToast');
-            if (!t) return;
-            t.textContent = msg;
-            t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 2800);
-        }
-
-        async function doShare(btn) {
-            const orig = btn.innerHTML;
-            btn.disabled = true;
-            btn.textContent = '…';
-            try {
-                const r = await fetch(SHARE_URL, {
-                    method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
-                });
-                const d = await r.json();
-                if (d.url) {
-                    await navigator.clipboard.writeText(d.url);
-                    showToast('✓ تم نسخ رابط الكشف');
-                    window.open(d.url, '_blank');
-                }
-            } catch {
-                showToast('⚠ تعذّر إنشاء الرابط');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = orig;
-            }
+        function openShareModal() {
+            window.openStatementModal?.({
+                shareUrl: SHARE_URL,
+                name: ACCOUNT_NAME,
+                code: ACCOUNT_CODE,
+            });
         }
 
         // ── موديل ١: بيانات (عرض) ──
@@ -388,7 +361,10 @@
         document.getElementById('btnCloseLedger')?.addEventListener('click',   () => closeModal(ledgerModal));
         document.getElementById('btnCloseLedger2')?.addEventListener('click',  () => closeModal(ledgerModal));
         document.getElementById('ledgerModalBackdrop')?.addEventListener('click', () => closeModal(ledgerModal));
-        document.getElementById('btnShareFromLedger')?.addEventListener('click', function () { doShare(this); });
+        document.getElementById('btnShareFromLedger')?.addEventListener('click', function () {
+            closeModal(ledgerModal);
+            openShareModal();
+        });
 
         // ── موديل ٣: تعديل ──
         const editModal = document.getElementById('editModal');
@@ -398,7 +374,7 @@
         document.getElementById('editModalBackdrop')?.addEventListener('click', () => closeModal(editModal));
 
         // ── زر مشاركة رئيسي ──
-        document.getElementById('btnShareStatement')?.addEventListener('click', function () { doShare(this); });
+        document.getElementById('btnShareStatement')?.addEventListener('click', openShareModal);
 
         // ── Escape ──
         document.addEventListener('keydown', e => {

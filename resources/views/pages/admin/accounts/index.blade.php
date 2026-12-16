@@ -95,7 +95,10 @@
                                         class="btn btn-sm"
                                         data-action="share"
                                         data-share-url="{{ route('admin.accounts.statement.link', $acc) }}"
-                                        title="مشاركة كشف الحساب"
+                                        data-name="{{ $acc->name }}"
+                                        data-code="{{ $acc->code }}"
+                                        title="كشف الحساب"
+                                        aria-label="كشف الحساب"
                                     >
                                         <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
@@ -180,7 +183,7 @@
                 <a id="viewShowLink" href="#" class="btn">فتح الصفحة الكاملة</a>
                 <button type="button" id="btnViewShare" class="btn">
                     <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                    مشاركة كشف
+                    كشف الحساب
                 </button>
                 @if (auth()->user()->hasPermission('accounts.create'))
                     <button type="button" class="btn btn-primary" id="btnViewToEdit">تعديل</button>
@@ -249,14 +252,7 @@
         </div>
     @endif
 
-    {{-- Toast --}}
-    <div id="shareToast" style="
-        display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
-        background:#0f172a;color:#fff;padding:10px 20px;border-radius:10px;
-        font-size:13px;font-weight:700;z-index:500;box-shadow:0 8px 24px rgba(0,0,0,.2);
-        white-space:nowrap;
-    "></div>
-
+    @include('pages.admin.accounts._statement-modal')
 
     <script>
     (function () {
@@ -267,27 +263,7 @@
         function close(el) { if (!el) return; el.hidden = true;  document.body.style.overflow = ''; }
 
         function toast(msg, ms = 2800) {
-            const t = document.getElementById('shareToast');
-            t.textContent = msg; t.style.display = 'block';
-            setTimeout(() => t.style.display = 'none', ms);
-        }
-
-        async function share(shareUrl, btn) {
-            const orig = btn.innerHTML;
-            btn.disabled = true; btn.textContent = '…';
-            try {
-                const r = await fetch(shareUrl, {
-                    method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
-                });
-                const d = await r.json();
-                if (d.url) {
-                    await navigator.clipboard.writeText(d.url);
-                    window.open(d.url, '_blank');
-                    toast('✓ تم نسخ رابط الكشف');
-                }
-            } catch { toast('⚠ تعذّر إنشاء الرابط'); }
-            finally { btn.disabled = false; btn.innerHTML = orig; }
+            window.showCmykToast?.(msg, ms);
         }
 
         // ── الموديلَان ──────────────────────────────
@@ -343,7 +319,10 @@
             }
 
             document.getElementById('viewShowLink').href = d.showUrl;
-            document.getElementById('btnViewShare').onclick = function () { share(d.shareUrl, this); };
+            document.getElementById('btnViewShare').onclick = function () {
+                close(viewModal);
+                window.openStatementModal({ shareUrl: d.shareUrl, name: d.name, code: d.code });
+            };
         }
 
         function openEditWith(d) {
@@ -375,7 +354,13 @@
 
         // ── ربط أزرار الجدول ──────────────────────────
         document.querySelectorAll('[data-action="share"]').forEach(btn => {
-            btn.addEventListener('click', () => share(btn.dataset.shareUrl, btn));
+            btn.addEventListener('click', () => {
+                window.openStatementModal({
+                    shareUrl: btn.dataset.shareUrl,
+                    name: btn.dataset.name,
+                    code: btn.dataset.code,
+                });
+            });
         });
 
         document.querySelectorAll('[data-action="view"]').forEach(btn => {

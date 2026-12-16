@@ -223,8 +223,10 @@ class AccountingController extends Controller
 
     public function generateStatementLink(Account $account): JsonResponse
     {
-        $token = bin2hex(random_bytes(24)); // 48-char hex token
-        $account->update(['statement_token' => $token]);
+        $token = $account->statement_token ?: bin2hex(random_bytes(24)); // 48-char hex token
+        if (! $account->statement_token) {
+            $account->update(['statement_token' => $token]);
+        }
 
         return response()->json([
             'url' => route('accounts.statement.public', ['token' => $token]),
