@@ -386,15 +386,33 @@ class ServicesAndPermissionsTest extends TestCase
             ->assertOk()
             ->assertSee('مطبعة الإبداع الحديثة');
 
-        // Public statement link generation & viewing
+        // Public statement link generation & viewing (dual HMAC hashes: code + id)
         $cashAccount = Account::where('code', '110101')->firstOrFail();
         $resp = $this->actingAs($admin)->postJson(route('admin.accounts.statement.link', $cashAccount))
             ->assertOk()
             ->assertJsonStructure(['url']);
 
         $publicUrl = $resp->json('url');
+        $this->assertMatchesRegularExpression('#/statement/[0-9a-f]{64}/[0-9a-f]{64}$#', $publicUrl);
         $this->get($publicUrl)->assertOk()->assertSee($cashAccount->name);
         $this->get('/statement/invalid-token-xyz')->assertNotFound();
+
+        // Plain unsalted sha256(code)/sha256(id) and tampered pairs must fail
+        $plainCodeHash = hash('sha256', $cashAccount->code);
+        $plainIdHash = hash('sha256', (string) $cashAccount->id);
+        $this->get("/statement/{$plainCodeHash}/{$plainIdHash}")->assertNotFound();
+
+        $otherAccount = Account::where('code', '!=', $cashAccount->code)->where('is_group', false)->firstOrFail();
+        $this->get("/statement/{$cashAccount->statementCodeHash()}/{$otherAccount->statementIdHash()}")->assertNotFound();
+        $this->get("/statement/{$otherAccount->statementCodeHash()}/{$cashAccount->statementIdHash()}")->assertNotFound();
+
+        // Legacy single-token link remains valid until token rotation
+        $legacyToken = $cashAccount->fresh()->statement_token;
+        $this->get("/statement/{$legacyToken}")->assertOk()->assertSee($cashAccount->name);
+
+        // Rotating statement_token invalidates previous dual-hash URL
+        $cashAccount->update(['statement_token' => bin2hex(random_bytes(24))]);
+        $this->get($publicUrl)->assertNotFound();
 
         // Proof approval when customer is over credit limit keeps order at stage 4 with approved proof
         $blockedOrder = Order::where('order_number', 'ORD-2082')->firstOrFail();

@@ -35,6 +35,10 @@
             --space-6: 36px;
         }
         * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        @view-transition {
+            navigation: auto;
+        }
         body {
             margin: 0;
             font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
@@ -49,6 +53,24 @@
             position: sticky;
             top: 0;
             z-index: 110;
+            overflow: hidden;
+            view-transition-name: cmyk-bar;
+        }
+        .cmyk-nav-progress {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .cmyk-nav-progress.is-loading {
+            opacity: 1;
+            animation: cmykProgressSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        @keyframes cmykProgressSweep {
+            from { transform: translateX(100%); }
+            to { transform: translateX(-100%); }
         }
         .shell {
             display: flex;
@@ -68,6 +90,7 @@
             top: 5px;
             z-index: 100;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+            view-transition-name: topbar-nav;
         }
         .brand {
             display: inline-flex;
@@ -177,6 +200,11 @@
             visibility: visible;
             transform: translateY(0);
         }
+        .nav-dropdown.is-closing .dropdown-bridge {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transform: translateY(6px) !important;
+        }
         .dropdown-menu {
             background: #ffffff;
             border: 1px solid var(--border);
@@ -230,6 +258,52 @@
             max-width: 1400px;
             width: 100%;
             margin: 0 auto;
+            view-transition-name: main-content;
+            transition: opacity 0.16s ease;
+        }
+        .main.is-nav-leaving {
+            opacity: 0.72;
+        }
+        @keyframes cmykPageEnter {
+            from { opacity: 0.85; }
+            to { opacity: 1; }
+        }
+        @supports not (view-transition-name: none) {
+            .main {
+                animation: cmykPageEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+        }
+        ::view-transition-old(cmyk-bar),
+        ::view-transition-new(cmyk-bar),
+        ::view-transition-old(topbar-nav),
+        ::view-transition-new(topbar-nav) {
+            animation: none;
+        }
+        ::view-transition-old(main-content) {
+            animation: cmykVtOut 0.14s cubic-bezier(0.4, 0, 1, 1) both;
+        }
+        ::view-transition-new(main-content) {
+            animation: cmykVtIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes cmykVtOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-4px); }
+        }
+        @keyframes cmykVtIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            ::view-transition-group(*),
+            ::view-transition-old(*),
+            ::view-transition-new(*) {
+                animation: none !important;
+            }
+            .main, .cmyk-nav-progress {
+                animation: none !important;
+                transition: none !important;
+            }
         }
         .page-head {
             display: flex;
@@ -814,15 +888,202 @@
             font-size: 13px;
         }
         .cmyk-modal-error.is-visible { display: block; }
+
+        /* Navbar Notifications Bell */
+        .nav-notif-wrap {
+            position: relative;
+        }
+        .nav-notif-btn {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+        .nav-notif-btn:hover,
+        .nav-notif-btn[aria-expanded="true"] {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+        .nav-notif-btn.has-unread {
+            border-color: rgba(236, 0, 140, 0.55);
+            color: #fff;
+        }
+        .nav-notif-btn.is-ringing i {
+            animation: cmykBellRing 0.7s ease;
+            transform-origin: top center;
+        }
+        @keyframes cmykBellRing {
+            0%, 100% { transform: rotate(0); }
+            20% { transform: rotate(16deg); }
+            40% { transform: rotate(-14deg); }
+            60% { transform: rotate(10deg); }
+            80% { transform: rotate(-6deg); }
+        }
+        .nav-notif-badge {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #ec008c;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 19px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(236, 0, 140, 0.45);
+        }
+        .nav-notif-badge[hidden] { display: none; }
+        .nav-notif-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            width: min(360px, 90vw);
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.2);
+            z-index: 220;
+            overflow: hidden;
+        }
+        .nav-notif-menu[hidden] { display: none; }
+        .nav-notif-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px;
+            background: var(--subtle);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-notif-head strong { font-size: 13.5px; }
+        .nav-notif-readall {
+            border: 0;
+            background: transparent;
+            color: var(--cyan);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .nav-notif-readall:hover { background: var(--cyan-soft); }
+        .nav-notif-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .nav-notif-item {
+            display: block;
+            padding: 11px 14px;
+            text-decoration: none;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.14s ease;
+        }
+        .nav-notif-item:hover { background: var(--subtle); }
+        .nav-notif-item:last-child { border-bottom: none; }
+        .nav-notif-item-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--cyan);
+            margin-bottom: 2px;
+        }
+        .nav-notif-item-msg {
+            font-size: 12.5px;
+            color: var(--text);
+            line-height: 1.45;
+        }
+        .nav-notif-item-time {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+        .nav-notif-empty {
+            padding: 22px 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .nav-notif-foot {
+            padding: 10px 14px;
+            background: var(--subtle);
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .nav-notif-foot a {
+            color: var(--cyan);
+            font-weight: 800;
+            font-size: 12.5px;
+            text-decoration: none;
+        }
+        .nav-notif-foot a:hover { text-decoration: underline; }
+        .cmyk-notif-toast {
+            position: fixed;
+            bottom: 22px;
+            left: 22px;
+            z-index: 420;
+            width: min(360px, calc(100vw - 32px));
+            background: #0f172a;
+            color: #fff;
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+            border-right: 4px solid #ec008c;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .cmyk-notif-toast[hidden] { display: none; }
+        .cmyk-notif-toast-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.default.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script type="speculationrules">
+        {
+            "prefetch": [
+                {
+                    "where": {
+                        "and": [
+                            { "selector_matches": ".topbar-nav a[href]" },
+                            { "not": { "selector_matches": "[target='_blank']" } }
+                        ]
+                    },
+                    "eagerness": "moderate"
+                }
+            ]
+        }
+    </script>
 </head>
 <body>
-    <div class="cmyk-bar"></div>
+    <div class="cmyk-bar"><span class="cmyk-nav-progress" id="navProgressBar" aria-hidden="true"></span></div>
     <div class="nav-backdrop" id="navBackdrop" hidden></div>
 
     @if(auth()->check() && auth()->user()->isStaff())
+        @php
+            $canViewPortalInbox = auth()->user()->hasPermission('orders.view');
+            $adminNotifSvc = $canViewPortalInbox ? app(\App\Services\AdminNotificationService::class) : null;
+            $adminUnreadNotifications = $adminNotifSvc ? $adminNotifSvc->unreadForUser(auth()->user(), 8) : collect();
+            $adminUnreadCount = $adminNotifSvc ? $adminNotifSvc->unreadCountForUser(auth()->user()) : 0;
+        @endphp
         <div class="shell">
             <header class="topbar-nav">
                 <a href="{{ route('admin.dashboard') }}" class="brand">
@@ -885,7 +1146,7 @@
 
                     @if (auth()->user()->hasAnyPermission('purchase_orders.view', 'purchase_invoices.view', 'orders.view', 'sales_invoices.view', 'vouchers.view', 'transfers.view'))
                         <div class="nav-dropdown">
-                            <button type="button" class="nav-trigger {{ request()->routeIs('admin.po.*', 'admin.purchase-invoices.*', 'admin.orders.*', 'admin.kanban', 'admin.sales-invoices.*', 'admin.vouchers.*', 'admin.transfers.*') ? 'active' : '' }}" data-nav-accordion aria-expanded="false">
+                            <button type="button" class="nav-trigger {{ request()->routeIs('admin.po.*', 'admin.purchase-invoices.*', 'admin.orders.*', 'admin.portal-orders.*', 'admin.kanban', 'admin.sales-invoices.*', 'admin.vouchers.*', 'admin.transfers.*') ? 'active' : '' }}" data-nav-accordion aria-expanded="false">
                                 <span>العمليات</span>
                                 <span class="nav-caret">▾</span>
                             </button>
@@ -899,6 +1160,10 @@
                                     @endif
                                     @if (auth()->user()->hasPermission('orders.view'))
                                         <a href="{{ route('admin.orders.index') }}" class="dropdown-item {{ request()->routeIs('admin.orders.*', 'admin.kanban') ? 'active' : '' }}">الطلبات</a>
+                                        <a href="{{ route('admin.portal-orders.index') }}" class="dropdown-item {{ request()->routeIs('admin.portal-orders.*') ? 'active' : '' }}">
+                                            <span>طلبات العملاء</span>
+                                            <span class="badge b-m" data-notif-menu-badge @if($adminUnreadCount === 0) hidden @endif>{{ $adminUnreadCount }}</span>
+                                        </a>
                                     @endif
                                     @if (auth()->user()->hasPermission('sales_invoices.view'))
                                         <a href="{{ route('admin.sales-invoices.index') }}" class="dropdown-item {{ request()->routeIs('admin.sales-invoices.*') ? 'active' : '' }}">فواتير البيع</a>
@@ -925,6 +1190,12 @@
                     @endif
 
                     <div class="side-nav-foot">
+                        @if ($canViewPortalInbox)
+                            <a href="{{ route('admin.portal-orders.index') }}" class="nav-link {{ request()->routeIs('admin.portal-orders.*') ? 'active' : '' }}">
+                                <span>طلبات العملاء الواردة</span>
+                                <span class="badge b-m" data-notif-menu-badge @if($adminUnreadCount === 0) hidden @endif>{{ $adminUnreadCount }}</span>
+                            </a>
+                        @endif
                         <div class="user-chip">
                             <strong>{{ auth()->user()->name }}</strong>
                             <small>{{ auth()->user()->roleLabel() }}</small>
@@ -940,6 +1211,49 @@
                 </nav>
 
                 <div class="user-actions">
+                    @if ($canViewPortalInbox)
+                        <div class="nav-notif-wrap" id="adminNotifWrap">
+                            <button
+                                type="button"
+                                class="nav-notif-btn {{ $adminUnreadCount > 0 ? 'has-unread' : '' }}"
+                                id="adminNotifBtn"
+                                aria-label="إشعارات طلبات العملاء"
+                                aria-expanded="false"
+                                aria-controls="adminNotifMenu"
+                            >
+                                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                                <span class="nav-notif-badge" id="adminNotifBadge" @if($adminUnreadCount === 0) hidden @endif>{{ $adminUnreadCount }}</span>
+                            </button>
+
+                            <div class="nav-notif-menu" id="adminNotifMenu" hidden>
+                                <div class="nav-notif-head">
+                                    <strong>إشعارات طلبات العملاء</strong>
+                                    <button type="button" class="nav-notif-readall" id="adminNotifReadAll" @if($adminUnreadCount === 0) hidden @endif>
+                                        تحديد الكل كمقروء
+                                    </button>
+                                </div>
+                                <div class="nav-notif-list" id="adminNotifList">
+                                    @forelse ($adminUnreadNotifications as $note)
+                                        <a
+                                            href="{{ $note->order_id ? route('admin.orders.show', $note->order_id) : route('admin.portal-orders.index') }}"
+                                            class="nav-notif-item"
+                                            data-notif-id="{{ $note->id }}"
+                                            data-read-url="{{ route('admin.notifications.read', $note) }}"
+                                        >
+                                            <div class="nav-notif-item-title">{{ $note->title }}</div>
+                                            <div class="nav-notif-item-msg">{{ $note->message }}</div>
+                                            <div class="nav-notif-item-time">{{ $note->created_at?->diffForHumans() }}</div>
+                                        </a>
+                                    @empty
+                                        <div class="nav-notif-empty">لا توجد إشعارات جديدة حالياً.</div>
+                                    @endforelse
+                                </div>
+                                <div class="nav-notif-foot">
+                                    <a href="{{ route('admin.portal-orders.index') }}">عرض كل طلبات العملاء</a>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                     <div class="user-chip">
                         <strong>{{ auth()->user()->name }}</strong>
                         <small>{{ auth()->user()->roleLabel() }}</small>
@@ -962,6 +1276,18 @@
                 @yield('content')
             </main>
         </div>
+        @if ($canViewPortalInbox)
+            <div class="cmyk-notif-toast" id="adminNotifToast" hidden>
+                <div>
+                    <strong id="adminNotifToastTitle" style="display:block;font-size:13.5px;"></strong>
+                    <span id="adminNotifToastMsg" style="font-size:12.5px;color:#cbd5e1;"></span>
+                </div>
+                <div class="cmyk-notif-toast-actions">
+                    <a href="{{ route('admin.portal-orders.index') }}" id="adminNotifToastLink" class="btn btn-primary" style="padding:4px 10px;font-size:12px;">عرض الطلب</a>
+                    <button type="button" id="adminNotifToastClose" class="btn" style="padding:4px 10px;font-size:12px;">إغلاق</button>
+                </div>
+            </div>
+        @endif
     @else
         <div class="shell">
             <header class="topbar-nav">
@@ -1076,6 +1402,65 @@
 
             window.addEventListener('resize', () => {
                 if (window.matchMedia('(min-width: 961px)').matches) setOpen(false);
+            });
+
+            const progressBar = document.getElementById('navProgressBar');
+            const mainEl = document.querySelector('main.main');
+            const supportsCrossDocVT = 'onpageswap' in window || typeof CSSViewTransitionRule !== 'undefined';
+
+            const resetNavFeedback = () => {
+                progressBar?.classList.remove('is-loading');
+                mainEl?.classList.remove('is-nav-leaving');
+                document.querySelectorAll('.nav-dropdown.is-closing').forEach((el) => el.classList.remove('is-closing'));
+            };
+
+            window.addEventListener('pageshow', resetNavFeedback);
+
+            document.querySelectorAll('.topbar-nav a[href]').forEach((link) => {
+                link.addEventListener('click', (e) => {
+                    if (
+                        e.defaultPrevented ||
+                        e.button !== 0 ||
+                        e.metaKey ||
+                        e.ctrlKey ||
+                        e.shiftKey ||
+                        e.altKey ||
+                        link.target === '_blank'
+                    ) {
+                        return;
+                    }
+
+                    const rawHref = link.getAttribute('href') || '';
+                    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) {
+                        return;
+                    }
+
+                    const dest = new URL(link.href, window.location.origin);
+                    if (dest.origin !== window.location.origin) {
+                        return;
+                    }
+                    if (dest.pathname === window.location.pathname && dest.search === window.location.search) {
+                        setOpen(false);
+                        return;
+                    }
+
+                    document.querySelectorAll('.topbar-nav .nav-link.active, .topbar-nav .nav-trigger.active, .topbar-nav .dropdown-item.active')
+                        .forEach((el) => el.classList.remove('active'));
+                    if (link.classList.contains('nav-link') || link.classList.contains('dropdown-item')) {
+                        link.classList.add('active');
+                    }
+                    const dropdown = link.closest('.nav-dropdown');
+                    if (dropdown) {
+                        dropdown.querySelector('.nav-trigger')?.classList.add('active');
+                        dropdown.classList.add('is-closing');
+                    }
+
+                    setOpen(false);
+                    progressBar?.classList.add('is-loading');
+                    if (!supportsCrossDocVT && mainEl) {
+                        mainEl.classList.add('is-nav-leaving');
+                    }
+                });
             });
         })();
     </script>
@@ -1382,6 +1767,216 @@
                 }
             });
         });
+
+        @if(auth()->check() && auth()->user()->isStaff() && auth()->user()->hasPermission('orders.view'))
+        (function () {
+            const wrap = document.getElementById('adminNotifWrap');
+            const btn = document.getElementById('adminNotifBtn');
+            const menu = document.getElementById('adminNotifMenu');
+            const badge = document.getElementById('adminNotifBadge');
+            const list = document.getElementById('adminNotifList');
+            const readAllBtn = document.getElementById('adminNotifReadAll');
+            const toast = document.getElementById('adminNotifToast');
+            const toastTitle = document.getElementById('adminNotifToastTitle');
+            const toastMsg = document.getElementById('adminNotifToastMsg');
+            const toastLink = document.getElementById('adminNotifToastLink');
+            const toastClose = document.getElementById('adminNotifToastClose');
+
+            if (!wrap || !btn || !menu || !badge || !list) return;
+
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+            const feedUrl = @json(route('admin.notifications.feed'));
+            const readAllUrl = @json(route('admin.notifications.read-all'));
+            let knownIds = new Set(
+                Array.from(list.querySelectorAll('[data-notif-id]')).map((el) => Number(el.dataset.notifId))
+            );
+            let toastTimer = null;
+            let polling = false;
+            let audioCtx = null;
+
+            function playChime() {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    if (!audioCtx) audioCtx = new Ctx();
+                    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                    const now = audioCtx.currentTime;
+                    [660, 880].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+                        gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.11 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.22);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.11);
+                        osc.stop(now + idx * 0.11 + 0.24);
+                    });
+                } catch {}
+            }
+
+            async function refreshLivePortalOrdersTable() {
+                const liveRegion = document.getElementById('portalOrdersLiveRegion');
+                if (!liveRegion) return;
+                try {
+                    const res = await fetch(window.location.href, {
+                        cache: 'no-store',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    if (!res.ok) return;
+                    const html = await res.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const nextRegion = doc.getElementById('portalOrdersLiveRegion');
+                    if (nextRegion) {
+                        liveRegion.innerHTML = nextRegion.innerHTML;
+                    }
+                } catch {}
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str ?? '';
+                return div.innerHTML;
+            }
+
+            function renderFeed(data, notifyNew) {
+                const count = Number(data.unread_count || 0);
+                badge.textContent = String(count);
+                badge.hidden = count <= 0;
+                btn.classList.toggle('has-unread', count > 0);
+                if (readAllBtn) readAllBtn.hidden = count <= 0;
+                document.querySelectorAll('[data-notif-menu-badge]').forEach((el) => {
+                    el.textContent = String(count);
+                    el.hidden = count <= 0;
+                });
+
+                const items = Array.isArray(data.notifications) ? data.notifications : [];
+                if (items.length === 0) {
+                    list.innerHTML = '<div class="nav-notif-empty">لا توجد إشعارات جديدة حالياً.</div>';
+                    knownIds = new Set();
+                    return;
+                }
+
+                let newestUnseen = null;
+                const nextIds = new Set();
+                list.innerHTML = items.map((n) => {
+                    const nid = Number(n.id);
+                    nextIds.add(nid);
+                    if (notifyNew && !knownIds.has(nid) && !newestUnseen) {
+                        newestUnseen = n;
+                    }
+                    return `
+                        <a href="${escapeHtml(n.url)}" class="nav-notif-item" data-notif-id="${nid}" data-read-url="${escapeHtml(n.read_url)}">
+                            <div class="nav-notif-item-title">${escapeHtml(n.title)}</div>
+                            <div class="nav-notif-item-msg">${escapeHtml(n.message)}</div>
+                            <div class="nav-notif-item-time">${escapeHtml(n.created_at_human)}</div>
+                        </a>
+                    `;
+                }).join('');
+                knownIds = nextIds;
+
+                if (newestUnseen) {
+                    btn.classList.remove('is-ringing');
+                    void btn.offsetWidth;
+                    btn.classList.add('is-ringing');
+                    playChime();
+                    refreshLivePortalOrdersTable();
+
+                    if (toast && toastTitle && toastMsg && toastLink) {
+                        toastTitle.textContent = newestUnseen.title || 'طلب عميل جديد';
+                        toastMsg.textContent = newestUnseen.message || '';
+                        toastLink.href = newestUnseen.url || @json(route('admin.portal-orders.index'));
+                        toast.hidden = false;
+                        clearTimeout(toastTimer);
+                        toastTimer = setTimeout(() => { toast.hidden = true; }, 8000);
+                    }
+                }
+            }
+
+            async function pollFeed(notifyNew = true) {
+                if (document.hidden || polling) return;
+                polling = true;
+                try {
+                    const res = await fetch(feedUrl, {
+                        cache: 'no-store',
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    renderFeed(data, notifyNew);
+                } catch {
+                } finally {
+                    polling = false;
+                }
+            }
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const willOpen = menu.hidden;
+                menu.hidden = !willOpen;
+                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                if (willOpen) pollFeed(false);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!wrap.contains(e.target)) {
+                    menu.hidden = true;
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            list.addEventListener('click', (e) => {
+                const item = e.target.closest('[data-read-url]');
+                if (!item) return;
+                const readUrl = item.dataset.readUrl;
+                if (readUrl && navigator.sendBeacon) {
+                    const fd = new FormData();
+                    fd.append('_token', csrf);
+                    navigator.sendBeacon(readUrl, fd);
+                }
+            });
+
+            readAllBtn?.addEventListener('click', async () => {
+                try {
+                    const res = await fetch(readAllUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    });
+                    if (res.ok) {
+                        renderFeed({ unread_count: 0, notifications: [] }, false);
+                    }
+                } catch {}
+            });
+
+            toastClose?.addEventListener('click', () => {
+                if (toast) toast.hidden = true;
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) pollFeed(true);
+            });
+            window.addEventListener('focus', () => pollFeed(true));
+            window.addEventListener('pageshow', () => pollFeed(true));
+
+            if ('BroadcastChannel' in window) {
+                try {
+                    const ch = new BroadcastChannel('cmyk_portal_orders');
+                    ch.addEventListener('message', () => pollFeed(true));
+                } catch {}
+            }
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'cmyk_portal_order_ping') pollFeed(true);
+            });
+
+            setInterval(() => pollFeed(true), 4000);
+        })();
+        @endif
     </script>
 </body>
 </html>

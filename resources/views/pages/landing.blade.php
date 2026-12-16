@@ -314,7 +314,7 @@
                 <span class="ch k" data-ch="K">K</span>
             </p>
 
-            <p class="tagline">منصة تشغيل المطبعة وبوابة لمتابعة طلب العميل برقم الأمر والهاتف.</p>
+            <p class="tagline">منصة تشغيل المطبعة وبوابة لإرسال ومتابعة طلبات العملاء برقم الهاتف.</p>
 
             <div class="hero-actions">
                 <a href="{{ route('portal.lookup') }}" class="login-cta">متابعة الطلب</a>

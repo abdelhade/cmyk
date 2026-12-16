@@ -223,20 +223,32 @@ class AccountingController extends Controller
 
     public function generateStatementLink(Account $account): JsonResponse
     {
-        $token = $account->statement_token ?: bin2hex(random_bytes(24)); // 48-char hex token
-        if (! $account->statement_token) {
-            $account->update(['statement_token' => $token]);
-        }
+        abort_if($account->is_group, 404);
 
         return response()->json([
-            'url' => route('accounts.statement.public', ['token' => $token]),
+            'url' => route('accounts.statement.public', [
+                'codeHash' => $account->statementCodeHash(),
+                'idHash' => $account->statementIdHash(),
+            ]),
         ]);
+    }
+
+    public function statementByHashes(string $codeHash, string $idHash): AccountStatement|Response
+    {
+        $account = Account::findByStatementHashes($codeHash, $idHash);
+
+        return $this->renderPublicStatement($account);
     }
 
     public function statement(string $token): AccountStatement|Response
     {
         $account = Account::where('statement_token', $token)->where('is_group', false)->first();
 
+        return $this->renderPublicStatement($account);
+    }
+
+    private function renderPublicStatement(?Account $account): AccountStatement|Response
+    {
         if (! $account) {
             abort(404, 'الرابط غير صالح أو منتهي الصلاحية.');
         }

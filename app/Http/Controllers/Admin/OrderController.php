@@ -16,6 +16,7 @@ use App\Models\OutsourceJob;
 use App\Models\Supplier;
 use App\Models\SupplierLedgerEntry;
 use App\Services\AccountingService;
+use App\Services\AdminNotificationService;
 use App\Services\OrderWorkflowService;
 use App\Services\SequenceService;
 use App\View\Pages\Admin\Kanban;
@@ -23,6 +24,7 @@ use App\View\Pages\Admin\Orders\Create;
 use App\View\Pages\Admin\Orders\Index;
 use App\View\Pages\Admin\Orders\InvoicePrint;
 use App\View\Pages\Admin\Orders\JobTicket;
+use App\View\Pages\Admin\Orders\PortalIndex;
 use App\View\Pages\Admin\Orders\Show;
 use App\View\Pages\Admin\SalesInvoices\Index as SalesInvoicesIndex;
 use Illuminate\Http\RedirectResponse;
@@ -67,6 +69,54 @@ class OrderController extends Controller
                 'sort' => $sort,
                 'dir' => $dir,
             ],
+        );
+    }
+
+    public function portalOrders(Request $request, AdminNotificationService $notifications): PortalIndex
+    {
+        $sortable = ['order_number', 'title', 'stage', 'created_at', 'activity_type'];
+        $sort = in_array($request->query('sort'), $sortable, true) ? $request->query('sort') : 'created_at';
+        $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+
+        $orders = Order::query()
+            ->with(['customer', 'item'])
+            ->whereNull('created_by')
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $q = '%'.$request->string('q')->trim().'%';
+                $query->where(function ($inner) use ($q) {
+                    $inner->where('order_number', 'like', $q)
+                        ->orWhere('title', 'like', $q)
+                        ->orWhereHas('customer', function ($c) use ($q) {
+                            $c->where('name', 'like', $q)->orWhere('phone', 'like', $q);
+                        });
+                });
+            })
+            ->when($request->filled('stage'), fn ($q) => $q->where('stage', $request->integer('stage')))
+            ->when($request->filled('activity_type'), fn ($q) => $q->where('activity_type', $request->string('activity_type')))
+            ->orderBy($sort, $dir)
+            ->orderByDesc('id')
+            ->paginate(30)
+            ->withQueryString();
+
+        $newOrdersCount = Order::query()
+            ->whereNull('created_by')
+            ->where('stage', 1)
+            ->count();
+
+        $unreadNotificationsCount = $notifications->unreadCountForUser(Auth::user());
+
+        return new PortalIndex(
+            orders: $orders,
+            stages: Order::STAGES,
+            filters: [
+                'q' => $request->string('q')->toString(),
+                'stage' => $request->string('stage')->toString(),
+                'activity_type' => $request->string('activity_type')->toString(),
+                'sort' => $sort,
+                'dir' => $dir,
+            ],
+            newOrdersCount: $newOrdersCount,
+            unreadNotificationsCount: $unreadNotificationsCount,
         );
     }
 
@@ -174,8 +224,12 @@ class OrderController extends Controller
             ->with('success', "تم إنشاء الأوردر {$order->order_number} بنجاح.");
     }
 
-    public function show(Order $order, OrderWorkflowService $workflow): Show
+    public function show(Order $order, OrderWorkflowService $workflow, AdminNotificationService $notifications): Show
     {
+        if (Auth::user()) {
+            $notifications->markOrderReadForUser(Auth::user(), $order->id);
+        }
+
         $order->load([
             'customer',
             'item',

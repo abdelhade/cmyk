@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\CustomerCategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\QuickCreateController;
 use App\Http\Controllers\Admin\ReportController;
@@ -21,7 +22,8 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // كشف الحساب — رابط مستقل قابل للمشاركة (بدون دخول)
-Route::get('/statement/{token}', [AccountingController::class, 'statement'])->name('accounts.statement.public');
+Route::get('/statement/{codeHash}/{idHash}', [AccountingController::class, 'statementByHashes'])->name('accounts.statement.public');
+Route::get('/statement/{token}', [AccountingController::class, 'statement'])->name('accounts.statement.legacy');
 
 foreach (['prd', 'srs', 'workflow'] as $doc) {
     Route::get("/{$doc}", fn () => response()->file(public_path("{$doc}.html")));
@@ -30,6 +32,7 @@ foreach (['prd', 'srs', 'workflow'] as $doc) {
 Route::prefix('portal')->name('portal.')->group(function () {
     Route::get('/', [PortalController::class, 'lookup'])->name('lookup');
     Route::post('/', [PortalController::class, 'track'])->middleware('throttle:10,1')->name('track');
+    Route::post('/orders', [PortalController::class, 'storeOrder'])->middleware('throttle:10,1')->name('orders.store');
     Route::post('/leave', [PortalController::class, 'leave'])->name('leave');
 
     Route::get('/orders/{order}', [PortalController::class, 'showOrder'])->name('orders.show');
@@ -128,6 +131,10 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
 
     // الطلبات
     Route::get('/orders', [OrderController::class, 'index'])->middleware('permission:orders.view')->name('orders.index');
+    Route::get('/portal-orders', [OrderController::class, 'portalOrders'])->middleware('permission:orders.view')->name('portal-orders.index');
+    Route::get('/notifications/feed', [NotificationController::class, 'feed'])->middleware('permission:orders.view')->name('notifications.feed');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('permission:orders.view')->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->middleware('permission:orders.view')->name('notifications.read');
     Route::get('/kanban', [OrderController::class, 'kanban'])->middleware('permission:orders.view')->name('kanban');
     Route::get('/orders/create', [OrderController::class, 'create'])->middleware('permission:orders.create')->name('orders.create');
     Route::post('/orders', [OrderController::class, 'store'])->middleware('permission:orders.create')->name('orders.store');
@@ -204,5 +211,6 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->grou
     });
     Route::middleware('permission:settings.create')->group(function () {
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('/settings/telegram-test', [SettingsController::class, 'testTelegram'])->name('settings.telegram-test');
     });
 });

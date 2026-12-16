@@ -17,7 +17,7 @@ class OrderWorkflowService
 {
     public function createOrder(
         Customer $customer,
-        User $creator,
+        ?User $creator,
         array $data,
         ?UploadedFile $designFile = null,
         int $initialStage = 1
@@ -54,7 +54,7 @@ class OrderWorkflowService
                 'order_number' => $nextNumber,
                 'customer_id' => $customer->id,
                 'item_id' => $item?->id,
-                'created_by' => $creator->id,
+                'created_by' => $creator?->id,
                 'title' => $data['title'],
                 'activity_type' => $item?->activity_type ?? ($data['activity_type'] ?? 'offset'),
                 'quantity' => $quantity,
@@ -74,11 +74,13 @@ class OrderWorkflowService
 
             OrderStageLog::create([
                 'order_id' => $order->id,
-                'user_id' => $creator->id,
+                'user_id' => $creator?->id,
                 'from_stage' => null,
                 'to_stage' => $initialStage,
                 'action' => 'order_created',
-                'notes' => 'تم تسجيل الطلب في النظام',
+                'notes' => $creator
+                    ? 'تم تسجيل الطلب في النظام'
+                    : 'تم تسجيل الطلب من بوابة العميل',
             ]);
 
             return $order;

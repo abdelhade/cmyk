@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Customer;
 use App\Models\Order;
 use Illuminate\Http\Request;
 
@@ -65,5 +66,25 @@ class PortalAccess
         $rightTail = $tail($right);
 
         return $leftTail === $rightTail && strlen($leftTail) >= 8;
+    }
+
+    public static function findCustomerByPhone(string $phone): ?Customer
+    {
+        $normalized = self::normalizePhone($phone);
+        if (strlen($normalized) < 8) {
+            return null;
+        }
+
+        $trimmed = trim($phone);
+        $exact = Customer::query()->where('phone', $trimmed)->first();
+        if ($exact) {
+            return $exact;
+        }
+
+        return Customer::query()
+            ->whereNotNull('phone')
+            ->orderBy('id')
+            ->get()
+            ->first(fn (Customer $customer) => self::phonesMatch($customer->phone, $phone));
     }
 }

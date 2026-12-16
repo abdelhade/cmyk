@@ -128,4 +128,61 @@ class Account extends Model
             default => $this->is_group ? 'حساب رئيسي' : 'حساب فرعي',
         };
     }
+
+    public function ensureStatementToken(): string
+    {
+        if (! $this->statement_token) {
+            $token = bin2hex(random_bytes(24));
+            $this->update(['statement_token' => $token]);
+        }
+
+        return (string) $this->statement_token;
+    }
+
+    public function statementCodeHash(): string
+    {
+        return self::hmacFor($this->ensureStatementToken(), 'code', (string) $this->code);
+    }
+
+    public function statementIdHash(): string
+    {
+        return self::hmacFor($this->ensureStatementToken(), 'id', (string) $this->id);
+    }
+
+    public static function findByStatementHashes(string $codeHash, string $idHash): ?self
+    {
+        if (
+            strlen($codeHash) !== 64
+            || strlen($idHash) !== 64
+            || ! ctype_xdigit($codeHash)
+            || ! ctype_xdigit($idHash)
+        ) {
+            return null;
+        }
+
+        $givenCode = strtolower($codeHash);
+        $givenId = strtolower($idHash);
+
+        $candidates = static::query()
+            ->where('is_group', false)
+            ->whereNotNull('statement_token')
+            ->get(['id', 'code', 'statement_token']);
+
+        foreach ($candidates as $candidate) {
+            $secret = (string) $candidate->statement_token;
+            $expectedCode = self::hmacFor($secret, 'code', (string) $candidate->code);
+            $expectedId = self::hmacFor($secret, 'id', (string) $candidate->id);
+
+            if (hash_equals($expectedCode, $givenCode) && hash_equals($expectedId, $givenId)) {
+                return static::query()->where('is_group', false)->find($candidate->id);
+            }
+        }
+
+        return null;
+    }
+
+    private static function hmacFor(string $secret, string $scope, string $value): string
+    {
+        return hash_hmac('sha256', "{$scope}:{$value}:{$secret}", (string) config('app.key', ''));
+    }
 }

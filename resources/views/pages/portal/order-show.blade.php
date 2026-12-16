@@ -116,7 +116,7 @@
                 <input type="text" name="description" class="input" style="flex:1; min-width:240px;" placeholder="صف التعديل الطارئ المطلوب..." required>
                 <button type="submit" class="btn btn-amber">إرسال أمر تغيير</button>
             </form>
-            @if ($order->changeRequests->count())
+                @if ($order->changeRequests->count())
                 <div class="table-wrap">
                     <table class="data-table">
                         <thead><tr><th>الوصف</th><th>التكلفة الإضافية</th><th>الحالة</th></tr></thead>
@@ -133,5 +133,18 @@
                 </div>
             @endif
         </div>
+    @endif
+
+    @if (session('success'))
+        <script>
+            try {
+                if ('BroadcastChannel' in window) {
+                    const ch = new BroadcastChannel('cmyk_portal_orders');
+                    ch.postMessage({ type: 'new_order', at: Date.now() });
+                    ch.close();
+                }
+                localStorage.setItem('cmyk_portal_order_ping', String(Date.now()));
+            } catch {}
+        </script>
     @endif
 @endsection
