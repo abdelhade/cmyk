@@ -400,6 +400,13 @@
             text-decoration: none;
         }
         .btn:hover { background: var(--subtle); }
+        .btn-icon {
+            width: 34px;
+            height: 32px;
+            padding: 0;
+            justify-content: center;
+            font-size: 13px;
+        }
         .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
         .btn-main {
             position: relative;
@@ -809,6 +816,7 @@
         .cmyk-modal-error.is-visible { display: block; }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.default.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body>
     <div class="cmyk-bar"></div>
@@ -923,7 +931,10 @@
                         </div>
                         <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                             @csrf
-                            <button type="submit" class="btn">خروج</button>
+                            <button type="submit" class="btn" title="خروج" aria-label="خروج">
+                                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                <span>خروج</span>
+                            </button>
                         </form>
                     </div>
                 </nav>
@@ -935,7 +946,10 @@
                     </div>
                     <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                         @csrf
-                        <button type="submit" class="btn">خروج</button>
+                        <button type="submit" class="btn" title="خروج" aria-label="خروج">
+                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                            <span>خروج</span>
+                        </button>
                     </form>
                 </div>
 
@@ -966,7 +980,10 @@
                         @if (session()->has(\App\Support\PortalAccess::SESSION_KEY))
                             <form method="POST" action="{{ route('portal.leave') }}" style="margin:0;">
                                 @csrf
-                                <button type="submit" class="btn">إنهاء المتابعة</button>
+                                <button type="submit" class="btn" title="إنهاء المتابعة" aria-label="إنهاء المتابعة">
+                                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                    <span>إنهاء المتابعة</span>
+                                </button>
                             </form>
                         @endif
                     </div>
@@ -979,7 +996,10 @@
                     @if (session()->has(\App\Support\PortalAccess::SESSION_KEY))
                         <form method="POST" action="{{ route('portal.leave') }}" style="margin:0;">
                             @csrf
-                            <button type="submit" class="btn">إنهاء المتابعة</button>
+                            <button type="submit" class="btn" title="إنهاء المتابعة" aria-label="إنهاء المتابعة">
+                                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                <span>إنهاء المتابعة</span>
+                            </button>
                         </form>
                     @endif
                 </div>

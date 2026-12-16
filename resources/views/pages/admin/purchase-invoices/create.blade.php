@@ -94,7 +94,9 @@
                                         <input type="number" step="0.01" min="0" name="lines[{{ $i }}][line_total]" class="input pi-value" value="{{ $line['line_total'] ?? '' }}" readonly tabindex="-1">
                                     </td>
                                     <td class="td-actions" data-label="">
-                                        <button type="button" class="btn pi-remove-line" title="حذف">×</button>
+                                        <button type="button" class="btn btn-icon btn-rose pi-remove-line" title="حذف" aria-label="حذف">
+                                            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -153,7 +155,9 @@
                 <input type="number" step="0.01" min="0" name="lines[__INDEX__][line_total]" class="input pi-value" readonly tabindex="-1">
             </td>
             <td class="td-actions" data-label="">
-                <button type="button" class="btn pi-remove-line" title="حذف">×</button>
+                <button type="button" class="btn btn-icon btn-rose pi-remove-line" title="حذف" aria-label="حذف">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                </button>
             </td>
         </tr>
     </template>

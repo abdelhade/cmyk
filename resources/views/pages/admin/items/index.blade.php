@@ -104,7 +104,11 @@
                                     <span class="badge b-r">معطّل</span>
                                 @endif
                             </td>
-                            <td class="td-actions" data-label=""><a href="{{ route('admin.items.edit', $item) }}" class="btn">تعديل</a></td>
+                            <td class="td-actions" data-label="">
+                                <a href="{{ route('admin.items.edit', $item) }}" class="btn btn-icon btn-primary" title="تعديل" aria-label="تعديل">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="9" style="text-align:center;padding:28px;color:var(--muted);">لا توجد نتائج مطابقة.</td></tr>

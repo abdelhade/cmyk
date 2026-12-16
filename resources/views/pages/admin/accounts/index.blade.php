@@ -75,7 +75,7 @@
                                 <div style="display:flex;gap:6px;justify-content:flex-end;">
                                     <button
                                         type="button"
-                                        class="btn btn-sm"
+                                        class="btn btn-icon"
                                         data-action="view"
                                         data-id="{{ $acc->id }}"
                                         data-code="{{ $acc->code }}"
@@ -89,10 +89,12 @@
                                         data-system="{{ $acc->is_system ? '1' : '0' }}"
                                         data-show-url="{{ route('admin.accounts.show', $acc) }}"
                                         data-share-url="{{ route('admin.accounts.statement.link', $acc) }}"
-                                    >عرض</button>
+                                        title="عرض"
+                                        aria-label="عرض"
+                                    ><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
                                     <button
                                         type="button"
-                                        class="btn btn-sm"
+                                        class="btn btn-icon"
                                         data-action="share"
                                         data-share-url="{{ route('admin.accounts.statement.link', $acc) }}"
                                         data-name="{{ $acc->name }}"
@@ -100,14 +102,12 @@
                                         title="كشف الحساب"
                                         aria-label="كشف الحساب"
                                     >
-                                        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                                        </svg>
+                                        <i class="fa-solid fa-link" aria-hidden="true"></i>
                                     </button>
                                     @if (auth()->user()->hasPermission('accounts.create'))
                                         <button
                                             type="button"
-                                            class="btn btn-sm btn-primary"
+                                            class="btn btn-icon btn-primary"
                                             data-action="edit"
                                             data-id="{{ $acc->id }}"
                                             data-code="{{ $acc->code }}"
@@ -118,7 +118,9 @@
                                             data-active="{{ $acc->is_active ? '1' : '0' }}"
                                             data-system="{{ $acc->is_system ? '1' : '0' }}"
                                             data-update-url="{{ route('admin.accounts.update', $acc) }}"
-                                        >تعديل</button>
+                                            title="تعديل"
+                                            aria-label="تعديل"
+                                        ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
                                     @endif
                                 </div>
                             </td>
@@ -186,7 +188,9 @@
                     كشف الحساب
                 </button>
                 @if (auth()->user()->hasPermission('accounts.create'))
-                    <button type="button" class="btn btn-primary" id="btnViewToEdit">تعديل</button>
+                    <button type="button" class="btn btn-icon btn-primary" id="btnViewToEdit" title="تعديل" aria-label="تعديل">
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    </button>
                 @endif
             </div>
         </div>

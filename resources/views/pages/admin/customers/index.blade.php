@@ -85,8 +85,12 @@
                                 <strong style="color:{{ $balances[$c->id] > $c->credit_limit ? 'var(--rose)' : 'var(--ink)' }};">{{ number_format($balances[$c->id], 2) }} ج.م</strong>
                             </td>
                             <td class="td-actions" data-label="">
-                                <a href="{{ route('admin.customers.show', $c) }}" class="btn">كشف الحساب</a>
-                                <a href="{{ route('admin.customers.edit', $c) }}" class="btn">تعديل</a>
+                                <a href="{{ route('admin.customers.show', $c) }}" class="btn btn-icon" title="عرض كشف الحساب" aria-label="عرض كشف الحساب">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                </a>
+                                <a href="{{ route('admin.customers.edit', $c) }}" class="btn btn-icon btn-primary" title="تعديل" aria-label="تعديل">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                </a>
                             </td>
                         </tr>
                     @empty

@@ -75,7 +75,11 @@
                             <td data-label="النشاط">{{ $order->activityLabel() }}</td>
                             <td data-label="المرحلة"><span class="badge b-c">{{ $order->stage }}. {{ $order->stageName() }}</span></td>
                             <td data-label="الإجمالي">{{ number_format($order->effectiveTotal(), 2) }} ج.م</td>
-                            <td class="td-actions" data-label=""><a href="{{ route('admin.orders.show', $order) }}" class="btn">عرض</a></td>
+                            <td class="td-actions" data-label="">
+                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-icon" title="عرض" aria-label="عرض">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted);">لا توجد طلبات.</td></tr>

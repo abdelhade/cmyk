@@ -31,7 +31,9 @@
         </div>
         <div class="page-head-actions">
             @if(auth()->user()->hasPermission('items.create'))
-                <a href="{{ route('admin.activities.edit', $activity) }}" class="btn">تعديل النشاط</a>
+                <a href="{{ route('admin.activities.edit', $activity) }}" class="btn btn-icon" title="تعديل النشاط" aria-label="تعديل النشاط">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                </a>
                 <a href="{{ route('admin.items.create') }}?activity_type_id={{ $activity->id }}" class="btn-add" title="إضافة صنف" aria-label="إضافة صنف">+</a>
             @endif
         </div>
@@ -129,7 +131,9 @@
                                 @endif
                             </td>
                             <td class="td-actions" data-label="">
-                                <a href="{{ route('admin.items.edit', $item) }}" class="btn">تعديل</a>
+                                <a href="{{ route('admin.items.edit', $item) }}" class="btn btn-icon btn-primary" title="تعديل" aria-label="تعديل">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                </a>
                             </td>
                         </tr>
                     @empty

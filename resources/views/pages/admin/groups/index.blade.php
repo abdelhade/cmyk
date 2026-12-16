@@ -45,7 +45,11 @@
                             <td data-label="الأب">{{ $group->parent?->name ?? '—' }}</td>
                             <td data-label="النشاط"><span class="badge b-c">{{ $group->activity_type }}</span></td>
                             <td data-label="عدد الأصناف">{{ $group->items_count }}</td>
-                            <td class="td-actions" data-label=""><a href="{{ route('admin.groups.edit', $group) }}" class="btn">تعديل</a></td>
+                            <td class="td-actions" data-label="">
+                                <a href="{{ route('admin.groups.edit', $group) }}" class="btn btn-icon btn-primary" title="تعديل" aria-label="تعديل">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted);">لا توجد مجموعات.</td></tr>

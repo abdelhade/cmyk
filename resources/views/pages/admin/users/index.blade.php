@@ -71,13 +71,17 @@
                             <td data-label="الدور"><span class="badge b-c">{{ $user->roleLabel() }}</span></td>
                             <td class="td-actions" data-label="">
                                 @if (auth()->user()->hasPermission('users.create'))
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="btn">تعديل</a>
+                                    <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-icon btn-primary" title="تعديل" aria-label="تعديل">
+                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    </a>
                                 @endif
                                 @if (auth()->user()->hasPermission('users.delete') && $user->id !== auth()->id())
                                     <form method="POST" action="{{ route('admin.users.destroy', $user) }}" style="display:inline;" onsubmit="return confirm('حذف المستخدم «{{ $user->name }}»؟');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-rose">حذف</button>
+                                        <button type="submit" class="btn btn-icon btn-rose" title="حذف" aria-label="حذف">
+                                            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                        </button>
                                     </form>
                                 @endif
                             </td>

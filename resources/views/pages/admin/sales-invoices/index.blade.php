@@ -38,7 +38,9 @@
                             <td data-label="الإجمالي"><strong>{{ number_format($order->effectiveTotal(), 2) }} ج.م</strong></td>
                             <td class="td-actions" data-label="">
                                 <a href="{{ route('admin.orders.invoice-print', $order) }}" class="btn btn-primary" target="_blank">طباعة</a>
-                                <a href="{{ route('admin.orders.show', $order) }}" class="btn">عرض</a>
+                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-icon" title="عرض" aria-label="عرض">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                </a>
                             </td>
                         </tr>
                     @empty

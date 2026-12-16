@@ -60,7 +60,9 @@
                             <td data-label="تاريخ الإضافة">{{ $category->created_at?->format('Y-m-d') }}</td>
                             <td class="td-actions" data-label="">
                                 @if ($canCreate())
-                                    <a href="{{ route('admin.customer-categories.edit', $category) }}" class="btn">تعديل</a>
+                                    <a href="{{ route('admin.customer-categories.edit', $category) }}" class="btn btn-icon btn-primary" title="تعديل" aria-label="تعديل">
+                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    </a>
                                 @endif
                             </td>
                         </tr>

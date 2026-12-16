@@ -29,8 +29,8 @@
             @endif
 
             {{-- زر عرض بيانات الحساب (موديل بسيط) --}}
-            <button type="button" class="btn" id="btnViewInfo" title="عرض بيانات الحساب">
-                عرض
+            <button type="button" class="btn btn-icon" id="btnViewInfo" title="عرض بيانات الحساب" aria-label="عرض بيانات الحساب">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i>
             </button>
 
             {{-- زر كشف حساب (موديل الحركات) --}}
@@ -47,7 +47,9 @@
             </button>
 
             @if (auth()->user()->hasPermission('accounts.create'))
-                <button type="button" class="btn btn-primary" id="btnEditAccount">تعديل</button>
+                <button type="button" class="btn btn-icon btn-primary" id="btnEditAccount" title="تعديل" aria-label="تعديل">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                </button>
             @endif
 
             <a href="{{ route('admin.accounts.index', ['type' => $type]) }}" class="btn">رجوع</a>
@@ -131,7 +133,9 @@
 
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--border);">
                 @if (auth()->user()->hasPermission('accounts.create'))
-                    <button type="button" class="btn btn-primary" id="btnInfoToEdit">تعديل</button>
+                    <button type="button" class="btn btn-icon btn-primary" id="btnInfoToEdit" title="تعديل" aria-label="تعديل">
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    </button>
                 @endif
                 <button type="button" class="btn" id="btnCloseInfo2">إغلاق</button>
             </div>

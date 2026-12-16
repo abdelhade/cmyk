@@ -60,7 +60,11 @@
                             <td data-label="النوع"><span class="badge {{ $sup->type === 'outsource' ? 'b-m' : 'b-c' }}">{{ $sup->typeLabel() }}</span></td>
                             <td data-label="التخصص">{{ $sup->specialty ?? '—' }}</td>
                             <td data-label="الرصيد المستحق"><strong>{{ number_format($balances[$sup->id] ?? 0, 2) }} ج.م</strong></td>
-                            <td class="td-actions" data-label=""><a href="{{ route('admin.suppliers.edit', $sup) }}" class="btn">تعديل</a></td>
+                            <td class="td-actions" data-label="">
+                                <a href="{{ route('admin.suppliers.edit', $sup) }}" class="btn btn-icon btn-primary" title="تعديل" aria-label="تعديل">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">لا توجد نتائج مطابقة.</td></tr>
