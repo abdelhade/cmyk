@@ -88,21 +88,22 @@ class OrderWorkflowService
     }
 
     /**
-     * Validate Business Rule: Stage 4 -> 5 Financial Gate.
+     * Validate Business Rule: Stage 4 -> 5 Proof Approval & Financial Gate.
      *
-     * @return array{allowed: bool, reason: string|null}
+     * @return array{allowed: bool, type: string|null, reason: string|null}
      */
     public function canEnterProduction(Order $order, ?float $knownCustomerBalance = null): array
     {
-        if ($order->credit_exception) {
-            return ['allowed' => true, 'reason' => null];
-        }
-
         if ($order->proof_status !== 'approved') {
             return [
                 'allowed' => false,
+                'type' => 'proof',
                 'reason' => 'يجب اعتماد البروفة من العميل أولاً قبل الدخول لمرحلة التشغيل.',
             ];
+        }
+
+        if ($order->credit_exception) {
+            return ['allowed' => true, 'type' => null, 'reason' => null];
         }
 
         if ((float) $order->required_down_payment > 0 && (float) $order->down_payment_paid < (float) $order->required_down_payment) {
@@ -110,6 +111,7 @@ class OrderWorkflowService
 
             return [
                 'allowed' => false,
+                'type' => 'financial',
                 'reason' => "لم يتم سداد الدفعة المقدمة المتفق عليها (المتبقي {$missing} ج.م). يلزم السداد أو منح استثناء من الإدارة.",
             ];
         }
@@ -122,6 +124,7 @@ class OrderWorkflowService
         if ($projectedBalance > (float) $customer->credit_limit) {
             return [
                 'allowed' => false,
+                'type' => 'financial',
                 'reason' => sprintf(
                     'تجاوز العميل الحد الائتماني (الرصيد المتوقع %s ج.م يتجاوز الحد %s ج.م). يلزم التحصيل أو منح استثناء من الإدارة.',
                     number_format($projectedBalance, 2),
@@ -130,7 +133,7 @@ class OrderWorkflowService
             ];
         }
 
-        return ['allowed' => true, 'reason' => null];
+        return ['allowed' => true, 'type' => null, 'reason' => null];
     }
 
     /**

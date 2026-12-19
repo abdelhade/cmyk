@@ -15,11 +15,21 @@
                 @endforeach
             </select>
         </div>
+        @php
+            $selectedActivityId = (string) old(
+                'activity_type_id',
+                $group?->activity_type_id
+                    ?? ($group?->activity_type ? $activityTypes->firstWhere('slug', $group->activity_type)?->id : null)
+                    ?? request()->query('activity_type_id')
+                    ?? $activityTypes->firstWhere('slug', 'offset')?->id
+                    ?? $activityTypes->first()?->id
+            );
+        @endphp
         <div class="field">
-            <label for="activity_type">نوع النشاط *</label>
-            <select id="activity_type" name="activity_type" class="input" required>
-                @foreach (['offset' => 'أوفست', 'screen' => 'سلك سكرين', 'signage' => 'يفط ولافتات', 'digital' => 'طباعة ديجيتال', 'raw_material' => 'خامات تشغيل'] as $value => $label)
-                    <option value="{{ $value }}" @selected(old('activity_type', $group->activity_type ?? 'offset') === $value)>{{ $label }}</option>
+            <label for="activity_type_id">نوع النشاط *</label>
+            <select id="activity_type_id" name="activity_type_id" class="input" required>
+                @foreach ($activityTypes as $activityType)
+                    <option value="{{ $activityType->id }}" @selected($selectedActivityId === (string) $activityType->id)>{{ $activityType->name }}</option>
                 @endforeach
             </select>
         </div>

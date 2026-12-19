@@ -358,7 +358,11 @@ class OrderController extends Controller
             'notes' => 'تم منح استثناء إداري لتجاوز البوابة المالية',
         ]);
 
-        return back()->with('success', 'تم منح الاستثناء الإداري؛ يمكنك الآن نقل الأوردر لمرحلة التشغيل (5).');
+        $message = $order->proof_status === 'approved'
+            ? 'تم منح الاستثناء الإداري؛ يمكنك الآن نقل الأوردر لمرحلة التشغيل (5).'
+            : 'تم منح الاستثناء المالي؛ يرجى اعتماد البروفة أولاً لنقل الأوردر لمرحلة التشغيل (5).';
+
+        return back()->with('success', $message);
     }
 
     public function recordPayment(Request $request, Order $order, AccountingService $accounting, SequenceService $sequences): RedirectResponse

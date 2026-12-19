@@ -13,10 +13,12 @@ class Form extends Component
 
     /**
      * @param  Collection<int, \App\Models\ItemGroup>  $groups
+     * @param  Collection<int, \App\Models\ActivityType>  $activityTypes
      */
     public function __construct(
         public Collection $groups,
         public ?Item $item = null,
+        public Collection $activityTypes = new Collection,
     ) {
         $this->isEdit = $item !== null;
     }

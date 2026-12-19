@@ -253,14 +253,20 @@ class AccountingController extends Controller
             abort(404, 'الرابط غير صالح أو منتهي الصلاحية.');
         }
 
-        $account->load('parent');
+        $account->load(['parent', 'customer']);
         [$ledgerRows, $balance] = $this->buildLedgerRows($account);
+        $orders = $account->customer
+            ? $account->customer->orders()
+                ->withSum(['changeRequests as approved_change_requests_sum_extra_cost' => fn ($q) => $q->where('status', 'approved')], 'extra_cost')
+                ->get()
+            : collect();
 
         return new AccountStatement(
             account: $account,
             balance: $balance,
             ledgerRows: $ledgerRows,
             generatedAt: now()->format('Y-m-d H:i'),
+            orders: $orders,
         );
     }
 

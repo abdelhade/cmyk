@@ -19,7 +19,7 @@ class Show extends Page
     public bool $canGrantCreditException;
 
     /**
-     * @param  array{allowed: bool, reason: ?string}  $gate
+     * @param  array{allowed: bool, type?: ?string, reason: ?string}  $gate
      * @param  Collection<int, Supplier>  $outsourceSuppliers
      * @param  Collection<int, Account>  $cashAccounts
      * @param  Collection<int, Item>  $stockItems
@@ -137,6 +137,17 @@ class Show extends Page
         $file = $this->order->design_file_path ? 'ملف عميل مرفق' : 'بدون ملف عميل';
 
         return $this->proofStatusLabel().' · '.$file;
+    }
+
+    public function proofIsImage(): bool
+    {
+        if (! $this->order->proof_file_path) {
+            return false;
+        }
+
+        $ext = strtolower(pathinfo($this->order->proof_file_path, PATHINFO_EXTENSION));
+
+        return in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
     }
 
     public function outsourceSummary(): string

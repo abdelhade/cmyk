@@ -11,10 +11,12 @@ class Edit extends Page
 {
     /**
      * @param  Collection<int, \App\Models\ItemGroup>  $groups
+     * @param  Collection<int, \App\Models\ActivityType>  $activityTypes
      */
     public function __construct(
         public Item $item,
         public Collection $groups,
+        public Collection $activityTypes = new Collection,
     ) {}
 
     public function render(): View

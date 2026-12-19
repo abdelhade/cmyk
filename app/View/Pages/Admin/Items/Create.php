@@ -10,9 +10,11 @@ class Create extends Page
 {
     /**
      * @param  Collection<int, \App\Models\ItemGroup>  $groups
+     * @param  Collection<int, \App\Models\ActivityType>  $activityTypes
      */
     public function __construct(
         public Collection $groups,
+        public Collection $activityTypes = new Collection,
     ) {}
 
     public function render(): View

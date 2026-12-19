@@ -23,7 +23,7 @@
                     <button type="submit" class="btn-main">حفظ</button>
                 </div>
             </div>
-            <x-admin.items.form :groups="$groups" />
+            <x-admin.items.form :groups="$groups" :activity-types="$activityTypes" />
         </form>
     </div>
 @endsection

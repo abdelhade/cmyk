@@ -14,11 +14,21 @@
             <label for="name">اسم الصنف *</label>
             <input type="text" id="name" name="name" class="input" value="{{ old('name', $item->name ?? '') }}" required autofocus>
         </div>
+        @php
+            $selectedActivityId = (string) old(
+                'activity_type_id',
+                $item?->activity_type_id
+                    ?? ($item?->activity_type ? $activityTypes->firstWhere('slug', $item->activity_type)?->id : null)
+                    ?? request()->query('activity_type_id')
+                    ?? $activityTypes->firstWhere('slug', 'offset')?->id
+                    ?? $activityTypes->first()?->id
+            );
+        @endphp
         <div class="field">
-            <label for="activity_type">النشاط *</label>
-            <select id="activity_type" name="activity_type" class="input" required>
-                @foreach (['offset' => 'أوفست', 'screen' => 'سلك سكرين', 'signage' => 'يفط ولافتات', 'digital' => 'طباعة ديجيتال'] as $value => $label)
-                    <option value="{{ $value }}" @selected(old('activity_type', $item->activity_type ?? 'offset') === $value)>{{ $label }}</option>
+            <label for="activity_type_id">النشاط *</label>
+            <select id="activity_type_id" name="activity_type_id" class="input" required>
+                @foreach ($activityTypes as $activityType)
+                    <option value="{{ $activityType->id }}" @selected($selectedActivityId === (string) $activityType->id)>{{ $activityType->name }}</option>
                 @endforeach
             </select>
         </div>

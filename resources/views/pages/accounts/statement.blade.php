@@ -118,6 +118,29 @@
         .b-g { background: #d1fae5; color: #065f46; }
         .b-r { background: #ffe4e6; color: #9f1239; }
         .b-c { background: #e0f2fe; color: #0369a1; }
+        .b-a { background: #fef3c7; color: #92400e; }
+
+        .stage-cell { min-width: 170px; }
+        .stage-progress {
+            margin-top: 6px;
+            height: 5px;
+            width: 100%;
+            max-width: 180px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .stage-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--cyan);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .stage-progress-fill.is-done { background: var(--emerald); }
+        .stage-progress-fill.is-early { background: #d97706; }
 
         .footer-note {
             margin-top: 32px;
@@ -273,6 +296,61 @@
             </table>
         </div>
     </div>
+
+    {{-- الطلبات ومراحلها (لحسابات العملاء فقط) --}}
+    @if ($account->customer)
+        <div class="card">
+            <h2>الطلبات ومراحلها ({{ $orders->count() }})</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>رقم الطلب</th>
+                            <th>الطلب</th>
+                            <th>الكمية</th>
+                            <th>الإجمالي</th>
+                            <th>المرحلة الحالية</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($orders as $i => $order)
+                            @php
+                                $stage = (int) $order->stage;
+                                $stagePercent = min(100, max(0, (int) round(($stage / 9) * 100)));
+                                $stageBadgeClass = $stage >= 9 ? 'b-g' : ($stage >= 5 ? 'b-c' : 'b-a');
+                                $stageFillClass = $stage >= 9 ? 'is-done' : ($stage >= 5 ? '' : 'is-early');
+                            @endphp
+                            <tr>
+                                <td style="color:var(--muted);font-size:12px;">{{ $i + 1 }}</td>
+                                <td><code style="font-size:12px;">{{ $order->order_number }}</code></td>
+                                <td>
+                                    <div style="font-weight:700;">{{ $order->title }}</div>
+                                    <div style="font-size:12px;color:var(--muted);">{{ $order->activityLabel() }}</div>
+                                </td>
+                                <td>{{ number_format((float) $order->quantity, 0) }}</td>
+                                <td style="white-space:nowrap;font-weight:700;">{{ number_format($order->effectiveTotal(), 2) }} ج.م</td>
+                                <td class="stage-cell">
+                                    <span class="badge {{ $stageBadgeClass }}">{{ $stage }}/9 — {{ $order->stageName() }}</span>
+                                    <div class="stage-progress" aria-hidden="true">
+                                        <div class="stage-progress-fill {{ $stageFillClass }}" style="width: {{ $stagePercent }}%;"></div>
+                                    </div>
+                                </td>
+                                <td style="white-space:nowrap;color:var(--muted);font-size:13px;">{{ $order->created_at?->format('Y-m-d') ?? '—' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" style="text-align:center;padding:32px;color:var(--muted);">
+                                    لا توجد طلبات مسجلة لهذا العميل.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
 
     <p class="footer-note">
         هذا الكشف صادر تلقائياً من نظام CMYK ERP بتاريخ {{ $generatedAt }} · للاستفسار تواصل مع إدارة المطبعة

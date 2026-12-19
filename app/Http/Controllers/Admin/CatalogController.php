@@ -136,7 +136,7 @@ class CatalogController extends Controller
             ->orderBy('name')
             ->get();
 
-        return new Create(groups: $groups);
+        return new Create(groups: $groups, activityTypes: $this->activityTypes());
     }
 
     public function storeItem(Request $request): RedirectResponse
@@ -156,7 +156,7 @@ class CatalogController extends Controller
     {
         $groups = ItemGroup::with('parent')->orderBy('parent_id')->orderBy('name')->get();
 
-        return new Edit(item: $item, groups: $groups);
+        return new Edit(item: $item, groups: $groups, activityTypes: $this->activityTypes());
     }
 
     public function updateItem(Request $request, Item $item): RedirectResponse
@@ -199,7 +199,7 @@ class CatalogController extends Controller
     {
         $groups = ItemGroup::with('parent')->orderBy('parent_id')->orderBy('name')->get();
 
-        return new GroupCreate(groups: $groups);
+        return new GroupCreate(groups: $groups, activityTypes: $this->activityTypes());
     }
 
     public function storeGroup(Request $request): RedirectResponse
@@ -222,7 +222,7 @@ class CatalogController extends Controller
             ->orderBy('name')
             ->get();
 
-        return new GroupEdit(group: $itemGroup, groups: $groups);
+        return new GroupEdit(group: $itemGroup, groups: $groups, activityTypes: $this->activityTypes());
     }
 
     public function updateGroup(Request $request, ItemGroup $itemGroup): RedirectResponse
@@ -295,5 +295,16 @@ class CatalogController extends Controller
             ],
             'activity_type' => ['nullable', 'string', 'max:100'],
         ]);
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, ActivityType>
+     */
+    private function activityTypes()
+    {
+        return ActivityType::query()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
     }
 }

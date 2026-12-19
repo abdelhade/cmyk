@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\ActivityType;
 use App\Models\Customer;
 use App\Models\Item;
+use App\Models\ItemGroup;
 use App\Models\JournalEntry;
 use App\Models\Order;
 use App\Models\OrderChangeRequest;
@@ -580,5 +581,149 @@ class ServicesAndPermissionsTest extends TestCase
             ->assertOk()
             ->assertSee($supplierAccount->name)
             ->assertSee('downloadStatementPdf', false);
+    }
+
+    public function test_group_and_item_forms_use_activity_type_id(): void
+    {
+        $admin = User::where('username', 'admin')->firstOrFail();
+        $screen = ActivityType::where('slug', 'screen')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.groups.create'))
+            ->assertOk()
+            ->assertSee('name="activity_type_id"', false)
+            ->assertSee('value="'.$screen->id.'"', false);
+
+        $this->actingAs($admin)
+            ->post(route('admin.groups.store'), [
+                'name' => 'بلاستيك',
+                'activity_type_id' => $screen->id,
+            ])
+            ->assertRedirect(route('admin.groups.index'));
+
+        $group = ItemGroup::where('name', 'بلاستيك')->firstOrFail();
+        $this->assertSame($screen->id, $group->activity_type_id);
+        $this->assertSame('screen', $group->activity_type);
+
+        $this->actingAs($admin)
+            ->get(route('admin.groups.edit', $group))
+            ->assertOk()
+            ->assertSee('name="activity_type_id"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.items.create', ['activity_type_id' => $screen->id]))
+            ->assertOk()
+            ->assertSee('name="activity_type_id"', false);
+
+        $this->actingAs($admin)
+            ->post(route('admin.items.store'), [
+                'item_group_id' => $group->id,
+                'activity_type_id' => $screen->id,
+                'name' => 'طباعة كيس بلاستيك',
+                'pricing_mode' => 'fixed',
+                'base_price' => 25,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.activities.show', $screen->id));
+
+        $item = Item::where('name', 'طباعة كيس بلاستيك')->firstOrFail();
+        $this->assertSame($screen->id, $item->activity_type_id);
+        $this->assertSame('screen', $item->activity_type);
+
+        $this->actingAs($admin)
+            ->get(route('admin.items.edit', $item))
+            ->assertOk()
+            ->assertSee('name="activity_type_id"', false);
+    }
+
+    public function test_public_statement_shows_orders_and_stages_for_customers_only(): void
+    {
+        $customer = Customer::whereHas('orders')->firstOrFail();
+        $order = $customer->orders()->firstOrFail();
+        $customerAccount = app(AccountingService::class)->ensureCustomerAccount($customer);
+
+        $customerUrl = route('accounts.statement.public', [
+            'codeHash' => $customerAccount->statementCodeHash(),
+            'idHash' => $customerAccount->statementIdHash(),
+        ]);
+
+        $this->get($customerUrl)
+            ->assertOk()
+            ->assertSee('الطلبات ومراحلها')
+            ->assertSee($order->order_number)
+            ->assertSee($order->title)
+            ->assertSee($order->stage.'/9 — '.$order->stageName());
+
+        $supplier = Supplier::firstOrFail();
+        $supplierAccount = app(AccountingService::class)->ensureSupplierAccount($supplier);
+
+        $supplierUrl = route('accounts.statement.public', [
+            'codeHash' => $supplierAccount->statementCodeHash(),
+            'idHash' => $supplierAccount->statementIdHash(),
+        ]);
+
+        $this->get($supplierUrl)
+            ->assertOk()
+            ->assertDontSee('الطلبات ومراحلها');
+    }
+
+    public function test_credit_exception_does_not_bypass_proof_approval_and_show_page_distinguishes_gate(): void
+    {
+        $admin = User::where('username', 'admin')->firstOrFail();
+        $order = Order::where('order_number', 'ORD-2082')->firstOrFail();
+        $order->update(['stage' => 4, 'proof_status' => 'pending', 'credit_exception' => false]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertSee('اعتماد البروفة (4 ← 5):')
+            ->assertSee('فتح التصميم والبروفة')
+            ->assertDontSee('بوابة التشغيل المالي (4 ← 5):')
+            ->assertDontSee('منح استثناء إداري');
+
+        // Granting credit exception does not bypass unapproved proof
+        $this->actingAs($admin)
+            ->post(route('admin.orders.credit-exception', $order))
+            ->assertSessionHas('success', 'تم منح الاستثناء المالي؛ يرجى اعتماد البروفة أولاً لنقل الأوردر لمرحلة التشغيل (5).');
+
+        $this->actingAs($admin)
+            ->post(route('admin.orders.transition', $order), ['target_stage' => 5])
+            ->assertSessionHas('error');
+        $this->assertSame(4, (int) $order->fresh()->stage);
+
+        // Approving proof with credit exception allows entering stage 5
+        $order->update(['proof_status' => 'approved']);
+        $this->actingAs($admin)
+            ->post(route('admin.orders.transition', $order), ['target_stage' => 5])
+            ->assertSessionHas('success');
+        $this->assertSame(5, (int) $order->fresh()->stage);
+    }
+
+    public function test_admin_proof_modal_displays_image_preview_only_for_images(): void
+    {
+        $admin = User::where('username', 'admin')->firstOrFail();
+        $order = Order::where('order_number', 'ORD-2082')->firstOrFail();
+
+        $order->update([
+            'proof_file_path' => 'proofs/sample-proof.jpeg',
+            'proof_file_name' => 'sample-proof.jpeg',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertSee('<img', false)
+            ->assertSee('storage/proofs/sample-proof.jpeg', false)
+            ->assertSee('عرض بالحجم الكامل');
+
+        $order->update([
+            'proof_file_path' => 'proofs/sample-proof.pdf',
+            'proof_file_name' => 'sample-proof.pdf',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertDontSee('عرض بالحجم الكامل');
     }
 }

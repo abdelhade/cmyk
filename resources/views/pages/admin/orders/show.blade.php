@@ -50,16 +50,30 @@
                 @endforeach
             </div>
 
-            @if ((int) $order->stage === 4 && ! $gate['allowed'])
-                <div class="alert alert-error" style="margin-top: var(--space-3);">
-                    <strong>بوابة التشغيل المالي (4 ← 5):</strong> {{ $gate['reason'] }}
-                    @if ($canGrantCreditException)
-                        <form method="POST" action="{{ route('admin.orders.credit-exception', $order) }}" style="display:inline-block; margin-inline-start:10px;">
-                            @csrf
-                            <button type="submit" class="btn btn-primary">منح استثناء إداري</button>
-                        </form>
-                    @endif
-                </div>
+            @php
+                $isStage4Blocked = (int) $order->stage === 4 && ! $gate['allowed'];
+                $gateType = $gate['type'] ?? 'financial';
+            @endphp
+
+            @if ($isStage4Blocked)
+                @if ($gateType === 'proof')
+                    <div class="alert alert-warn" style="margin-top: var(--space-3);">
+                        <strong>اعتماد البروفة (4 ← 5):</strong> {{ $gate['reason'] }}
+                        <button type="button" class="btn btn-primary" data-order-modal="proof" style="margin-inline-start:10px;">
+                            فتح التصميم والبروفة
+                        </button>
+                    </div>
+                @else
+                    <div class="alert alert-error" style="margin-top: var(--space-3);">
+                        <strong>بوابة التشغيل المالي (4 ← 5):</strong> {{ $gate['reason'] }}
+                        @if ($canGrantCreditException)
+                            <form method="POST" action="{{ route('admin.orders.credit-exception', $order) }}" style="display:inline-block; margin-inline-start:10px;">
+                                @csrf
+                                <button type="submit" class="btn btn-primary">منح استثناء إداري</button>
+                            </form>
+                        @endif
+                    </div>
+                @endif
             @endif
 
             @if ($canAdvance())
@@ -67,7 +81,11 @@
                     <form method="POST" action="{{ route('admin.orders.transition', $order) }}">
                         @csrf
                         <input type="hidden" name="target_stage" value="{{ $nextStageNumber() }}">
-                        <button type="submit" class="btn-main">
+                        <button
+                            type="submit"
+                            class="btn-main"
+                            @if ($isStage4Blocked) disabled aria-disabled="true" title="{{ $gate['reason'] }}" style="opacity:.55;cursor:not-allowed;" @endif
+                        >
                             نقل للمرحلة التالية ({{ $nextStageLabel() }})
                         </button>
                     </form>
@@ -259,6 +277,20 @@
                     <div>
                         <strong>ملف البروفة:</strong>
                         <a href="{{ asset('storage/' . $order->proof_file_path) }}" target="_blank" class="row-link">{{ $order->proof_file_name }}</a>
+                        @if ($proofIsImage())
+                            <div style="margin-top:10px; border:1px solid var(--border); border-radius:10px; padding:10px; background:var(--subtle); text-align:center;">
+                                <a href="{{ asset('storage/' . $order->proof_file_path) }}" target="_blank" title="عرض بالحجم الكامل">
+                                    <img
+                                        src="{{ asset('storage/' . $order->proof_file_path) }}"
+                                        alt="{{ $order->proof_file_name ?? 'معاينة البروفة' }}"
+                                        style="max-width:100%; max-height:280px; display:block; margin:0 auto; border-radius:8px; object-fit:contain;"
+                                    >
+                                </a>
+                                <div style="margin-top:6px; font-size:12.5px;">
+                                    <a href="{{ asset('storage/' . $order->proof_file_path) }}" target="_blank" class="row-link">عرض بالحجم الكامل</a>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 @endif
             </div>

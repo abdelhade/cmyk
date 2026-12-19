@@ -13,10 +13,12 @@ class GroupForm extends Component
 
     /**
      * @param  Collection<int, ItemGroup>  $groups
+     * @param  Collection<int, \App\Models\ActivityType>  $activityTypes
      */
     public function __construct(
         public Collection $groups,
         public ?ItemGroup $group = null,
+        public Collection $activityTypes = new Collection,
     ) {
         $this->isEdit = $group !== null;
     }
