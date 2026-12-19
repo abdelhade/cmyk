@@ -145,6 +145,17 @@ class PortalController extends Controller
 
     public function showOrder(Request $request, Order $order): OrderShow|RedirectResponse
     {
+        // دعم رابط التتبع المباشر: ?t=<token>
+        if (! PortalAccess::canAccess($request, $order)) {
+            $token = (string) $request->query('t', '');
+            if (strlen($token) === 64 && ctype_xdigit($token) && $order->customer) {
+                $expected = self::trackToken($order->order_number, (string) $order->customer->phone);
+                if (hash_equals($expected, strtolower($token))) {
+                    PortalAccess::remember($request, $order);
+                }
+            }
+        }
+
         if (! PortalAccess::canAccess($request, $order)) {
             return redirect()
                 ->route('portal.lookup')
@@ -292,7 +303,7 @@ class PortalController extends Controller
         )));
         $request->session()->put(PortalAccess::SESSION_KEY, $allIds);
 
-        $ledgerEntries = $customer->ledgerEntries()->get();
+        $ledgerEntries = $customer->ledgerEntries()->with('order')->get();
         $balance = $customer->currentBalance();
         $availableCredit = $customer->availableCredit();
 

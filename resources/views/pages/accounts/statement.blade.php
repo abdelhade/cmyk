@@ -346,11 +346,14 @@
                                             (string) $account->customer->phone
                                         );
                                     @endphp
-                                    <a href="{{ route('portal.auto-track', ['o' => $order->order_number, 't' => $trackToken]) }}"
+                                    <a href="{{ route('portal.orders.show', $order) }}?t={{ $trackToken }}"
                                        target="_blank"
-                                       class="btn"
-                                       style="font-size:12px; padding:4px 10px;">
-                                        تتبع الطلب
+                                       title="تتبع الطلب"
+                                       style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:var(--cyan); color:#fff; text-decoration:none; flex-shrink:0;">
+                                        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                            <circle cx="11" cy="11" r="8"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/>
+                                        </svg>
                                     </a>
                                 </td>
                             </tr>

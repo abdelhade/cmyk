@@ -494,7 +494,16 @@
                         <tr>
                             <td>{{ $entry->entry_date->format('d/m/Y') }}</td>
                             <td>{{ $entry->typeLabel() }}</td>
-                            <td>{{ $entry->reference ?? '—' }}</td>
+                            <td style="white-space:nowrap;">
+                                {{ $entry->reference ?? '—' }}
+                                @if ($entry->order)
+                                    <a href="{{ route('portal.orders.show', $entry->order) }}"
+                                       title="تتبع الطلب {{ $entry->order->order_number }}"
+                                       style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px; background:var(--cyan); color:#fff; margin-inline-start:4px; text-decoration:none; font-size:12px; vertical-align:middle; flex-shrink:0;">
+                                        &#x1F4E6;
+                                    </a>
+                                @endif
+                            </td>
                             <td>{{ $entry->description ?? '—' }}</td>
                             <td class="debit">{{ $entry->debit > 0 ? number_format($entry->debit, 2) : '—' }}</td>
                             <td class="credit">{{ $entry->credit > 0 ? number_format($entry->credit, 2) : '—' }}</td>
