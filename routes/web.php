@@ -35,6 +35,9 @@ Route::prefix('portal')->name('portal.')->group(function () {
     Route::post('/orders', [PortalController::class, 'storeOrder'])->middleware('throttle:10,1')->name('orders.store');
     Route::post('/leave', [PortalController::class, 'leave'])->name('leave');
 
+    Route::get('/account', [PortalController::class, 'account'])->name('account');
+    Route::post('/notifications/read', [PortalController::class, 'markNotificationsRead'])->name('notifications.read');
+
     Route::get('/orders/{order}', [PortalController::class, 'showOrder'])->name('orders.show');
     Route::post('/orders/{order}/proof/approve', [PortalController::class, 'approveProof'])->name('orders.proof.approve');
     Route::post('/orders/{order}/proof/revision', [PortalController::class, 'requestRevision'])->name('orders.proof.revision');

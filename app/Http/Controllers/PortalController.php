@@ -10,6 +10,7 @@ use App\Services\AccountingService;
 use App\Services\AdminNotificationService;
 use App\Services\OrderWorkflowService;
 use App\Support\PortalAccess;
+use App\View\Pages\Portal\Account;
 use App\View\Pages\Portal\Lookup;
 use App\View\Pages\Portal\OrderShow;
 use Illuminate\Http\RedirectResponse;
@@ -219,6 +220,72 @@ class PortalController extends Controller
         ]);
 
         return back()->with('success', 'تم تسجيل أمر التغيير وسيتم تسعيره ومراجعته من الإدارة.');
+    }
+
+    public function account(Request $request): Account|RedirectResponse
+    {
+        $ids = PortalAccess::verifiedIds($request);
+
+        if (empty($ids)) {
+            return redirect()->route('portal.lookup')
+                ->with('error', 'أدخل رقم طلبك ورقم هاتفك للوصول إلى حسابك.');
+        }
+
+        // استخرج العميل من أول أوردر موثوق
+        $firstOrder = Order::with('customer')->find($ids[0]);
+
+        if (! $firstOrder?->customer) {
+            return redirect()->route('portal.lookup');
+        }
+
+        $customer = $firstOrder->customer;
+
+        $orders = Order::with(['item', 'changeRequests', 'portalNotifications'])
+            ->where('customer_id', $customer->id)
+            ->latest()
+            ->get();
+
+        $ledgerEntries = $customer->ledgerEntries()->get();
+        $balance = $customer->currentBalance();
+        $availableCredit = $customer->availableCredit();
+
+        $notifications = \App\Models\PortalNotification::query()
+            ->whereIn('order_id', $orders->pluck('id'))
+            ->latest()
+            ->take(20)
+            ->get();
+
+        return new Account(
+            customer: $customer,
+            balance: $balance,
+            availableCredit: $availableCredit,
+            orders: $orders,
+            ledgerEntries: $ledgerEntries,
+            notifications: $notifications,
+        );
+    }
+
+    public function markNotificationsRead(Request $request): RedirectResponse
+    {
+        $ids = PortalAccess::verifiedIds($request);
+
+        if (empty($ids)) {
+            return redirect()->route('portal.lookup');
+        }
+
+        $firstOrder = Order::with('customer')->find($ids[0]);
+        if (! $firstOrder?->customer) {
+            return redirect()->route('portal.lookup');
+        }
+
+        $customer = $firstOrder->customer;
+        $orderIds = Order::where('customer_id', $customer->id)->pluck('id');
+
+        \App\Models\PortalNotification::whereIn('order_id', $orderIds)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return back()->with('success', 'تم تحديد كل الإشعارات كمقروءة.');
     }
 
     private function assertVerified(Request $request, Order $order): void

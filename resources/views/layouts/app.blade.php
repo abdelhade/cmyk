@@ -1072,6 +1072,7 @@
             ]
         }
     </script>
+    @stack('styles')
 </head>
 <body>
     <div class="cmyk-bar"><span class="cmyk-nav-progress" id="navProgressBar" aria-hidden="true"></span></div>
@@ -1297,6 +1298,9 @@
                 </a>
                 <nav class="top-menu" id="sideNav" aria-label="قائمة متابعة الطلب">
                     <a href="{{ route('portal.lookup') }}" class="nav-link {{ request()->routeIs('portal.lookup') ? 'active' : '' }}">متابعة الطلب</a>
+                    @if (session()->has(\App\Support\PortalAccess::SESSION_KEY))
+                        <a href="{{ route('portal.account') }}" class="nav-link {{ request()->routeIs('portal.account') ? 'active' : '' }}">حسابي</a>
+                    @endif
                     <a href="{{ route('login') }}" class="nav-link">دخول الموظفين</a>
                     <div class="side-nav-foot">
                         <div class="user-chip">
@@ -1978,5 +1982,6 @@
         })();
         @endif
     </script>
+    @stack('scripts')
 </body>
 </html>
