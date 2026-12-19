@@ -245,6 +245,14 @@ class PortalController extends Controller
             ->latest()
             ->get();
 
+        // سجّل كل أوردرات العميل في السيشن تلقائياً
+        // بحيث يفتح أي أوردر مباشرة بدون إعادة التحقق
+        $allIds = array_values(array_unique(array_merge(
+            PortalAccess::verifiedIds($request),
+            $orders->pluck('id')->map(fn ($id) => (int) $id)->all(),
+        )));
+        $request->session()->put(PortalAccess::SESSION_KEY, $allIds);
+
         $ledgerEntries = $customer->ledgerEntries()->get();
         $balance = $customer->currentBalance();
         $availableCredit = $customer->availableCredit();
