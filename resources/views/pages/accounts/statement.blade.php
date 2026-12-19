@@ -340,7 +340,7 @@
                                 </td>
                                 <td style="white-space:nowrap;color:var(--muted);font-size:13px;">{{ $order->created_at?->format('Y-m-d') ?? '—' }}</td>
                                 <td style="white-space:nowrap;">
-                                    <a href="{{ route('portal.lookup') }}?order_number={{ urlencode($order->order_number) }}"
+                                    <a href="{{ route('portal.auto-track', ['order_number' => $order->order_number, 'phone' => $account->customer->phone]) }}"
                                        target="_blank"
                                        class="btn"
                                        style="font-size:12px; padding:4px 10px;">

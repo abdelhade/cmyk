@@ -36,6 +36,7 @@ Route::prefix('portal')->name('portal.')->group(function () {
     Route::post('/leave', [PortalController::class, 'leave'])->name('leave');
 
     Route::get('/account', [PortalController::class, 'account'])->name('account');
+    Route::get('/auto-track', [PortalController::class, 'autoTrack'])->name('auto-track');
     Route::post('/notifications/read', [PortalController::class, 'markNotificationsRead'])->name('notifications.read');
 
     Route::get('/orders/{order}', [PortalController::class, 'showOrder'])->name('orders.show');

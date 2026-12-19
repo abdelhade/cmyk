@@ -222,6 +222,31 @@ class PortalController extends Controller
         return back()->with('success', 'تم تسجيل أمر التغيير وسيتم تسعيره ومراجعته من الإدارة.');
     }
 
+    public function autoTrack(Request $request): RedirectResponse
+    {
+        $orderNumber = strtoupper(trim((string) $request->query('order_number', '')));
+        $phone       = trim((string) $request->query('phone', ''));
+
+        if ($orderNumber === '' || $phone === '') {
+            return redirect()->route('portal.lookup')
+                ->with('error', 'رابط التتبع غير مكتمل.');
+        }
+
+        $order = Order::query()
+            ->with('customer')
+            ->where('order_number', $orderNumber)
+            ->first();
+
+        if (! $order || ! PortalAccess::phonesMatch($order->customer?->phone, $phone)) {
+            return redirect()->route('portal.lookup')
+                ->with('error', 'لا يوجد طلب مطابق لهذا الرابط.');
+        }
+
+        PortalAccess::remember($request, $order);
+
+        return redirect()->route('portal.orders.show', $order);
+    }
+
     public function account(Request $request): Account|RedirectResponse
     {
         $ids = PortalAccess::verifiedIds($request);
