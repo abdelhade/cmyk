@@ -340,7 +340,13 @@
                                 </td>
                                 <td style="white-space:nowrap;color:var(--muted);font-size:13px;">{{ $order->created_at?->format('Y-m-d') ?? '—' }}</td>
                                 <td style="white-space:nowrap;">
-                                    <a href="{{ route('portal.auto-track', ['order_number' => $order->order_number, 'phone' => $account->customer->phone]) }}"
+                                    @php
+                                        $trackToken = \App\Http\Controllers\PortalController::trackToken(
+                                            $order->order_number,
+                                            (string) $account->customer->phone
+                                        );
+                                    @endphp
+                                    <a href="{{ route('portal.auto-track', ['o' => $order->order_number, 't' => $trackToken]) }}"
                                        target="_blank"
                                        class="btn"
                                        style="font-size:12px; padding:4px 10px;">

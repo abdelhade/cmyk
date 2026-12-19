@@ -224,12 +224,12 @@ class PortalController extends Controller
 
     public function autoTrack(Request $request): RedirectResponse
     {
-        $orderNumber = strtoupper(trim((string) $request->query('order_number', '')));
-        $phone       = trim((string) $request->query('phone', ''));
+        $orderNumber = strtoupper(trim((string) $request->query('o', '')));
+        $token       = (string) $request->query('t', '');
 
-        if ($orderNumber === '' || $phone === '') {
+        if ($orderNumber === '' || strlen($token) !== 64 || ! ctype_xdigit($token)) {
             return redirect()->route('portal.lookup')
-                ->with('error', 'رابط التتبع غير مكتمل.');
+                ->with('error', 'رابط التتبع غير صالح.');
         }
 
         $order = Order::query()
@@ -237,14 +237,28 @@ class PortalController extends Controller
             ->where('order_number', $orderNumber)
             ->first();
 
-        if (! $order || ! PortalAccess::phonesMatch($order->customer?->phone, $phone)) {
+        if (! $order || ! $order->customer) {
             return redirect()->route('portal.lookup')
                 ->with('error', 'لا يوجد طلب مطابق لهذا الرابط.');
+        }
+
+        $expected = self::trackToken($orderNumber, (string) $order->customer->phone);
+
+        if (! hash_equals($expected, strtolower($token))) {
+            return redirect()->route('portal.lookup')
+                ->with('error', 'رابط التتبع غير صالح أو منتهي الصلاحية.');
         }
 
         PortalAccess::remember($request, $order);
 
         return redirect()->route('portal.orders.show', $order);
+    }
+
+    public static function trackToken(string $orderNumber, string $phone): string
+    {
+        $normalized = PortalAccess::normalizePhone($phone);
+
+        return hash_hmac('sha256', strtoupper($orderNumber).':'.$normalized, (string) config('app.key', ''));
     }
 
     public function account(Request $request): Account|RedirectResponse
