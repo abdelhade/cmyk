@@ -48,7 +48,7 @@
                     <div class="field">
                         <label for="track_order_number">رقم الطلب *</label>
                         <input type="text" id="track_order_number" name="order_number" class="input"
-                               value="{{ old('form_mode', 'track') === 'track' ? old('order_number') : '' }}" required autofocus
+                               value="{{ old('form_mode', 'track') === 'track' ? old('order_number') : request('order_number', '') }}" required autofocus
                                placeholder="ORD-2084" autocomplete="off">
                     </div>
                     <div class="field">

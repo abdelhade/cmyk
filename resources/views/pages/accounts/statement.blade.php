@@ -312,6 +312,7 @@
                             <th>الإجمالي</th>
                             <th>المرحلة الحالية</th>
                             <th>التاريخ</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -338,10 +339,18 @@
                                     </div>
                                 </td>
                                 <td style="white-space:nowrap;color:var(--muted);font-size:13px;">{{ $order->created_at?->format('Y-m-d') ?? '—' }}</td>
+                                <td style="white-space:nowrap;">
+                                    <a href="{{ route('portal.lookup') }}?order_number={{ urlencode($order->order_number) }}"
+                                       target="_blank"
+                                       class="btn"
+                                       style="font-size:12px; padding:4px 10px;">
+                                        تتبع الطلب
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="text-align:center;padding:32px;color:var(--muted);">
+                                <td colspan="8" style="text-align:center;padding:32px;color:var(--muted);">
                                     لا توجد طلبات مسجلة لهذا العميل.
                                 </td>
                             </tr>
