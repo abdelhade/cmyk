@@ -286,6 +286,16 @@
 
 @section('content')
 
+{{-- ============ Breadcrumb ============ --}}
+<nav class="pa-breadcrumb" aria-label="مسار التنقل">
+    <a href="{{ route('portal.lookup') }}" class="pa-breadcrumb-item">
+        <i class="fa-solid fa-house" aria-hidden="true"></i>
+        <span>الرئيسية</span>
+    </a>
+    <span class="pa-breadcrumb-sep" aria-hidden="true">/</span>
+    <span class="pa-breadcrumb-item is-current" aria-current="page">لوحة التحكم</span>
+</nav>
+
 {{-- ============ شريط الترحيب ============ --}}
 <div class="pa-hero">
     <h1 class="pa-hero-name">أهلاً، {{ $customer->name }}</h1>

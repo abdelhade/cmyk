@@ -786,6 +786,44 @@
                 transform: translateY(-7px) rotate(-45deg);
             }
         }
+        .pa-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 700;
+            flex-wrap: wrap;
+        }
+        .pa-breadcrumb-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 4px 10px;
+            border-radius: 8px;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .pa-breadcrumb-item:hover {
+            background: var(--subtle);
+            color: var(--cyan);
+        }
+        .pa-breadcrumb-item.is-current {
+            color: var(--text);
+            cursor: default;
+        }
+        .pa-breadcrumb-item.is-current:hover {
+            background: none;
+            color: var(--text);
+        }
+        .pa-breadcrumb-sep {
+            color: var(--border);
+            font-size: 15px;
+            line-height: 1;
+            user-select: none;
+        }
+
         /* Tom Select — searchable selects (matches .input) */
         .ts-wrapper.single .ts-control {
             padding: 9px 12px;

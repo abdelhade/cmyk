@@ -3,6 +3,17 @@
 @section('title', 'متابعة الطلب ' . $order->order_number)
 
 @section('content')
+    <nav class="pa-breadcrumb" aria-label="مسار التنقل">
+        <a href="{{ route('portal.lookup') }}" class="pa-breadcrumb-item">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            <span>الرئيسية</span>
+        </a>
+        <span class="pa-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="{{ route('portal.account') }}" class="pa-breadcrumb-item">لوحة التحكم</a>
+        <span class="pa-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="pa-breadcrumb-item is-current" aria-current="page">{{ $order->order_number }}</span>
+    </nav>
+
     <div class="page-head">
         <div>
             <h1>{{ $order->order_number }} — {{ $order->title }}</h1>
@@ -15,6 +26,10 @@
             </p>
         </div>
         <div class="page-head-actions">
+            <a href="{{ route('portal.lookup', ['tab' => 'new']) }}" class="btn-main">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>طلب جديد</span>
+            </a>
             <a href="{{ route('portal.lookup') }}" class="btn">متابعة طلب آخر</a>
         </div>
     </div>

@@ -3,6 +3,17 @@
 @section('title', 'إنشاء أوردر جديد')
 
 @section('content')
+    <nav class="pa-breadcrumb" aria-label="مسار التنقل">
+        <a href="{{ route('portal.lookup') }}" class="pa-breadcrumb-item">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            <span>الرئيسية</span>
+        </a>
+        <span class="pa-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="{{ route('portal.account') }}" class="pa-breadcrumb-item">لوحة التحكم</a>
+        <span class="pa-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="pa-breadcrumb-item is-current" aria-current="page">إنشاء أوردر جديد</span>
+    </nav>
+
     <div class="page-head">
         <div>
             <h1>إنشاء أوردر طباعة جديد</h1>
