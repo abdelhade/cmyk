@@ -29,6 +29,9 @@ class Lookup extends Page
 
     public string $prefillPhone = '';
 
+    /** بيانات طلب سابق لإعادة الطلب (Reorder pre-fill) */
+    public array $reorderData = [];
+
     public function __construct(Request $request)
     {
         $ids = PortalAccess::verifiedIds($request);
@@ -46,9 +49,18 @@ class Lookup extends Page
 
         $this->activities = ActivityType::orderSlugMap();
 
-        $this->activeTab = ($request->old('form_mode') === 'create' || $request->query('tab') === 'new')
+        // إذا قادم من Reorder يفتح تاب الطلب الجديد مباشرة
+        $hasReorder = $request->session()->has('portal_reorder');
+        $this->activeTab = ($request->old('form_mode') === 'create'
+            || $request->query('tab') === 'new'
+            || $hasReorder)
             ? 'new'
             : 'track';
+
+        // سحب بيانات الـ Reorder من السيشن (مرة واحدة فقط ثم حذفها)
+        if ($hasReorder) {
+            $this->reorderData = (array) $request->session()->pull('portal_reorder', []);
+        }
 
         // pre-fill من بيانات العميل الموثق في الجلسة
         if ($ids !== [] && $request->old('form_mode') !== 'create') {

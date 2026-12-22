@@ -516,6 +516,63 @@
             heightInput?.addEventListener('input', recalcEstimate);
 
             toggleDims();
+
+            // ===== Reorder pre-fill =====
+            @if (! empty($reorderData))
+            (function () {
+                const rd = @json($reorderData);
+
+                // العنوان والكمية والملاحظات
+                const titleEl    = document.getElementById('new_title');
+                const qtyEl      = document.getElementById('portalQtyInput');
+                const notesEl    = document.getElementById('new_notes');
+                const addrEl     = document.getElementById('new_delivery_address');
+                const materialEl = document.getElementById('new_material');
+                const weightEl   = document.getElementById('new_weight');
+                const colorsEl   = document.getElementById('new_colors');
+                const finishEl   = document.getElementById('new_finishing');
+
+                if (titleEl   && rd.title)            titleEl.value   = rd.title;
+                if (qtyEl     && rd.quantity)          qtyEl.value     = rd.quantity;
+                if (notesEl   && rd.notes)             notesEl.value   = rd.notes;
+                if (addrEl    && rd.delivery_address)  addrEl.value    = rd.delivery_address;
+
+                // مواصفات الطلب من attributes
+                const attrs = rd.attributes || {};
+                if (materialEl) materialEl.value = attrs['نوع الورق / الخامة'] || attrs['نوع الورق'] || '';
+                if (weightEl)   weightEl.value   = attrs['الجراماج / السماكة'] || attrs['الجراماج'] || '';
+                if (colorsEl)   colorsEl.value   = attrs['الألوان / الإضاءة'] || attrs['الألوان'] || '';
+                if (finishEl)   finishEl.value   = attrs['التشطيب / التركيب'] || attrs['التشطيب'] || '';
+
+                // الصنف
+                if (rd.item_id && itemSelect) {
+                    setSelectVal(itemSelect, rd.item_id);
+                    onItemChanged();
+                }
+
+                // نوع النشاط
+                if (rd.activity_type && activitySelect) {
+                    setSelectVal(activitySelect, rd.activity_type);
+                }
+
+                // الأبعاد
+                const widthEl  = document.getElementById('portalWidthInput');
+                const heightEl = document.getElementById('portalHeightInput');
+                if (widthEl  && rd.width_m)  widthEl.value  = rd.width_m;
+                if (heightEl && rd.height_m) heightEl.value = rd.height_m;
+
+                toggleDims();
+
+                // إشعار للمستخدم
+                const infoMsg = document.createElement('div');
+                infoMsg.className = 'alert alert-success';
+                infoMsg.style.cssText = 'margin-bottom:12px; font-size:12.5px;';
+                infoMsg.innerHTML = '🔁 <strong>إعادة طلب:</strong> تم تعبئة بيانات الطلب السابق — راجع وعدّل حسب الحاجة ثم أرسل.';
+                const form = document.querySelector('.portal-create-form');
+                if (form) form.prepend(infoMsg);
+            })();
+            @endif
+
         });
     </script>
 @endsection

@@ -115,6 +115,11 @@ class Order extends Model
         return $this->hasMany(PortalNotification::class)->latest();
     }
 
+    public function clientFiles(): HasMany
+    {
+        return $this->hasMany(OrderClientFile::class)->latest();
+    }
+
     public function stageName(): string
     {
         return self::STAGES[$this->stage]['name'] ?? "مرحلة {$this->stage}";

@@ -6,6 +6,7 @@ use App\Models\ActivityType;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderChangeRequest;
+use App\Models\OrderClientFile;
 use App\Services\AccountingService;
 use App\Services\AdminNotificationService;
 use App\Services\OrderWorkflowService;
@@ -168,6 +169,7 @@ class PortalController extends Controller
             'stageLogs.user',
             'changeRequests',
             'outsourceJobs.supplier',
+            'clientFiles',
             'portalNotifications' => fn ($query) => $query->latest(),
         ]);
 
@@ -321,6 +323,68 @@ class PortalController extends Controller
             ledgerEntries: $ledgerEntries,
             notifications: $notifications,
         );
+    }
+
+    // -------------------------------------------------------------------------
+    // إعادة طلب سابق (Reorder)
+    // -------------------------------------------------------------------------
+
+    public function reorder(Request $request, Order $order): RedirectResponse
+    {
+        $this->assertVerified($request, $order);
+
+        // نسخ بيانات الطلب القديم ونعيد توجيه العميل لصفحة الإنشاء مع pre-fill
+        $request->session()->put('portal_reorder', [
+            'item_id'           => $order->item_id,
+            'title'             => $order->title,
+            'activity_type'     => $order->activity_type,
+            'quantity'          => $order->quantity,
+            'width_m'           => $order->width_m,
+            'height_m'          => $order->height_m,
+            'delivery_address'  => $order->delivery_address,
+            'notes'             => $order->notes,
+            'attributes'        => $order->attributes_json ?? [],
+        ]);
+
+        return redirect()
+            ->route('portal.lookup', ['tab' => 'new'])
+            ->with('info', 'تم تعبئة بيانات الطلب السابق — راجع التفاصيل وأرسل الطلب الجديد.');
+    }
+
+    // -------------------------------------------------------------------------
+    // رفع ملفات العميل (محتوى / مراجع)
+    // -------------------------------------------------------------------------
+
+    public function storeClientFile(Request $request, Order $order): RedirectResponse
+    {
+        $this->assertVerified($request, $order);
+
+        if ((int) $order->stage > 4) {
+            return back()->with('error', 'لا يمكن رفع ملفات جديدة بعد انتقال الطلب لمرحلة التشغيل.');
+        }
+
+        $data = $request->validate([
+            'client_file'       => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,ai,eps,svg,psd,zip,rar,doc,docx,txt', 'max:102400'],
+            'client_file_label' => ['nullable', 'string', 'max:255'],
+        ], [
+            'client_file.required' => 'يرجى اختيار ملف للرفع.',
+            'client_file.mimes'    => 'صيغة الملف غير مدعومة.',
+            'client_file.max'      => 'حجم الملف يتجاوز 100 MB.',
+        ]);
+
+        $file     = $request->file('client_file');
+        $filePath = $file->store("client-files/order-{$order->id}", 'public');
+
+        OrderClientFile::create([
+            'order_id'  => $order->id,
+            'file_path' => $filePath,
+            'file_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getMimeType(),
+            'file_size' => $file->getSize(),
+            'label'     => $data['client_file_label'] ?? null,
+        ]);
+
+        return back()->with('success', 'تم رفع الملف بنجاح وسيُراجعه فريق التصميم.');
     }
 
     public function markNotificationsRead(Request $request): RedirectResponse

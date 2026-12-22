@@ -260,6 +260,44 @@
 .pa-tab-panel { display: none; }
 .pa-tab-panel.active { display: block; }
 
+/* فلتر الطلبات */
+.pa-filter-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.pa-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--subtle);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.pa-filter-btn.active {
+    background: var(--cyan);
+    color: #fff;
+    border-color: var(--cyan);
+}
+.pa-filter-count {
+    background: rgba(255,255,255,0.25);
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 11px;
+}
+.pa-filter-btn:not(.active) .pa-filter-count {
+    background: var(--border);
+    color: var(--text);
+}
+
 /* مؤشر الدفع */
 .pa-pay-bar {
     background: var(--border);
@@ -386,6 +424,15 @@
 
     {{-- TAB: الطلبات --}}
     <div class="pa-tab-panel active" id="tab-orders">
+
+        {{-- ===== فلتر الطلبات ===== --}}
+        <div class="pa-filter-bar" id="paOrderFilter">
+            <button class="pa-filter-btn active" data-filter="all">الكل <span class="pa-filter-count">{{ $orders->count() }}</span></button>
+            <button class="pa-filter-btn" data-filter="active">جارية <span class="pa-filter-count">{{ $activeOrdersCount() }}</span></button>
+            <button class="pa-filter-btn" data-filter="done">مكتملة <span class="pa-filter-count">{{ $completedOrdersCount() }}</span></button>
+        </div>
+
+        <div id="paOrderList">
         @forelse ($orders as $order)
             @php
                 $remaining = max(0, (float)$order->effectiveTotal() - (float)$order->down_payment_paid);
@@ -393,8 +440,9 @@
                     ? min(100, round($order->down_payment_paid / $order->effectiveTotal() * 100))
                     : 0;
                 $barClass  = $paidPct >= 100 ? '' : ($paidPct > 0 ? 'partial' : 'zero');
+                $filterGroup = $order->stage === 9 ? 'done' : 'active';
             @endphp
-            <div class="pa-order-card">
+            <div class="pa-order-card" data-order-filter="{{ $filterGroup }}">
                 <div class="pa-order-head">
                     <div>
                         <a href="{{ route('portal.orders.show', $order) }}" class="pa-order-num">{{ $order->order_number }}</a>
@@ -444,9 +492,20 @@
 
                 {{-- موعد التسليم --}}
                 @if ($order->scheduled_delivery_at)
-                    <div style="font-size:12px; color:var(--muted);">
-                        📅 موعد التسليم المتوقع: <strong>{{ $order->scheduled_delivery_at->format('Y-m-d') }}</strong>
-                        @if ($order->delivered_at) · تم التسليم {{ $order->delivered_at->format('Y-m-d') }} ✓ @endif
+                    @php
+                        $isLate    = ! $order->delivered_at && $order->scheduled_delivery_at->isPast();
+                        $daysLeft  = ! $order->delivered_at ? (int) now()->diffInDays($order->scheduled_delivery_at, false) : null;
+                    @endphp
+                    <div style="font-size:12px; color:{{ $isLate ? 'var(--rose)' : 'var(--muted)' }}; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                        <span>📅</span>
+                        <span>موعد التسليم: <strong>{{ $order->scheduled_delivery_at->format('d/m/Y') }}</strong></span>
+                        @if ($order->delivered_at)
+                            <span style="color:var(--emerald);">· تم التسليم {{ $order->delivered_at->format('d/m/Y') }} ✓</span>
+                        @elseif ($isLate)
+                            <span class="badge b-r" style="font-size:10px;">متأخر</span>
+                        @elseif ($daysLeft !== null && $daysLeft <= 2)
+                            <span class="badge b-y" style="font-size:10px;">{{ $daysLeft === 0 ? 'اليوم' : "خلال {$daysLeft} يوم" }}</span>
+                        @endif
                     </div>
                 @endif
 
@@ -454,18 +513,28 @@
                 @if ($order->invoice_number)
                     <div style="font-size:12px; color:var(--emerald); font-weight:700;">
                         🧾 فاتورة: {{ $order->invoice_number }}
-                        @if ($order->invoiced_at) · {{ $order->invoiced_at->format('Y-m-d') }} @endif
+                        @if ($order->invoiced_at) · {{ $order->invoiced_at->format('d/m/Y') }} @endif
                     </div>
                 @endif
 
                 <div class="pa-order-footer">
                     <span style="font-size:11.5px; color:var(--muted);">{{ $order->created_at->format('d/m/Y') }}</span>
-                    <a href="{{ route('portal.orders.show', $order) }}" class="btn" style="font-size:12px;">عرض الأوردر</a>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        {{-- زر إعادة الطلب (Reorder) --}}
+                        <form method="POST" action="{{ route('portal.orders.reorder', $order) }}" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn" style="font-size:11px; padding:4px 10px;" title="إعادة طلب بنفس المواصفات">
+                                🔁 إعادة طلب
+                            </button>
+                        </form>
+                        <a href="{{ route('portal.orders.show', $order) }}" class="btn" style="font-size:12px;">عرض الأوردر</a>
+                    </div>
                 </div>
             </div>
         @empty
             <div style="text-align:center; padding:30px; color:var(--muted);">لا توجد طلبات بعد.</div>
         @endforelse
+        </div>
     </div>
 
     {{-- TAB: كشف الحساب --}}
@@ -614,6 +683,7 @@
 @push('scripts')
 <script>
 (function () {
+    // ===== Tabs =====
     const tabs    = document.querySelectorAll('.pa-tab');
     const panels  = document.querySelectorAll('.pa-tab-panel');
     const KEY     = 'pa_active_tab';
@@ -629,6 +699,21 @@
     if (saved && document.getElementById('tab-' + saved)) activate(saved);
 
     tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.tab)));
+
+    // ===== فلتر الطلبات =====
+    const filterBtns  = document.querySelectorAll('.pa-filter-btn');
+    const orderCards  = document.querySelectorAll('[data-order-filter]');
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const f = btn.dataset.filter;
+            filterBtns.forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+            orderCards.forEach(card => {
+                const show = f === 'all' || card.dataset.orderFilter === f;
+                card.style.display = show ? '' : 'none';
+            });
+        });
+    });
 })();
 </script>
 @endpush

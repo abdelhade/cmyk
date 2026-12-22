@@ -43,6 +43,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
     Route::post('/orders/{order}/proof/approve', [PortalController::class, 'approveProof'])->name('orders.proof.approve');
     Route::post('/orders/{order}/proof/revision', [PortalController::class, 'requestRevision'])->name('orders.proof.revision');
     Route::post('/orders/{order}/change-requests', [PortalController::class, 'storeChangeRequest'])->name('orders.change-requests.store');
+    Route::post('/orders/{order}/reorder', [PortalController::class, 'reorder'])->name('orders.reorder');
+    Route::post('/orders/{order}/client-files', [PortalController::class, 'storeClientFile'])->name('orders.client-files.store');
 });
 
 Route::middleware(['auth', 'role:staff'])->prefix('admin')->name('admin.')->group(function () {

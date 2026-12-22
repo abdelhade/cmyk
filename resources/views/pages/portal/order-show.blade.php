@@ -26,6 +26,11 @@
             </p>
         </div>
         <div class="page-head-actions">
+            {{-- إعادة الطلب --}}
+            <form method="POST" action="{{ route('portal.orders.reorder', $order) }}" style="display:inline;">
+                @csrf
+                <button type="submit" class="btn" title="إعادة طلب بنفس المواصفات">🔁 إعادة طلب</button>
+            </form>
             <a href="{{ route('portal.lookup', ['tab' => 'new']) }}" class="btn-main">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 <span>طلب جديد</span>
@@ -120,6 +125,109 @@
                 <div class="alert alert-warn">تم اعتماد البروفة، والطلب قيد المراجعة المالية قبل دخول التشغيل.</div>
             @endif
         </div>
+    </div>
+
+    {{-- ============ موعد التسليم ============ --}}
+    @if ($order->scheduled_delivery_at || $order->delivered_at)
+        @php
+            $isLate   = $order->scheduled_delivery_at && ! $order->delivered_at && $order->scheduled_delivery_at->isPast();
+            $daysLeft = $order->scheduled_delivery_at && ! $order->delivered_at
+                ? (int) now()->diffInDays($order->scheduled_delivery_at, false)
+                : null;
+        @endphp
+        <div class="card" style="border-right: 4px solid {{ $order->delivered_at ? 'var(--emerald)' : ($isLate ? 'var(--rose)' : 'var(--cyan)') }};">
+            <h3 style="margin-top:0;">موعد التسليم</h3>
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                <div style="font-size:28px;">{{ $order->delivered_at ? '✅' : ($isLate ? '⏰' : '📦') }}</div>
+                <div style="flex:1;">
+                    @if ($order->delivered_at)
+                        <div style="font-size:15px; font-weight:800; color:var(--emerald);">تم التسليم بتاريخ {{ $order->delivered_at->format('d/m/Y') }}</div>
+                        @if ($order->scheduled_delivery_at)
+                            <div style="font-size:12px; color:var(--muted);">كان موعد التسليم المحدد: {{ $order->scheduled_delivery_at->format('d/m/Y') }}</div>
+                        @endif
+                    @elseif ($isLate)
+                        <div style="font-size:15px; font-weight:800; color:var(--rose);">الطلب متأخر عن موعد التسليم</div>
+                        <div style="font-size:12px; color:var(--muted);">كان المقرر: {{ $order->scheduled_delivery_at->format('d/m/Y') }} · تأخر {{ abs($daysLeft) }} يوم</div>
+                    @else
+                        <div style="font-size:15px; font-weight:800;">الموعد المتوقع للتسليم</div>
+                        <div style="font-size:13px; color:var(--cyan); font-weight:700; margin-top:2px;">
+                            {{ $order->scheduled_delivery_at->format('d/m/Y') }}
+                            @if ($daysLeft !== null)
+                                @if ($daysLeft === 0)
+                                    <span class="badge b-y" style="font-size:11px; margin-inline-start:6px;">اليوم</span>
+                                @elseif ($daysLeft === 1)
+                                    <span class="badge b-y" style="font-size:11px; margin-inline-start:6px;">غداً</span>
+                                @else
+                                    <span class="badge b-c" style="font-size:11px; margin-inline-start:6px;">بعد {{ $daysLeft }} يوم</span>
+                                @endif
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- ============ ملفات العميل (رفع محتوى / مراجع) ============ --}}
+    <div class="card" style="border-right: 4px solid var(--cyan);">
+        <h3 style="margin-top:0;">
+            ملفاتي للطلب
+            @if ($clientFiles->isNotEmpty())
+                <span class="badge b-c" style="margin-inline-start:6px;">{{ $clientFiles->count() }}</span>
+            @endif
+        </h3>
+        <p style="color:var(--muted); font-size:13px; margin-top:0;">
+            يمكنك رفع أي ملفات مرجعية أو محتوى يساعد فريق التصميم (صور، نصوص، ملفات، إلخ).
+        </p>
+
+        @if ($clientFiles->isNotEmpty())
+            <div style="margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
+                @foreach ($clientFiles as $cf)
+                    <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--subtle); border:1px solid var(--border); border-radius:10px;">
+                        <i class="fa-solid {{ $cf->iconClass() }}" style="font-size:18px; color:var(--cyan); flex-shrink:0;" aria-hidden="true"></i>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ $cf->file_name }}</div>
+                            @if ($cf->label)
+                                <div style="font-size:11.5px; color:var(--muted);">{{ $cf->label }}</div>
+                            @endif
+                            <div style="font-size:11px; color:var(--border);">{{ $cf->humanSize() }} · {{ $cf->created_at->format('d/m/Y H:i') }}</div>
+                        </div>
+                        <a href="{{ asset('storage/' . $cf->file_path) }}" target="_blank" class="btn" style="font-size:11px; padding:4px 10px; flex-shrink:0;">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        @if ($canUploadFiles)
+            <form method="POST" action="{{ route('portal.orders.client-files.store', $order) }}" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:10px;">
+                @csrf
+                <div class="grid-2" style="gap:10px;">
+                    <div class="field" style="margin:0;">
+                        <label for="client_file" style="font-size:12.5px; font-weight:700;">اختر ملفاً للرفع</label>
+                        <input type="file" id="client_file" name="client_file" class="input"
+                               accept=".jpg,.jpeg,.png,.webp,.pdf,.ai,.eps,.svg,.psd,.zip,.rar,.doc,.docx,.txt">
+                        <small style="font-size:11px; color:var(--muted);">PDF, AI, PSD, PNG, JPG, ZIP حتى 100MB</small>
+                    </div>
+                    <div class="field" style="margin:0;">
+                        <label for="client_file_label" style="font-size:12.5px; font-weight:700;">وصف الملف (اختياري)</label>
+                        <input type="text" id="client_file_label" name="client_file_label" class="input"
+                               placeholder="مثال: الشعار الجديد / محتوى النص">
+                    </div>
+                </div>
+                <div>
+                    <button type="submit" class="btn-main">
+                        <i class="fa-solid fa-upload" aria-hidden="true"></i>
+                        <span>رفع الملف</span>
+                    </button>
+                </div>
+            </form>
+        @else
+            <div class="alert alert-warn" style="margin-bottom:0;">
+                انتقل الطلب لمرحلة التشغيل — لا يمكن رفع ملفات جديدة. للتعديل استخدم أمر التغيير أدناه.
+            </div>
+        @endif
     </div>
 
     @if ($order->specs_locked)
