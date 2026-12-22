@@ -70,17 +70,23 @@
                     <input type="hidden" name="form_mode" value="create">
 
                     <div class="portal-section-title">بيانات العميل</div>
+                    @if ($prefillName !== '' || $prefillPhone !== '')
+                        <div class="alert alert-success" style="margin-bottom:10px; font-size:12.5px;">
+                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                            تم تعبئة بياناتك تلقائياً — يمكنك تعديلها إذا أردت إرسال الطلب بحساب آخر.
+                        </div>
+                    @endif
                     <div class="grid-2">
                         <div class="field">
                             <label for="new_phone">رقم الهاتف *</label>
                             <input type="tel" id="new_phone" name="phone" class="input"
-                                   value="{{ old('form_mode') === 'create' ? old('phone') : '' }}"
+                                   value="{{ old('form_mode') === 'create' ? old('phone') : $prefillPhone }}"
                                    required placeholder="01012345678" autocomplete="tel" dir="ltr" style="text-align:right;">
                         </div>
                         <div class="field">
                             <label for="new_customer_name">الاسم / اسم الشركة *</label>
                             <input type="text" id="new_customer_name" name="customer_name" class="input"
-                                   value="{{ old('form_mode') === 'create' ? old('customer_name') : '' }}"
+                                   value="{{ old('form_mode') === 'create' ? old('customer_name') : $prefillName }}"
                                    required placeholder="مثال: شركة النور للتجارة">
                         </div>
                         <div class="field" style="grid-column: 1 / -1;">

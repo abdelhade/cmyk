@@ -3,6 +3,7 @@
 namespace App\View\Pages\Portal;
 
 use App\Models\ActivityType;
+use App\Models\Customer;
 use App\Models\Item;
 use App\Models\Order;
 use App\Support\PortalAccess;
@@ -24,6 +25,10 @@ class Lookup extends Page
 
     public string $activeTab;
 
+    public string $prefillName = '';
+
+    public string $prefillPhone = '';
+
     public function __construct(Request $request)
     {
         $ids = PortalAccess::verifiedIds($request);
@@ -44,6 +49,15 @@ class Lookup extends Page
         $this->activeTab = ($request->old('form_mode') === 'create' || $request->query('tab') === 'new')
             ? 'new'
             : 'track';
+
+        // pre-fill من بيانات العميل الموثق في الجلسة
+        if ($ids !== [] && $request->old('form_mode') !== 'create') {
+            $firstOrder = Order::with('customer')->find($ids[0]);
+            if ($firstOrder?->customer instanceof Customer) {
+                $this->prefillName  = $firstOrder->customer->name;
+                $this->prefillPhone = (string) $firstOrder->customer->phone;
+            }
+        }
     }
 
     public function render(): View
